@@ -1,0 +1,1 @@
+"""Pakiet config ETL GadgetBox."""

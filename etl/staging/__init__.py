@@ -1,0 +1,1 @@
+"""Pakiet staging ETL GadgetBox."""

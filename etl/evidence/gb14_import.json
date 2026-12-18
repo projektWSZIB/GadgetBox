@@ -1,0 +1,1385 @@
+[
+  {
+    "day": "2026-10-31",
+    "etl_version": "0.1.0",
+    "started_at": "2026-12-18T17:08:23.308184+00:00",
+    "files": [
+      {
+        "file": "erp/brands.csv",
+        "hash": "0ec0daff7be9e040de6acef1d6b2d91744156e7e7896b5ce83eb4748b1e1b0d8",
+        "manifest_rows": 30,
+        "run_id": 3,
+        "table": "erp_brands",
+        "status": "loaded",
+        "load_file_id": 6,
+        "rows_read": 30,
+        "rows_accepted": 30,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/bundle_components.csv",
+        "hash": "1801277abbe7f1b770684fc098bb789ed98c624f1f0744733bd228c8df394d86",
+        "manifest_rows": 19,
+        "run_id": 3,
+        "table": "erp_bundle_components",
+        "status": "loaded",
+        "load_file_id": 7,
+        "rows_read": 19,
+        "rows_accepted": 19,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/categories.csv",
+        "hash": "c181217b79171203bcfa60e16e2ad31e539dfe78337473e9d26cb2039be5bd8a",
+        "manifest_rows": 54,
+        "run_id": 3,
+        "table": "erp_categories",
+        "status": "loaded",
+        "load_file_id": 8,
+        "rows_read": 54,
+        "rows_accepted": 50,
+        "rows_rejected": 4
+      },
+      {
+        "file": "erp/control_cases.csv",
+        "hash": "5458d5630c56a5f7790db66aeb81921d85f043fa4eb1c1c4df3a3d5f159213a4",
+        "manifest_rows": 12,
+        "run_id": 3,
+        "table": "control_case",
+        "status": "loaded",
+        "load_file_id": 9,
+        "rows_read": 12,
+        "rows_accepted": 12,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/products.csv",
+        "hash": "f9cdf557cc90f5cfd9d6b2bcdffa69a5a157da8e86d2c12382710b245100fb38",
+        "manifest_rows": 245,
+        "run_id": 3,
+        "table": "erp_products",
+        "status": "loaded",
+        "load_file_id": 10,
+        "rows_read": 245,
+        "rows_accepted": 245,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/sku_ean.csv",
+        "hash": "248935660ea20a7ce6535e8c9abcf4409ef32bc93550512b421067575ad15c36",
+        "manifest_rows": 418,
+        "run_id": 3,
+        "table": "erp_sku_ean",
+        "status": "loaded",
+        "load_file_id": 11,
+        "rows_read": 418,
+        "rows_accepted": 417,
+        "rows_rejected": 1
+      },
+      {
+        "file": "erp/skus.csv",
+        "hash": "0457b82d38796d8852a848a95e25f58ca902b9bd0cea5cbe7a784b3839003af9",
+        "manifest_rows": 423,
+        "run_id": 3,
+        "table": "erp_skus",
+        "status": "loaded",
+        "load_file_id": 12,
+        "rows_read": 423,
+        "rows_accepted": 419,
+        "rows_rejected": 4
+      },
+      {
+        "file": "marketplace/control_cases.csv",
+        "hash": "ffc59b50efa26720a2b83359975b577141f4715e71de48defcf13e8638fe3659",
+        "manifest_rows": 15,
+        "run_id": 4,
+        "table": "control_case",
+        "status": "loaded",
+        "load_file_id": 13,
+        "rows_read": 15,
+        "rows_accepted": 15,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/customers.csv",
+        "hash": "b4587fc4065474a2436cf3313570bebfc43149152941afbd6524104590b3f49e",
+        "manifest_rows": 693,
+        "run_id": 4,
+        "table": "marketplace_customers",
+        "status": "loaded",
+        "load_file_id": 14,
+        "rows_read": 693,
+        "rows_accepted": 693,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/offers.csv",
+        "hash": "87a5e9be70f793d3ef19573121f45612d9a7c6a6013541595b4ecb8e144beab7",
+        "manifest_rows": 329,
+        "run_id": 4,
+        "table": "marketplace_offers",
+        "status": "loaded",
+        "load_file_id": 15,
+        "rows_read": 329,
+        "rows_accepted": 329,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/order_lines.csv",
+        "hash": "ce1f89cfcb6472f9adbaf69ffb0854945d6901025c6ea8674439e59579784d75",
+        "manifest_rows": 1894,
+        "run_id": 4,
+        "table": "marketplace_order_lines",
+        "status": "loaded",
+        "load_file_id": 16,
+        "rows_read": 1894,
+        "rows_accepted": 1894,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/order_status_history.csv",
+        "hash": "66b04382255e6a6a90dd2ff38c8eb31481afaebb9d792948e580ca6f6b4d0c86",
+        "manifest_rows": 3451,
+        "run_id": 4,
+        "table": "marketplace_order_status_history",
+        "status": "loaded",
+        "load_file_id": 17,
+        "rows_read": 3451,
+        "rows_accepted": 3451,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/orders.csv",
+        "hash": "93866be6364c23a95ea43f3ceb81ca03b9c239f8a7686a462afe06fc0425fef8",
+        "manifest_rows": 901,
+        "run_id": 4,
+        "table": "marketplace_orders",
+        "status": "loaded",
+        "load_file_id": 18,
+        "rows_read": 901,
+        "rows_accepted": 889,
+        "rows_rejected": 12
+      },
+      {
+        "file": "marketplace/payments.csv",
+        "hash": "6d6e221536a0d09f1a3a49d67e2f4d85c0b7ae3c6afe5a6351a2859c287b6543",
+        "manifest_rows": 858,
+        "run_id": 4,
+        "table": "marketplace_payments",
+        "status": "loaded",
+        "load_file_id": 19,
+        "rows_read": 858,
+        "rows_accepted": 858,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/prices.csv",
+        "hash": "d34b3ba78081335c572ee6af5db39a400d7f5c9408124bfc1ed5158cea21aa5b",
+        "manifest_rows": 691,
+        "run_id": 4,
+        "table": "marketplace_prices",
+        "status": "loaded",
+        "load_file_id": 20,
+        "rows_read": 691,
+        "rows_accepted": 691,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/promotions.csv",
+        "hash": "5d30274acc75208869b3bb1eac5aeb4c00341863b8055fb08eb4040b8a203368",
+        "manifest_rows": 5,
+        "run_id": 4,
+        "table": "marketplace_promotions",
+        "status": "loaded",
+        "load_file_id": 21,
+        "rows_read": 5,
+        "rows_accepted": 5,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/control_cases.csv",
+        "hash": "4922f862a041ba45ee106952f6f3b85fe46cd721e700a152304eb33db9a93bef",
+        "manifest_rows": 14,
+        "run_id": 5,
+        "table": "control_case",
+        "status": "loaded",
+        "load_file_id": 22,
+        "rows_read": 14,
+        "rows_accepted": 14,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/customers.csv",
+        "hash": "6f823175d7bb9707ace8b2034280e6c7d38ecc844f64bab045008cecd196b1de",
+        "manifest_rows": 797,
+        "run_id": 5,
+        "table": "shop_customers",
+        "status": "loaded",
+        "load_file_id": 23,
+        "rows_read": 797,
+        "rows_accepted": 797,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/offers.csv",
+        "hash": "4f4123e491afd2a33b3496c7d76739ac423ba01fedbe9a04f39b542a15299734",
+        "manifest_rows": 418,
+        "run_id": 5,
+        "table": "shop_offers",
+        "status": "loaded",
+        "load_file_id": 24,
+        "rows_read": 418,
+        "rows_accepted": 418,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/order_lines.csv",
+        "hash": "a99adfb195e93b83cfcdd9e833104133513c0ee6fc835175e516fd5801915e2e",
+        "manifest_rows": 2622,
+        "run_id": 5,
+        "table": "shop_order_lines",
+        "status": "loaded",
+        "load_file_id": 25,
+        "rows_read": 2622,
+        "rows_accepted": 2622,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/order_status_history.csv",
+        "hash": "604aac1bd8da84b161364a64f2a75af387e6d8db0cb3d234391b89fee013f0a7",
+        "manifest_rows": 4642,
+        "run_id": 5,
+        "table": "shop_order_status_history",
+        "status": "loaded",
+        "load_file_id": 26,
+        "rows_read": 4642,
+        "rows_accepted": 4642,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/orders.csv",
+        "hash": "7d2a7b3de9ac4c1e5858026514e0b8f5f4bb795be821e1832eda54042acfd5e7",
+        "manifest_rows": 1217,
+        "run_id": 5,
+        "table": "shop_orders",
+        "status": "loaded",
+        "load_file_id": 27,
+        "rows_read": 1217,
+        "rows_accepted": 1212,
+        "rows_rejected": 5
+      },
+      {
+        "file": "shop/payments.csv",
+        "hash": "3c13d972d7b361970814cc961b3b00d10e294d52a10e4c616b3891dc2ec1acac",
+        "manifest_rows": 1146,
+        "run_id": 5,
+        "table": "shop_payments",
+        "status": "loaded",
+        "load_file_id": 28,
+        "rows_read": 1146,
+        "rows_accepted": 1146,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/prices.csv",
+        "hash": "5ab2d1a427d342886badb101bc9aa1d9af1d2780d17a61aff77c8d66a472eb42",
+        "manifest_rows": 890,
+        "run_id": 5,
+        "table": "shop_prices",
+        "status": "loaded",
+        "load_file_id": 29,
+        "rows_read": 890,
+        "rows_accepted": 890,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/promotions.csv",
+        "hash": "a56526c84a43dff2e2bd77a9cf319b064bc6b48206dc563c67c729d04d60d5dd",
+        "manifest_rows": 16,
+        "run_id": 5,
+        "table": "shop_promotions",
+        "status": "loaded",
+        "load_file_id": 30,
+        "rows_read": 16,
+        "rows_accepted": 16,
+        "rows_rejected": 0
+      }
+    ],
+    "counts": [
+      {
+        "run_id": 3,
+        "table": "control_case",
+        "rows_read": 12,
+        "rows_accepted": 12,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 3,
+        "table": "erp_brands",
+        "rows_read": 30,
+        "rows_accepted": 30,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 3,
+        "table": "erp_bundle_components",
+        "rows_read": 19,
+        "rows_accepted": 19,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 3,
+        "table": "erp_categories",
+        "rows_read": 54,
+        "rows_accepted": 50,
+        "rows_rejected": 4
+      },
+      {
+        "run_id": 3,
+        "table": "erp_products",
+        "rows_read": 245,
+        "rows_accepted": 245,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 3,
+        "table": "erp_sku_ean",
+        "rows_read": 418,
+        "rows_accepted": 417,
+        "rows_rejected": 1
+      },
+      {
+        "run_id": 3,
+        "table": "erp_skus",
+        "rows_read": 423,
+        "rows_accepted": 419,
+        "rows_rejected": 4
+      },
+      {
+        "run_id": 4,
+        "table": "control_case",
+        "rows_read": 15,
+        "rows_accepted": 15,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_customers",
+        "rows_read": 693,
+        "rows_accepted": 693,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_offers",
+        "rows_read": 329,
+        "rows_accepted": 329,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_order_lines",
+        "rows_read": 1894,
+        "rows_accepted": 1894,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_order_status_history",
+        "rows_read": 3451,
+        "rows_accepted": 3451,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_orders",
+        "rows_read": 901,
+        "rows_accepted": 889,
+        "rows_rejected": 12
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_payments",
+        "rows_read": 858,
+        "rows_accepted": 858,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_prices",
+        "rows_read": 691,
+        "rows_accepted": 691,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 4,
+        "table": "marketplace_promotions",
+        "rows_read": 5,
+        "rows_accepted": 5,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "control_case",
+        "rows_read": 14,
+        "rows_accepted": 14,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "shop_customers",
+        "rows_read": 797,
+        "rows_accepted": 797,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "shop_offers",
+        "rows_read": 418,
+        "rows_accepted": 418,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "shop_order_lines",
+        "rows_read": 2622,
+        "rows_accepted": 2622,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "shop_order_status_history",
+        "rows_read": 4642,
+        "rows_accepted": 4642,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "shop_orders",
+        "rows_read": 1217,
+        "rows_accepted": 1212,
+        "rows_rejected": 5
+      },
+      {
+        "run_id": 5,
+        "table": "shop_payments",
+        "rows_read": 1146,
+        "rows_accepted": 1146,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "shop_prices",
+        "rows_read": 890,
+        "rows_accepted": 890,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 5,
+        "table": "shop_promotions",
+        "rows_read": 16,
+        "rows_accepted": 16,
+        "rows_rejected": 0
+      }
+    ],
+    "manifest_hash": "13409cb9cd5b514f2f8cde97bd6c4bed25c3b6479985172aa7c0d4fb5111faf1",
+    "generator": "GB-10",
+    "generator_version": "1.3.0",
+    "seed": 20261201,
+    "status": "succeeded",
+    "delivery_id": 3,
+    "run_ids": {
+      "erp": 3,
+      "marketplace": 4,
+      "shop": 5
+    },
+    "finished_at": "2026-12-18T17:08:24.162759+00:00"
+  },
+  {
+    "day": "2026-11-30",
+    "etl_version": "0.1.0",
+    "started_at": "2026-12-18T17:08:24.162759+00:00",
+    "files": [
+      {
+        "file": "erp/brands.csv",
+        "hash": "54e29c156bad0203c87fd7d9d46749599fca3c6e3d078837726e778cdbced16c",
+        "manifest_rows": 0,
+        "run_id": 6,
+        "table": "erp_brands",
+        "status": "loaded",
+        "load_file_id": 31,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/bundle_components.csv",
+        "hash": "887fdd234f2920d8e102c19135c754244b0f9af1422805cae1f8c156ce6b69c5",
+        "manifest_rows": 0,
+        "run_id": 6,
+        "table": "erp_bundle_components",
+        "status": "loaded",
+        "load_file_id": 32,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/categories.csv",
+        "hash": "eff276ceab81fe2cc6062122a018005f8b92380ba9625e36575ec527ac280a0d",
+        "manifest_rows": 0,
+        "run_id": 6,
+        "table": "erp_categories",
+        "status": "loaded",
+        "load_file_id": 33,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/products.csv",
+        "hash": "578d2e10ae13ea65ddad8f981ad65e0ddd5cc13958bc1b1e558c5bda88a5ef6c",
+        "manifest_rows": 0,
+        "run_id": 6,
+        "table": "erp_products",
+        "status": "loaded",
+        "load_file_id": 34,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/sku_ean.csv",
+        "hash": "7aae7dd62f3937b5955c37044fae9842b843d366e9f3e471110f096e61f6e6fe",
+        "manifest_rows": 0,
+        "run_id": 6,
+        "table": "erp_sku_ean",
+        "status": "loaded",
+        "load_file_id": 35,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "erp/skus.csv",
+        "hash": "431f35f07a56dc686d210394c4c49ad8cfa8506e5925c2e0f792e168ad1906ea",
+        "manifest_rows": 0,
+        "run_id": 6,
+        "table": "erp_skus",
+        "status": "loaded",
+        "load_file_id": 36,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/customers.csv",
+        "hash": "943e62104442f2e97e688326c5faf07f3ac56699c47e778fcd590a3d8b680408",
+        "manifest_rows": 294,
+        "run_id": 7,
+        "table": "marketplace_customers",
+        "status": "loaded",
+        "load_file_id": 37,
+        "rows_read": 294,
+        "rows_accepted": 294,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/offers.csv",
+        "hash": "9bec76f947c47498706f778256b071e2d17faab4572dde7aa4dc7e7aada2e9b8",
+        "manifest_rows": 0,
+        "run_id": 7,
+        "table": "marketplace_offers",
+        "status": "loaded",
+        "load_file_id": 38,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/order_lines.csv",
+        "hash": "9d9db8c238d3363810e620374ca18fd6ee3dd30cd074bbe8a3e3e6f2a2ab8cc8",
+        "manifest_rows": 791,
+        "run_id": 7,
+        "table": "marketplace_order_lines",
+        "status": "loaded",
+        "load_file_id": 39,
+        "rows_read": 791,
+        "rows_accepted": 791,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/order_status_history.csv",
+        "hash": "01bd89f6039e6d00f2ed567651f1c028295ec7a6b9cc6ded7c8d7fb898d497c9",
+        "manifest_rows": 1408,
+        "run_id": 7,
+        "table": "marketplace_order_status_history",
+        "status": "loaded",
+        "load_file_id": 40,
+        "rows_read": 1408,
+        "rows_accepted": 1408,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/orders.csv",
+        "hash": "f67aee56b39eb5617bf6460c024e5e30f3388332111dcc64cc54b5541e084fbd",
+        "manifest_rows": 366,
+        "run_id": 7,
+        "table": "marketplace_orders",
+        "status": "loaded",
+        "load_file_id": 41,
+        "rows_read": 366,
+        "rows_accepted": 366,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/payments.csv",
+        "hash": "c7810305161c31ad86b78f97889a676f54338b3dd5f9d1e56e305f6257eb5608",
+        "manifest_rows": 358,
+        "run_id": 7,
+        "table": "marketplace_payments",
+        "status": "loaded",
+        "load_file_id": 42,
+        "rows_read": 358,
+        "rows_accepted": 358,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/prices.csv",
+        "hash": "ed6253bbd7c195089711736a61c0be251ec4d6a928527764b133485ebf9198e4",
+        "manifest_rows": 93,
+        "run_id": 7,
+        "table": "marketplace_prices",
+        "status": "loaded",
+        "load_file_id": 43,
+        "rows_read": 93,
+        "rows_accepted": 93,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/promotions.csv",
+        "hash": "3673301e606253ca4a9f42675ec37f5b7d0e5b2102803f16ab3493ba12846346",
+        "manifest_rows": 4,
+        "run_id": 7,
+        "table": "marketplace_promotions",
+        "status": "loaded",
+        "load_file_id": 44,
+        "rows_read": 4,
+        "rows_accepted": 4,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/customers.csv",
+        "hash": "fab4ba9908657c7159ead28bb00abb4248e39264b71df09bc6d53e828e0a8ae1",
+        "manifest_rows": 263,
+        "run_id": 8,
+        "table": "shop_customers",
+        "status": "loaded",
+        "load_file_id": 45,
+        "rows_read": 263,
+        "rows_accepted": 263,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/offers.csv",
+        "hash": "9bec76f947c47498706f778256b071e2d17faab4572dde7aa4dc7e7aada2e9b8",
+        "manifest_rows": 0,
+        "run_id": 8,
+        "table": "shop_offers",
+        "status": "loaded",
+        "load_file_id": 46,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/order_lines.csv",
+        "hash": "a14c14cb5586d78f567057d95f824426d743f6710593a0f8e67f8f569302b2f7",
+        "manifest_rows": 1210,
+        "run_id": 8,
+        "table": "shop_order_lines",
+        "status": "loaded",
+        "load_file_id": 47,
+        "rows_read": 1210,
+        "rows_accepted": 1210,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/order_status_history.csv",
+        "hash": "05dea21a0deaf5e075b4840adf87144729a65d1c34b8c8cbbf52d043bd5fe7eb",
+        "manifest_rows": 2091,
+        "run_id": 8,
+        "table": "shop_order_status_history",
+        "status": "loaded",
+        "load_file_id": 48,
+        "rows_read": 2091,
+        "rows_accepted": 2091,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/orders.csv",
+        "hash": "70922b0928fb81bd6a7ca94f35bfee8bf3bfb28911c50e314e3c7db43b12e19d",
+        "manifest_rows": 549,
+        "run_id": 8,
+        "table": "shop_orders",
+        "status": "loaded",
+        "load_file_id": 49,
+        "rows_read": 549,
+        "rows_accepted": 549,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/payments.csv",
+        "hash": "db9b608981ac8be46e53aa3716f3a0dd65c68b642d59268cebd5b0ef01dac6b8",
+        "manifest_rows": 528,
+        "run_id": 8,
+        "table": "shop_payments",
+        "status": "loaded",
+        "load_file_id": 50,
+        "rows_read": 528,
+        "rows_accepted": 528,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/prices.csv",
+        "hash": "23088881b0718004e8e5071e0ad452d82284b44a3a24768caee55862268d4511",
+        "manifest_rows": 116,
+        "run_id": 8,
+        "table": "shop_prices",
+        "status": "loaded",
+        "load_file_id": 51,
+        "rows_read": 116,
+        "rows_accepted": 116,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/promotions.csv",
+        "hash": "20df27beaa2049ff0a6a9c050933df2c35c553de67855e7aa94c9b69d6ae8009",
+        "manifest_rows": 4,
+        "run_id": 8,
+        "table": "shop_promotions",
+        "status": "loaded",
+        "load_file_id": 52,
+        "rows_read": 4,
+        "rows_accepted": 4,
+        "rows_rejected": 0
+      }
+    ],
+    "counts": [
+      {
+        "run_id": 6,
+        "table": "erp_brands",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 6,
+        "table": "erp_bundle_components",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 6,
+        "table": "erp_categories",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 6,
+        "table": "erp_products",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 6,
+        "table": "erp_sku_ean",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 6,
+        "table": "erp_skus",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_customers",
+        "rows_read": 294,
+        "rows_accepted": 294,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_offers",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_order_lines",
+        "rows_read": 791,
+        "rows_accepted": 791,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_order_status_history",
+        "rows_read": 1408,
+        "rows_accepted": 1408,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_orders",
+        "rows_read": 366,
+        "rows_accepted": 366,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_payments",
+        "rows_read": 358,
+        "rows_accepted": 358,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_prices",
+        "rows_read": 93,
+        "rows_accepted": 93,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 7,
+        "table": "marketplace_promotions",
+        "rows_read": 4,
+        "rows_accepted": 4,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_customers",
+        "rows_read": 263,
+        "rows_accepted": 263,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_offers",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_order_lines",
+        "rows_read": 1210,
+        "rows_accepted": 1210,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_order_status_history",
+        "rows_read": 2091,
+        "rows_accepted": 2091,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_orders",
+        "rows_read": 549,
+        "rows_accepted": 549,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_payments",
+        "rows_read": 528,
+        "rows_accepted": 528,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_prices",
+        "rows_read": 116,
+        "rows_accepted": 116,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 8,
+        "table": "shop_promotions",
+        "rows_read": 4,
+        "rows_accepted": 4,
+        "rows_rejected": 0
+      }
+    ],
+    "manifest_hash": "2f5e455f5e7bf93cca4048c579e70a512a06fcac06edf8f85cb55efb246856b3",
+    "generator": "GB-10",
+    "generator_version": "1.3.0",
+    "seed": 20261201,
+    "status": "succeeded",
+    "delivery_id": 4,
+    "run_ids": {
+      "erp": 6,
+      "marketplace": 7,
+      "shop": 8
+    },
+    "finished_at": "2026-12-18T17:08:24.481111+00:00"
+  },
+  {
+    "day": "2026-12-01",
+    "etl_version": "0.1.0",
+    "started_at": "2026-12-18T17:08:24.481111+00:00",
+    "files": [
+      {
+        "file": "erp/brands.csv",
+        "hash": "54e29c156bad0203c87fd7d9d46749599fca3c6e3d078837726e778cdbced16c",
+        "manifest_rows": 0,
+        "run_id": 9,
+        "table": "erp_brands",
+        "status": "skipped_file",
+        "previous_file_id": 31,
+        "previous_file": "erp/brands.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 6,
+        "different_occurrence": true
+      },
+      {
+        "file": "erp/bundle_components.csv",
+        "hash": "887fdd234f2920d8e102c19135c754244b0f9af1422805cae1f8c156ce6b69c5",
+        "manifest_rows": 0,
+        "run_id": 9,
+        "table": "erp_bundle_components",
+        "status": "skipped_file",
+        "previous_file_id": 32,
+        "previous_file": "erp/bundle_components.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 6,
+        "different_occurrence": true
+      },
+      {
+        "file": "erp/categories.csv",
+        "hash": "eff276ceab81fe2cc6062122a018005f8b92380ba9625e36575ec527ac280a0d",
+        "manifest_rows": 0,
+        "run_id": 9,
+        "table": "erp_categories",
+        "status": "skipped_file",
+        "previous_file_id": 33,
+        "previous_file": "erp/categories.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 6,
+        "different_occurrence": true
+      },
+      {
+        "file": "erp/products.csv",
+        "hash": "578d2e10ae13ea65ddad8f981ad65e0ddd5cc13958bc1b1e558c5bda88a5ef6c",
+        "manifest_rows": 0,
+        "run_id": 9,
+        "table": "erp_products",
+        "status": "skipped_file",
+        "previous_file_id": 34,
+        "previous_file": "erp/products.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 6,
+        "different_occurrence": true
+      },
+      {
+        "file": "erp/sku_ean.csv",
+        "hash": "7aae7dd62f3937b5955c37044fae9842b843d366e9f3e471110f096e61f6e6fe",
+        "manifest_rows": 0,
+        "run_id": 9,
+        "table": "erp_sku_ean",
+        "status": "skipped_file",
+        "previous_file_id": 35,
+        "previous_file": "erp/sku_ean.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 6,
+        "different_occurrence": true
+      },
+      {
+        "file": "erp/skus.csv",
+        "hash": "431f35f07a56dc686d210394c4c49ad8cfa8506e5925c2e0f792e168ad1906ea",
+        "manifest_rows": 0,
+        "run_id": 9,
+        "table": "erp_skus",
+        "status": "skipped_file",
+        "previous_file_id": 36,
+        "previous_file": "erp/skus.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 6,
+        "different_occurrence": true
+      },
+      {
+        "file": "marketplace/customers.csv",
+        "hash": "a38e65928e0d3297d68ae4dc19ee756c8f95d9e63e40e735aabf1d579d176cbe",
+        "manifest_rows": 0,
+        "run_id": 10,
+        "table": "marketplace_customers",
+        "status": "loaded",
+        "load_file_id": 53,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/offers.csv",
+        "hash": "9bec76f947c47498706f778256b071e2d17faab4572dde7aa4dc7e7aada2e9b8",
+        "manifest_rows": 0,
+        "run_id": 10,
+        "table": "marketplace_offers",
+        "status": "skipped_file",
+        "previous_file_id": 38,
+        "previous_file": "marketplace/offers.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 7,
+        "different_occurrence": true
+      },
+      {
+        "file": "marketplace/order_lines.csv",
+        "hash": "71902706da8255bfc2c77b0e55afe32ccbf3f0aeb4c186bc3334dccfaba3f745",
+        "manifest_rows": 0,
+        "run_id": 10,
+        "table": "marketplace_order_lines",
+        "status": "loaded",
+        "load_file_id": 54,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/order_status_history.csv",
+        "hash": "c4d3c7fe4569dbf891febb8bd13d4ec869c87e0d5612fdd623fa1c776695985e",
+        "manifest_rows": 56,
+        "run_id": 10,
+        "table": "marketplace_order_status_history",
+        "status": "loaded",
+        "load_file_id": 55,
+        "rows_read": 56,
+        "rows_accepted": 56,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/orders.csv",
+        "hash": "5665cc031f2061349918212802e573e7c916730003035f6ef2eda5b597979f71",
+        "manifest_rows": 0,
+        "run_id": 10,
+        "table": "marketplace_orders",
+        "status": "loaded",
+        "load_file_id": 56,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/payments.csv",
+        "hash": "e53031c03023eb513698454078c7c191bae7e50e1f319e5335bf51c9bc0c34d7",
+        "manifest_rows": 0,
+        "run_id": 10,
+        "table": "marketplace_payments",
+        "status": "loaded",
+        "load_file_id": 57,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/prices.csv",
+        "hash": "41dcd08d5cd939b8abb44caaa392ed4dbd8c6c0302def5ab215777e68b22b858",
+        "manifest_rows": 0,
+        "run_id": 10,
+        "table": "marketplace_prices",
+        "status": "loaded",
+        "load_file_id": 58,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "marketplace/promotions.csv",
+        "hash": "de023ee0c8411c521ba26a80441e66f3c62bd00ae83128e16be67bc91d7c1cb1",
+        "manifest_rows": 0,
+        "run_id": 10,
+        "table": "marketplace_promotions",
+        "status": "loaded",
+        "load_file_id": 59,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/customers.csv",
+        "hash": "a38e65928e0d3297d68ae4dc19ee756c8f95d9e63e40e735aabf1d579d176cbe",
+        "manifest_rows": 0,
+        "run_id": 11,
+        "table": "shop_customers",
+        "status": "loaded",
+        "load_file_id": 60,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/offers.csv",
+        "hash": "9bec76f947c47498706f778256b071e2d17faab4572dde7aa4dc7e7aada2e9b8",
+        "manifest_rows": 0,
+        "run_id": 11,
+        "table": "shop_offers",
+        "status": "skipped_file",
+        "previous_file_id": 46,
+        "previous_file": "shop/offers.csv",
+        "previous_day": "2026-11-30",
+        "previous_run_id": 8,
+        "different_occurrence": true
+      },
+      {
+        "file": "shop/order_lines.csv",
+        "hash": "a2a91bec40c7921b96190abedd57f2ff34f05e18fb93dbc2380a89fd42bef731",
+        "manifest_rows": 0,
+        "run_id": 11,
+        "table": "shop_order_lines",
+        "status": "loaded",
+        "load_file_id": 61,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/order_status_history.csv",
+        "hash": "96ec8c03e08190d83ba60f199361fb62c788668c8ac3e6a60965da6327db35f1",
+        "manifest_rows": 74,
+        "run_id": 11,
+        "table": "shop_order_status_history",
+        "status": "loaded",
+        "load_file_id": 62,
+        "rows_read": 74,
+        "rows_accepted": 74,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/orders.csv",
+        "hash": "cc8bdc935724038da59c0b67911e5f9dee27f7ce7333a1bd25a620a5f42d1afe",
+        "manifest_rows": 0,
+        "run_id": 11,
+        "table": "shop_orders",
+        "status": "loaded",
+        "load_file_id": 63,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/payments.csv",
+        "hash": "e53031c03023eb513698454078c7c191bae7e50e1f319e5335bf51c9bc0c34d7",
+        "manifest_rows": 0,
+        "run_id": 11,
+        "table": "shop_payments",
+        "status": "loaded",
+        "load_file_id": 64,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/prices.csv",
+        "hash": "41dcd08d5cd939b8abb44caaa392ed4dbd8c6c0302def5ab215777e68b22b858",
+        "manifest_rows": 0,
+        "run_id": 11,
+        "table": "shop_prices",
+        "status": "loaded",
+        "load_file_id": 65,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/promotions.csv",
+        "hash": "de023ee0c8411c521ba26a80441e66f3c62bd00ae83128e16be67bc91d7c1cb1",
+        "manifest_rows": 0,
+        "run_id": 11,
+        "table": "shop_promotions",
+        "status": "loaded",
+        "load_file_id": 66,
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      }
+    ],
+    "counts": [
+      {
+        "run_id": 9,
+        "table": "erp_brands",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 9,
+        "table": "erp_bundle_components",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 9,
+        "table": "erp_categories",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 9,
+        "table": "erp_products",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 9,
+        "table": "erp_sku_ean",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 9,
+        "table": "erp_skus",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_customers",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_offers",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_order_lines",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_order_status_history",
+        "rows_read": 56,
+        "rows_accepted": 56,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_orders",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_payments",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_prices",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 10,
+        "table": "marketplace_promotions",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_customers",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_offers",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_order_lines",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_order_status_history",
+        "rows_read": 74,
+        "rows_accepted": 74,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_orders",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_payments",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_prices",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 11,
+        "table": "shop_promotions",
+        "rows_read": 0,
+        "rows_accepted": 0,
+        "rows_rejected": 0
+      }
+    ],
+    "manifest_hash": "999abe30921aee5e1db318c1ce8f0467aef7c112058310421f9b65e690bbb0b8",
+    "generator": "GB-10",
+    "generator_version": "1.3.0",
+    "seed": 20261201,
+    "completeness_requires_review": true,
+    "status": "succeeded",
+    "delivery_id": 5,
+    "run_ids": {
+      "erp": 9,
+      "marketplace": 10,
+      "shop": 11
+    },
+    "finished_at": "2026-12-18T17:08:24.518313+00:00"
+  }
+]
