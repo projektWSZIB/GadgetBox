@@ -1,0 +1,3 @@
+source_system,file,record_key,expected_code,description
+erp,stock_W1.csv,2026-08-01|W1|GLO-GAD-00124-STD,B-05,"Brak aktywnego SKU, nie zero"
+erp,goods_receipts.csv,ERR-PZ-FLAG,T-02,Niepoprawny status kompletności kosztu

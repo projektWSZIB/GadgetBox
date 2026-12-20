@@ -1,0 +1,5 @@
+source_system,file,record_key,expected_code,description
+erp,stock_W1.csv,2024-12-01|W1|GLO-CAB-01049-GRN,B-05,"Brak aktywnego SKU, nie zero"
+ads,campaign_costs.csv,2024-12-01|SOCIAL-01,T-04,"Konflikt kwoty, odrzucić oba rekordy"
+web,events.jsonl,ERR-E-STATUS,T-05,Niepoprawny typ zdarzenia invalid_status
+erp,goods_receipts.csv,ERR-PZ-FLAG,T-02,Niepoprawny status kompletności kosztu

@@ -1,0 +1,12 @@
+test_controls (test_gb11.DatasetTests.test_controls) ... ok
+test_invalid_funnel_even_when_hash_matches (test_gb11.DatasetTests.test_invalid_funnel_even_when_hash_matches) ... ok
+test_no_overwrite (test_gb11.DatasetTests.test_no_overwrite) ... ok
+test_order_and_cost (test_gb11.DatasetTests.test_order_and_cost) ... ok
+test_repeat (test_gb11.DatasetTests.test_repeat) ... ok
+test_sha_mismatch (test_gb11.DatasetTests.test_sha_mismatch) ... ok
+test_zero_and_missing (test_gb11.DatasetTests.test_zero_and_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 2.275s
+
+OK

@@ -1,0 +1,10 @@
+{
+  "warehouses": [["W1","Kraków"],["W2","Warszawa"],["W3","Poznań"]],
+  "carriers": [["KURIER-1","Kurier A"],["KURIER-2","Kurier B"],["KURIER-3","Kurier C"]],
+  "campaigns": [
+    ["JESIEN-26","google_ads","Kampania wyszukiwarki","search","cpc"],
+    ["SOCIAL-01","meta","Akcesoria","social","paid"],
+    ["REMARKETING","google_ads","Powrót do sklepu","display","cpc"]
+  ],
+  "serial_categories": ["SMW-01","SMW-04","LAD-03","SLU-01","SLU-02","SLU-03","SLU-04","GLO-01","GLO-02","GLO-03","GLO-04"]
+}

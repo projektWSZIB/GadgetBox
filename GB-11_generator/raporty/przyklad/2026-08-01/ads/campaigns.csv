@@ -1,0 +1,4 @@
+campaign_code,platform,campaign_name,utm_source,utm_medium
+JESIEN-26,google_ads,Kampania wyszukiwarki,search,cpc
+SOCIAL-01,meta,Akcesoria,social,paid
+REMARKETING,google_ads,Powrót do sklepu,display,cpc
