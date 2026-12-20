@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2024-12-14-1,W1,HOM-CAB-01825-STD,2024-12-14,59,56.41,true
+PZ-2024-12-14-2,W1,HOM-KOD-01904-STD,2024-12-14,55,35.09,true
+PZ-2024-12-14-3,W1,LAD-AUR-00307-WHT,2024-12-14,59,123.06,true
+PZ-2024-12-14-4,W1,SMW-TEC-00884-BLU,2024-12-14,53,60.16,true
+PZ-2024-12-14-5,W1,TEL-ECH-01683-S2,2024-12-14,60,57.35,true

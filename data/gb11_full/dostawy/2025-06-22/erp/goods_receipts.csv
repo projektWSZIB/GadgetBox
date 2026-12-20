@@ -1,0 +1,4 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-06-22-1,W1,HOM-CAB-01802-WHT,2025-06-22,85,106.51,true
+PZ-2025-06-22-2,W1,SMW-AMP-00813-GRN,2025-06-22,55,58.53,true
+PZ-2025-06-22-3,W1,TEL-AMP-01555-STD,2025-06-22,14,17.55,true

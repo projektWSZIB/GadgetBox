@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2026-05-17-1,W1,KAB-BOL-00531-S3,2026-05-17,68,13.90,true
+PZ-2026-05-17-2,W1,KAB-RIV-00587-S2,2026-05-17,83,48.06,true
+PZ-2026-05-17-3,W1,KOM-BOL-01373-S1,2026-05-17,68,16.49,true
+PZ-2026-05-17-4,W1,TEL-KLA-01622-S1,2026-05-17,63,79.46,true

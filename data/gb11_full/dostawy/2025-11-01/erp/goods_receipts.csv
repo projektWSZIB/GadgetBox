@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-11-01-1,W1,KAB-BOL-00684-STD,2025-11-01,66,8.17,true
+PZ-2025-11-01-2,W1,KAB-BOL-00709-S3,2025-11-01,33,36.69,true
+PZ-2025-11-01-3,W1,KAB-MIN-00767-S2,2025-11-01,24,40.00,true
+PZ-2025-11-01-4,W1,KOM-YON-01217-S1,2025-11-01,88,35.03,true

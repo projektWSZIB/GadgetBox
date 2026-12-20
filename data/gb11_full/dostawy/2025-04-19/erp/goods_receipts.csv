@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-04-19-1,W1,LAD-SKY-00503-BLU,2025-04-19,29,144.44,true
+PZ-2025-04-19-2,W1,SLU-YON-00041-RED,2025-04-19,48,205.42,true
+PZ-2025-04-19-3,W1,SMW-VOL-00825-BLK,2025-04-19,17,114.30,true
+PZ-2025-04-19-4,W1,TEL-BRI-01600-GRN,2025-04-19,44,44.50,true

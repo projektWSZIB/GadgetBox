@@ -1,0 +1,4 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-05-18-1,W1,GLO-QUA-01077-WHT,2025-05-18,23,129.50,true
+PZ-2025-05-18-2,W1,LAD-QUA-00322-BLK,2025-05-18,196,29.05,true
+PZ-2025-05-18-3,W1,TEL-SPA-01593-RED,2025-05-18,45,36.91,true

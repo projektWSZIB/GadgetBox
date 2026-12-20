@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-07-06-1,W1,GLO-CAB-01121-RED,2025-07-06,19,51.30,true
+PZ-2025-07-06-2,W1,GLO-TRE-01031-STD,2025-07-06,24,160.63,true
+PZ-2025-07-06-3,W1,LAD-BRI-00459-S1,2025-07-06,44,40.61,true
+PZ-2025-07-06-4,W1,TEL-ZEN-01702-RED,2025-07-06,78,19.07,true

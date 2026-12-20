@@ -1,0 +1,2 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-01-19-1,W1,HOM-SON-01824-STD,2025-01-19,35,38.68,true

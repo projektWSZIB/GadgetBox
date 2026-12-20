@@ -1,0 +1,4 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-08-03-1,W1,SLU-NOV-00043-BLK,2025-08-03,49,111.53,true
+PZ-2025-08-03-2,W1,SLU-WAV-00171-RED,2025-08-03,36,168.05,true
+PZ-2025-08-03-3,W1,SLU-YON-00114-GRN,2025-08-03,19,626.71,true

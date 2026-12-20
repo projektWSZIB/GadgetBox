@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-08-24-1,W1,KAB-BOL-00590-STD,2025-08-24,55,47.55,true
+PZ-2025-08-24-2,W1,KOM-RIV-01420-WHT,2025-08-24,29,80.06,true
+PZ-2025-08-24-3,W1,LAD-KLA-00346-S2,2025-08-24,24,56.86,true
+PZ-2025-08-24-4,W1,TEL-BRI-01722-STD,2025-08-24,45,11.00,true
+PZ-2025-08-24-5,W1,TEL-KLA-01706-STD,2025-08-24,17,12.77,true

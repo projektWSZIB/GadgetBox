@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2026-06-28-1,W1,KAB-BOL-00614-S1,2026-06-28,20,13.94,true
+PZ-2026-06-28-2,W1,KAB-SON-00690-S2,2026-06-28,114,11.03,true
+PZ-2026-06-28-3,W1,LAD-AUR-00301-S1,2026-06-28,29,91.08,true
+PZ-2026-06-28-4,W1,SMW-TAV-00900-GRN,2026-06-28,52,17.31,true
+PZ-2026-06-28-5,W1,TEL-BRI-01516-S2,2026-06-28,55,26.26,true

@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2024-12-28-1,W1,KAB-BOL-00735-S2,2024-12-28,49,14.12,true
+PZ-2024-12-28-2,W1,SLU-NOV-00046-GRN,2024-12-28,12,93.08,true
+PZ-2024-12-28-3,W1,SMW-AMP-00936-BLK,2024-12-28,19,198.32,true
+PZ-2024-12-28-4,W1,SMW-TAV-00819-WHT,2024-12-28,56,101.24,true
+PZ-2024-12-28-5,W1,TEL-KLA-01645-BLU,2024-12-28,39,29.97,true

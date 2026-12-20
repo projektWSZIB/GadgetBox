@@ -1,0 +1,15 @@
+source_system,file,record_key,expected_code,description
+shop,orders.csv,ERR-T02-001,T-02,ordered_at nie jest czasem ISO 8601
+shop,orders.csv,ERR-T03-001,T-03,puste order_net_pln (pole wymagane)
+shop,orders.csv,ERR-T04-001,T-04,dwa wiersze z tym samym order_number i różną treścią
+shop,orders.csv,ERR-T05-001,T-05,order_type spoza listy sale/exchange
+shop,orders.csv,ERR-RZ08-001,RZ-08,identyczny wiersz powtórzony w pliku
+shop,orders.csv,ERR-RZ07-001,RZ-07,"order_net_pln 105,00 przy pozycjach na 100,00"
+shop,orders.csv,ERR-B07-001,B-07,wymiana bez rma_case_number i bez pozycji pierwotnej
+shop,order_lines.csv,ERR-B01-ORPHAN|1,B-01,pozycja bez zamówienia
+shop,payments.csv,ERR-PAY-B01,B-01,płatność bez zamówienia
+shop,order_status_history.csv,ERR-B01-ORPHAN|placed|2026-10-26T10:00:00+01:00,B-01,status bez zamówienia
+shop,order_status_history.csv,ERR-B02-001|returned|2026-10-26T10:00:00+01:00,B-02,status spoza listy placed/paid/shipped/delivered/cancelled
+shop,order_lines.csv,ERR-RZ01-001|1,RZ-01,kod oferty nieobecny w offers.csv
+shop,offers.csv,ERR-OFERTA-RZ01,RZ-01,oferta wskazuje nieznane SKU
+shop,order_lines.csv,SKL-100055|4,RZ-02,"SKU bez przyjęć w GB-11 (plik przekazanie/GB-11_koszty_sku.csv: has_receipts=false); sprawdza etap 7, nie walidator GB-10"

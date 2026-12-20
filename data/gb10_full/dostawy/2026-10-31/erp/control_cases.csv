@@ -1,0 +1,13 @@
+source_system,file,record_key,expected_code,description
+erp,categories.csv,ERR-CAT-T02,T-02,is_active nie jest flagą true/false
+erp,categories.csv,ERR-CAT-T03,T-03,puste category_name (pole wymagane)
+erp,categories.csv,ERR-CAT-T04,T-04,ten sam category_code z różną treścią
+erp,categories.csv,ERR-CAT-B12,B-12,kategoria nadrzędna nie istnieje
+erp,products.csv,ERR-PRD-B12A,B-12,produkt wskazuje nieistniejącą kategorię
+erp,products.csv,ERR-PRD-B12B,B-12,produkt wskazuje nieistniejącą markę
+erp,skus.csv,ERR-SKU-T02,T-02,is_bundle nie jest flagą
+erp,skus.csv,ERR-SKU-T03,T-03,puste variant_name (pole wymagane)
+erp,skus.csv,ERR-SKU-T04,T-04,ten sam sku_code z różną treścią
+erp,skus.csv,ERR-SKU-B12,B-12,SKU wskazuje nieistniejący produkt
+erp,bundle_components.csv,SLU-YON-00001-WHT|ERR-SKU-NIE-MA,B-12,składnik zestawu to nieistniejące SKU
+erp,sku_ean.csv,5901234123450,T-02,EAN z błędną cyfrą kontrolną

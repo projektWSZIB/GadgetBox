@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-08-31-1,W1,GLO-ORB-01065-GRN,2025-08-31,48,382.82,true
+PZ-2025-08-31-2,W1,KAB-BOL-00682-S1,2025-08-31,158,5.61,true
+PZ-2025-08-31-3,W1,KOM-LIN-01226-STD,2025-08-31,48,56.08,true
+PZ-2025-08-31-4,W1,KOM-RIV-01356-GRN,2025-08-31,26,41.29,true
+PZ-2025-08-31-5,W1,TEL-ZEN-01441-S1,2025-08-31,90,62.44,true

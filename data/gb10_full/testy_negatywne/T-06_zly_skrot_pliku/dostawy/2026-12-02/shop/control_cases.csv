@@ -1,0 +1,2 @@
+source_system,file,record_key,expected_code,description
+shop,orders.csv,(cały plik),T-06,skrót SHA-256 pliku inny niż w manifeście: odrzucony cały plik

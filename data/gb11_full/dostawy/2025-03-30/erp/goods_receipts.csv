@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-03-30-1,W1,GLO-KOD-01128-WHT,2025-03-30,17,291.75,true
+PZ-2025-03-30-2,W1,SLU-LIN-00080-BLK,2025-03-30,19,166.46,true
+PZ-2025-03-30-3,W1,SMW-SPA-00857-RED,2025-03-30,19,146.59,true
+PZ-2025-03-30-4,W1,TEL-AMP-01504-WHT,2025-03-30,36,30.69,true

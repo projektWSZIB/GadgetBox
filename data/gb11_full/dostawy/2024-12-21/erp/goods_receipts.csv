@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2024-12-21-1,W1,GLO-CAB-01080-BLK,2024-12-21,16,230.20,true
+PZ-2024-12-21-2,W1,HOM-CAB-01790-BLK,2024-12-21,33,20.75,true
+PZ-2024-12-21-3,W1,SLU-VOL-00029-RED,2024-12-21,40,189.66,true
+PZ-2024-12-21-4,W1,SLU-YON-00037-RED,2024-12-21,35,73.88,true

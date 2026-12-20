@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "generator": "GB-11",
+  "generator_version": "1.0.0",
+  "seed": 20261201,
+  "data_day": "2026-12-01",
+  "files": [
+    {
+      "path": "carrier/shipment_status.jsonl",
+      "rows": 1187,
+      "sha256": "bb5e502eb73129ce1ffb2880e89dec6943f735ebaaba614e780f0eb77633de18"
+    },
+    {
+      "path": "erp/item_units.csv",
+      "rows": 389,
+      "sha256": "67fba724cbc362aa97a7440a02b83a1764097e415d4363e6e268df068ddf8bba"
+    },
+    {
+      "path": "erp/shipment_lines.csv",
+      "rows": 800,
+      "sha256": "b7f02b5a1f56ab8e34fadbdb3060f74887941b0d641bfeb79b906900112586c5"
+    },
+    {
+      "path": "erp/shipments.csv",
+      "rows": 369,
+      "sha256": "bb70c062865ce679bf9e3714a1b33a61125c20f867d73fc563bbdb6396941be0"
+    }
+  ]
+}

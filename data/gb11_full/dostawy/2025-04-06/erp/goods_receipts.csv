@@ -1,0 +1,2 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-04-06-1,W1,SMW-ECH-00893-RED,2025-04-06,94,849.49,true

@@ -1,0 +1,55 @@
+category_code,category_name,is_active,parent_category_code,slow_moving_days
+SLU,Słuchawki,true,,90
+LAD,Ładowarki i powerbanki,true,,90
+KAB,Kable i adaptery,true,,90
+SMW,Smartwatche i opaski,true,,90
+GLO,Głośniki,true,,90
+KOM,Akcesoria komputerowe,true,,90
+TEL,Akcesoria do smartfonów,true,,90
+HOM,Smart home i gadżety,true,,90
+SLU-01,Douszne bezprzewodowe,true,SLU,90
+SLU-02,Nauszne,true,SLU,90
+SLU-03,Gamingowe,true,SLU,90
+SLU-04,Przewodowe,true,SLU,90
+SLU-05,Zestawy,true,SLU,90
+LAD-01,Ładowarki sieciowe,true,LAD,90
+LAD-02,Ładowarki samochodowe,true,LAD,90
+LAD-03,Powerbanki,true,LAD,90
+LAD-04,Ładowarki bezprzewodowe,true,LAD,90
+LAD-05,Zestawy,true,LAD,90
+KAB-01,Kable USB-C,true,KAB,90
+KAB-02,Kable Lightning,true,KAB,90
+KAB-03,Kable HDMI i wideo,true,KAB,90
+KAB-04,Adaptery i przejściówki,true,KAB,90
+KAB-05,Zestawy,true,KAB,90
+SMW-01,Smartwatche,true,SMW,90
+SMW-02,Opaski sportowe,true,SMW,90
+SMW-03,Paski do zegarków,true,SMW,90
+SMW-04,Zegarki dziecięce,true,SMW,90
+SMW-05,Zestawy,true,SMW,90
+GLO-01,Głośniki przenośne,true,GLO,90
+GLO-02,Głośniki komputerowe,true,GLO,90
+GLO-03,Soundbary,true,GLO,90
+GLO-04,Głośniki smart,true,GLO,90
+GLO-05,Zestawy,true,GLO,90
+KOM-01,Myszki,true,KOM,90
+KOM-02,Klawiatury,true,KOM,90
+KOM-03,Kamery internetowe,true,KOM,90
+KOM-04,Huby i stacje dokujące,true,KOM,90
+KOM-05,Podkładki i podstawki,true,KOM,90
+KOM-06,Zestawy,true,KOM,90
+TEL-01,Etui i pokrowce,true,TEL,90
+TEL-02,Szkła i folie,true,TEL,90
+TEL-03,Uchwyty,true,TEL,90
+TEL-04,Karty pamięci,true,TEL,90
+TEL-05,Zestawy,true,TEL,90
+HOM-01,Żarówki i oświetlenie smart,true,HOM,90
+HOM-02,Gniazdka smart,true,HOM,90
+HOM-03,Kamery i monitoring,true,HOM,90
+HOM-04,Lokalizatory,true,HOM,90
+HOM-05,Zestawy,true,HOM,90
+ERR-CAT-T02,Kontrola T-02,tak,,90
+ERR-CAT-T03,,true,,
+ERR-CAT-T04,Kontrola T-04 A,true,,
+ERR-CAT-T04,Kontrola T-04 B,true,,
+ERR-CAT-B12,Kontrola B-12,true,ERR-NIE-MA-TAKIEJ,

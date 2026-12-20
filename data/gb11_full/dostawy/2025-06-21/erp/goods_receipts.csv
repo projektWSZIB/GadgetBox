@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-06-21-1,W1,KAB-SON-00536-S2,2025-06-21,50,35.50,true
+PZ-2025-06-21-2,W1,LAD-COB-00312-S1,2025-06-21,32,28.95,true
+PZ-2025-06-21-3,W1,LAD-KLA-00317-S1,2025-06-21,16,39.63,true
+PZ-2025-06-21-4,W1,LAD-QUA-00392-BLK,2025-06-21,42,77.01,true
+PZ-2025-06-21-5,W1,SLU-WAV-00195-WHT,2025-06-21,31,16.49,true

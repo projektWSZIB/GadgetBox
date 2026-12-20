@@ -1,0 +1,321 @@
+{
+  "result": "PASS",
+  "database": "gadgetbox_gb14_acceptance",
+  "run_id": 2,
+  "day": "2026-10-15",
+  "source_orders": [
+    [
+      "GB14-TEST-001",
+      "100.00"
+    ],
+    [
+      "GB14-TEST-002",
+      "80.00"
+    ]
+  ],
+  "source_lines": [
+    [
+      "GB14-TEST-001",
+      "1",
+      "1",
+      "50.00",
+      "10.00"
+    ],
+    [
+      "GB14-TEST-001",
+      "2",
+      "1",
+      "60.00",
+      "0.00"
+    ],
+    [
+      "GB14-TEST-002",
+      "1",
+      "1",
+      "90.00",
+      "10.00"
+    ]
+  ],
+  "counts": {
+    "control_case": [
+      1,
+      1,
+      0
+    ],
+    "shop_offers": [
+      3,
+      3,
+      0
+    ],
+    "shop_order_lines": [
+      4,
+      3,
+      1
+    ],
+    "shop_order_status_history": [
+      8,
+      8,
+      0
+    ],
+    "shop_orders": [
+      2,
+      2,
+      0
+    ],
+    "shop_payments": [
+      2,
+      2,
+      0
+    ]
+  },
+  "rejects": [
+    [
+      "GB14-TEST-001|3",
+      "T-02",
+      "Niezgodny typ pola: quantity."
+    ]
+  ],
+  "gb15": {
+    "orders": 2,
+    "net_pln": "180.00",
+    "orders_ids": [
+      "GB14-TEST-001",
+      "GB14-TEST-002"
+    ]
+  },
+  "fixture_manifest_hash": "437d55dd71efbeba3fbab3a84834f26676c5ff601b1b5bf4e9a42fca0c3773ca",
+  "rollback": {
+    "day": "2026-10-15",
+    "etl_version": "0.1.0",
+    "started_at": "2026-12-18T17:07:25.676364+00:00",
+    "files": [
+      {
+        "file": "shop/control_cases.csv",
+        "status": "rolled_back",
+        "manifest_rows": 1
+      },
+      {
+        "file": "shop/offers.csv",
+        "status": "rolled_back",
+        "manifest_rows": 3
+      }
+    ],
+    "counts": [],
+    "manifest_hash": "437d55dd71efbeba3fbab3a84834f26676c5ff601b1b5bf4e9a42fca0c3773ca",
+    "generator": "GB-10",
+    "generator_version": "GB14-fixture-1",
+    "seed": 20261201,
+    "status": "failed",
+    "run_ids": {
+      "shop": 1
+    },
+    "error": {
+      "type": "RuntimeError",
+      "sqlstate": null,
+      "message": "Wycofano transakcję dostawy."
+    },
+    "finished_at": "2026-12-18T17:07:25.708503+00:00"
+  },
+  "repeat": {
+    "day": "2026-10-15",
+    "etl_version": "0.1.0",
+    "started_at": "2026-12-18T17:07:25.742612+00:00",
+    "files": [],
+    "counts": [],
+    "manifest_hash": "437d55dd71efbeba3fbab3a84834f26676c5ff601b1b5bf4e9a42fca0c3773ca",
+    "generator": "GB-10",
+    "generator_version": "GB14-fixture-1",
+    "seed": 20261201,
+    "status": "skipped_manifest",
+    "delivery_id": 2,
+    "previous_run_id": 2,
+    "run_ids": {},
+    "finished_at": "2026-12-18T17:07:25.747765+00:00"
+  },
+  "negative_cases": [
+    {
+      "day": "2026-12-02",
+      "etl_version": "0.1.0",
+      "started_at": "2026-12-18T17:07:25.748573+00:00",
+      "files": [],
+      "counts": [],
+      "status": "failed",
+      "run_ids": {
+        "shop": 3
+      },
+      "error": {
+        "code": "T-01",
+        "message": "Brak wymaganych kolumn: order_net_pln",
+        "file": "shop/orders.csv"
+      },
+      "finished_at": "2026-12-18T17:07:25.753673+00:00"
+    },
+    {
+      "day": "2026-12-02",
+      "etl_version": "0.1.0",
+      "started_at": "2026-12-18T17:07:25.753673+00:00",
+      "files": [],
+      "counts": [],
+      "status": "failed",
+      "run_ids": {
+        "shop": 4
+      },
+      "error": {
+        "code": "T-06",
+        "message": "Niezgodny SHA-256.",
+        "file": "shop/orders.csv"
+      },
+      "finished_at": "2026-12-18T17:07:25.756788+00:00"
+    },
+    {
+      "day": "2026-12-02",
+      "etl_version": "0.1.0",
+      "started_at": "2026-12-18T17:07:25.760270+00:00",
+      "files": [],
+      "counts": [],
+      "status": "failed",
+      "run_ids": {
+        "shop": 5
+      },
+      "error": {
+        "code": "T-07",
+        "message": "Brak synthetic=true.",
+        "file": "manifest.json"
+      },
+      "finished_at": "2026-12-18T17:07:25.762191+00:00"
+    }
+  ],
+  "import": {
+    "day": "2026-10-15",
+    "etl_version": "0.1.0",
+    "started_at": "2026-12-18T17:07:25.709548+00:00",
+    "files": [
+      {
+        "file": "shop/control_cases.csv",
+        "hash": "06da68b40822f99e25fad42ff1ad458da593a5f4f27cc3e004a16e79096dc1fe",
+        "manifest_rows": 1,
+        "run_id": 2,
+        "table": "control_case",
+        "status": "loaded",
+        "load_file_id": 3,
+        "rows_read": 1,
+        "rows_accepted": 1,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/offers.csv",
+        "hash": "cec9f9ecc9f696271123a815b33f9516ff4a4a6f6ff04d8b7c176add741f9b6f",
+        "manifest_rows": 3,
+        "run_id": 2,
+        "table": "shop_offers",
+        "status": "loaded",
+        "load_file_id": 4,
+        "rows_read": 3,
+        "rows_accepted": 3,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/order_lines.csv",
+        "hash": "ea914d6d9b2153b0fbf3b084268865da25e4b61888f88382089778a5352c8213",
+        "manifest_rows": 4,
+        "run_id": 2,
+        "table": "shop_order_lines",
+        "status": "loaded",
+        "load_file_id": 5,
+        "rows_read": 4,
+        "rows_accepted": 3,
+        "rows_rejected": 1
+      },
+      {
+        "file": "shop/order_status_history.csv",
+        "hash": "11cce80bef2bc72ac5c91c84c3b1cb56781363713adb33fff524fd56eb4feb2d",
+        "manifest_rows": 8,
+        "run_id": 2,
+        "table": "shop_order_status_history",
+        "status": "loaded",
+        "load_file_id": 6,
+        "rows_read": 8,
+        "rows_accepted": 8,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/orders.csv",
+        "hash": "2f6d87415edd6842996baf98651aed7a8ce84279a573bdb9b6ebbede45695860",
+        "manifest_rows": 2,
+        "run_id": 2,
+        "table": "shop_orders",
+        "status": "loaded",
+        "load_file_id": 7,
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "file": "shop/payments.csv",
+        "hash": "5895c862352201b739db058f47801bf0dae2eb45905cae5ff361f841803b7a18",
+        "manifest_rows": 2,
+        "run_id": 2,
+        "table": "shop_payments",
+        "status": "loaded",
+        "load_file_id": 8,
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      }
+    ],
+    "counts": [
+      {
+        "run_id": 2,
+        "table": "control_case",
+        "rows_read": 1,
+        "rows_accepted": 1,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 2,
+        "table": "shop_offers",
+        "rows_read": 3,
+        "rows_accepted": 3,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 2,
+        "table": "shop_order_lines",
+        "rows_read": 4,
+        "rows_accepted": 3,
+        "rows_rejected": 1
+      },
+      {
+        "run_id": 2,
+        "table": "shop_order_status_history",
+        "rows_read": 8,
+        "rows_accepted": 8,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 2,
+        "table": "shop_orders",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 2,
+        "table": "shop_payments",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      }
+    ],
+    "manifest_hash": "437d55dd71efbeba3fbab3a84834f26676c5ff601b1b5bf4e9a42fca0c3773ca",
+    "generator": "GB-10",
+    "generator_version": "GB14-fixture-1",
+    "seed": 20261201,
+    "status": "succeeded",
+    "delivery_id": 2,
+    "run_ids": {
+      "shop": 2
+    },
+    "finished_at": "2026-12-18T17:07:25.737395+00:00"
+  }
+}

@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-01-18-1,W1,KAB-SON-00578-S2,2025-01-18,41,15.41,true
+PZ-2025-01-18-2,W1,SLU-YON-00106-WHT,2025-01-18,56,362.13,true
+PZ-2025-01-18-3,W1,SLU-YON-00251-RED,2025-01-18,48,54.42,true
+PZ-2025-01-18-4,W1,TEL-ECH-01468-S2,2025-01-18,60,41.85,true
+PZ-2025-01-18-5,W1,TEL-KLA-01486-BLU,2025-01-18,29,18.11,true

@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-05-11-1,W1,HOM-PIX-01810-STD,2025-05-11,56,44.65,true
+PZ-2025-05-11-2,W1,HOM-SON-01898-BLU,2025-05-11,42,50.55,true
+PZ-2025-05-11-3,W1,KAB-SON-00713-S1,2025-05-11,47,36.08,true
+PZ-2025-05-11-4,W1,SLU-VOL-00063-GRY,2025-05-11,38,18.61,true
+PZ-2025-05-11-5,W1,SLU-VOL-00172-GRN,2025-05-11,28,43.96,true

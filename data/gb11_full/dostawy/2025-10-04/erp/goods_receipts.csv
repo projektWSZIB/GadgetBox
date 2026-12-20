@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-10-04-1,W1,KOM-BOL-01387-STD,2025-10-04,44,115.76,true
+PZ-2025-10-04-2,W1,KOM-BOL-01402-STD,2025-10-04,29,116.19,true
+PZ-2025-10-04-3,W1,KOM-WAV-01408-GRY,2025-10-04,55,124.22,true
+PZ-2025-10-04-4,W1,LAD-AUR-00393-S2,2025-10-04,50,81.03,true

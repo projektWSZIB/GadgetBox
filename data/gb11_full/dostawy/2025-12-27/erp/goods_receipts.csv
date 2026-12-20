@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-12-27-1,W1,GLO-CAB-01075-RED,2025-12-27,92,97.88,true
+PZ-2025-12-27-2,W1,KAB-MIN-00562-STD,2025-12-27,262,4.56,true
+PZ-2025-12-27-3,W1,KAB-RIV-00622-S3,2025-12-27,118,19.77,true
+PZ-2025-12-27-4,W1,TEL-COB-01678-WHT,2025-12-27,340,56.71,true

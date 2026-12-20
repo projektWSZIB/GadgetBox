@@ -1,0 +1,4 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-05-10-1,W1,KAB-RIV-00678-S2,2025-05-10,80,5.35,true
+PZ-2025-05-10-2,W1,SLU-TAV-00011-BLK,2025-05-10,78,65.63,true
+PZ-2025-05-10-3,W1,SLU-VOL-00031-GRN,2025-05-10,18,240.22,true

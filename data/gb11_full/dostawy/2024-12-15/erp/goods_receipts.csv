@@ -1,0 +1,3 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2024-12-15-1,W1,GLO-QUA-01108-GRY,2024-12-15,35,150.29,true
+PZ-2024-12-15-2,W1,KAB-RIV-00548-S2,2024-12-15,36,9.69,true

@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-07-12-1,W1,GLO-AUR-01097-BLU,2025-07-12,107,168.15,true
+PZ-2025-07-12-2,W1,KAB-SON-00578-S1,2025-07-12,60,13.91,true
+PZ-2025-07-12-3,W1,LAD-BRI-00374-S1,2025-07-12,58,68.52,true
+PZ-2025-07-12-4,W1,TEL-AMP-01654-GRN,2025-07-12,31,55.94,true

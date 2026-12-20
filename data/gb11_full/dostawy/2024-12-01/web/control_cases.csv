@@ -1,0 +1,2 @@
+source_system,file,record_key,expected_code,description
+web,events.jsonl,ERR-E-STATUS,T-05,Niepoprawny typ zdarzenia invalid_status

@@ -1,0 +1,4 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-03-15-1,W1,KAB-BOL-00586-S1,2025-03-15,35,35.11,true
+PZ-2025-03-15-2,W1,KAB-BOL-00721-S2,2025-03-15,46,44.70,true
+PZ-2025-03-15-3,W1,KOM-RIV-01357-GRN,2025-03-15,22,119.01,true

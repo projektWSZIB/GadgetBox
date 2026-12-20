@@ -1,0 +1,119 @@
+{
+  "data_day": "2026-11-30",
+  "files": [
+    {
+      "path": "erp/brands.csv",
+      "rows": 0,
+      "sha256": "54e29c156bad0203c87fd7d9d46749599fca3c6e3d078837726e778cdbced16c"
+    },
+    {
+      "path": "erp/bundle_components.csv",
+      "rows": 0,
+      "sha256": "887fdd234f2920d8e102c19135c754244b0f9af1422805cae1f8c156ce6b69c5"
+    },
+    {
+      "path": "erp/categories.csv",
+      "rows": 0,
+      "sha256": "eff276ceab81fe2cc6062122a018005f8b92380ba9625e36575ec527ac280a0d"
+    },
+    {
+      "path": "erp/products.csv",
+      "rows": 0,
+      "sha256": "578d2e10ae13ea65ddad8f981ad65e0ddd5cc13958bc1b1e558c5bda88a5ef6c"
+    },
+    {
+      "path": "erp/sku_ean.csv",
+      "rows": 0,
+      "sha256": "7aae7dd62f3937b5955c37044fae9842b843d366e9f3e471110f096e61f6e6fe"
+    },
+    {
+      "path": "erp/skus.csv",
+      "rows": 0,
+      "sha256": "431f35f07a56dc686d210394c4c49ad8cfa8506e5925c2e0f792e168ad1906ea"
+    },
+    {
+      "path": "marketplace/customers.csv",
+      "rows": 2483,
+      "sha256": "6c0dc603df83741d15bcee33b9b9ade2bf21d7a280b051ed874fe6f87dfc1f11"
+    },
+    {
+      "path": "marketplace/offers.csv",
+      "rows": 0,
+      "sha256": "9bec76f947c47498706f778256b071e2d17faab4572dde7aa4dc7e7aada2e9b8"
+    },
+    {
+      "path": "marketplace/order_lines.csv",
+      "rows": 6773,
+      "sha256": "34b9c9606ae6287dcc68b882516708635d891eadb4f1350cb264e9033844b647"
+    },
+    {
+      "path": "marketplace/order_status_history.csv",
+      "rows": 11816,
+      "sha256": "ab89244ebe70c4c69558bf7fd6206710ff6cbb85597bd917a7fc073e7f3bf8dc"
+    },
+    {
+      "path": "marketplace/orders.csv",
+      "rows": 3141,
+      "sha256": "3957edefa92692f8e34e95c0309e27dadac2a27b0d381438ece637aa5177007a"
+    },
+    {
+      "path": "marketplace/payments.csv",
+      "rows": 3016,
+      "sha256": "b2c008341b2bdea24fca3bbb45e570a541d89686683b55ea45a46790fe10ffc0"
+    },
+    {
+      "path": "marketplace/prices.csv",
+      "rows": 136,
+      "sha256": "3e409cbade78a1898965c593c1edac66c2292674c75f7a8bf231ed6cb1b76843"
+    },
+    {
+      "path": "marketplace/promotions.csv",
+      "rows": 3,
+      "sha256": "b2dda07663d53846b303fc95c6fa0dfe0908ba32e70ddd4ee8496df762bf0885"
+    },
+    {
+      "path": "shop/customers.csv",
+      "rows": 2530,
+      "sha256": "a12d0e2da090a07adb99a76933b7024e08334a519a6d6d487f8ee2da8ff15ef7"
+    },
+    {
+      "path": "shop/offers.csv",
+      "rows": 0,
+      "sha256": "9bec76f947c47498706f778256b071e2d17faab4572dde7aa4dc7e7aada2e9b8"
+    },
+    {
+      "path": "shop/order_lines.csv",
+      "rows": 9631,
+      "sha256": "b349ff3cd21088a3af6c4c2a8e2c358f134efcd100dd56e03964321d6b20e15d"
+    },
+    {
+      "path": "shop/order_status_history.csv",
+      "rows": 16213,
+      "sha256": "cd0a43720440631d8f4055712f0cfc9529d2990f6625b33ea965bfdcbc25a5f2"
+    },
+    {
+      "path": "shop/orders.csv",
+      "rows": 4367,
+      "sha256": "2064b1fdfbc18d768f826f62ac2cf3ad2103087c802897abc6170010afd53bbe"
+    },
+    {
+      "path": "shop/payments.csv",
+      "rows": 4098,
+      "sha256": "5192f7961b6589cf433d15417e33cd849cf505609601162afcc87ea799e4ec69"
+    },
+    {
+      "path": "shop/prices.csv",
+      "rows": 168,
+      "sha256": "697f9dfad83706f0cc6ceb5f33dc05c306f7e44dc558117c1ef129b6bb91ccb1"
+    },
+    {
+      "path": "shop/promotions.csv",
+      "rows": 4,
+      "sha256": "b92a5bd0dbc4c92322a9c15e6d14ac04d1dfcc4a542e498633ff2c518f9c3c99"
+    }
+  ],
+  "generator": "GB-10",
+  "generator_version": "1.3.0",
+  "seed": 20261201,
+  "synthetic": true
+}

@@ -1,0 +1,2 @@
+order_number,order_type,rma_case_number,customer_ref,guest_email,ordered_at,basket_discount_pln,shipping_fee_pln,order_net_pln,delivery_name,delivery_phone,delivery_street,delivery_city,delivery_postal_code,updated_at
+ERR-NEG-001,sale,,,negatywny@example.test,2026-12-01T10:00:00+01:00,0.00,0.00,10.00,,,,,,2026-12-01T10:00:00+01:00

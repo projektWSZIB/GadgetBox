@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2026-04-19-1,W1,SLU-VOL-00022-RED,2026-04-19,46,74.12,true
+PZ-2026-04-19-2,W1,SLU-YON-00074-WHT,2026-04-19,11,248.41,true
+PZ-2026-04-19-3,W1,SMW-VOL-00841-RED,2026-04-19,36,51.92,true
+PZ-2026-04-19-4,W1,TEL-COB-01640-STD,2026-04-19,51,17.23,true
+PZ-2026-04-19-5,W1,TEL-ZEN-01540-S1,2026-04-19,24,16.72,true

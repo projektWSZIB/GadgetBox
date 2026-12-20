@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-09-20-1,W1,HOM-PIX-01788-STD,2025-09-20,35,26.96,true
+PZ-2025-09-20-2,W1,KAB-RIV-00606-S1,2025-09-20,30,12.94,true
+PZ-2025-09-20-3,W1,KAB-RIV-00701-S3,2025-09-20,31,32.05,true
+PZ-2025-09-20-4,W1,KOM-RIV-01315-S1,2025-09-20,16,33.99,true
+PZ-2025-09-20-5,W1,LAD-QUA-00464-S1,2025-09-20,38,33.89,true

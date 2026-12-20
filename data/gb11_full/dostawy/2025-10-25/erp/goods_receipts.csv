@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-10-25-1,W1,KAB-NEX-00642-STD,2025-10-25,25,9.33,true
+PZ-2025-10-25-2,W1,KAB-NEX-00646-S1,2025-10-25,25,12.38,true
+PZ-2025-10-25-3,W1,SLU-LIN-00163-WHT,2025-10-25,56,62.87,true
+PZ-2025-10-25-4,W1,SMW-TAV-00807-GRY,2025-10-25,66,248.04,true
+PZ-2025-10-25-5,W1,TEL-AMP-01545-WHT,2025-10-25,56,18.63,true

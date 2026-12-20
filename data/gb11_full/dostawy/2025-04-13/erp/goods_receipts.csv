@@ -1,0 +1,3 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-04-13-1,W1,GLO-CAB-01022-GRN,2025-04-13,26,148.66,true
+PZ-2025-04-13-2,W1,TEL-ECH-01714-WHT,2025-04-13,22,28.25,true

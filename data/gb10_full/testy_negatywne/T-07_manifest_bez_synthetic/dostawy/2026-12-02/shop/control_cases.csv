@@ -1,0 +1,2 @@
+source_system,file,record_key,expected_code,description
+shop,manifest.json,(cała dostawa),T-07,"manifest bez ""synthetic"": true: odrzucona cała dostawa"

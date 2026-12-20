@@ -1,0 +1,43 @@
+{
+  "generator": "generate_sales.py",
+  "generator_version": "1.3.0",
+  "numpy_version": "2.3.5",
+  "parameters": {
+    "brands": 30,
+    "end": "2026-11-30",
+    "orders": 110000,
+    "preset": "full",
+    "products": 2000,
+    "seed": 20261201,
+    "start": "2024-12-01"
+  },
+  "python_version": "3.12.10",
+  "row_counts": {
+    "brands.csv": 30,
+    "bundle_components.csv": 143,
+    "categories.csv": 8,
+    "customers.csv": 38548,
+    "erp_cost_history.csv": 10008,
+    "order_items.csv": 241576,
+    "orders.csv": 110384,
+    "products.csv": 2000,
+    "promotions.csv": 71,
+    "sku_price_history.csv": 8992,
+    "skus.csv": 3407,
+    "subcategories.csv": 41
+  },
+  "sha256": {
+    "brands.csv": "bf47d5eeaa513b71ae61dfaccab39691374b4842cc205bf19a4d434f4e8cee41",
+    "bundle_components.csv": "ac00c87d6ddcb7c386b5046f35a6aadb8f0af1430e93e828ed812cbd81b5204e",
+    "categories.csv": "ff0e0acc093488f80d0731974e02d8e1988ec5a9c37e749685eb7a74eca8bf4f",
+    "customers.csv": "58e9ae6c3a340c618cba775ebaa49a0b563c828d7cc8b716fe1c023bcd87baa5",
+    "erp_cost_history.csv": "05e907ed14137705cbeae89b957a41167e00fcfacd93390a45b0a50c3a9722f3",
+    "order_items.csv": "065abdb57287df68b7e702d61671ef9fab77601d531b399f70f72eafc619f55c",
+    "orders.csv": "93a4174c06b84b898d256b3a0d220c64ea61fdad2921f79c015466521125e2f5",
+    "products.csv": "d5d832d7ad95bab3fbe27e374dfd77bfd0ebd88d115e4163a824f90fae88ef05",
+    "promotions.csv": "0647895182dbb63cd1434f246619634f4276779cb779472610fae3989c7244bd",
+    "sku_price_history.csv": "e0ce7af15c30eb43e42a2f241a2c7f0cd02febc99addb845f8e35109aba44fe3",
+    "skus.csv": "89452016b2ed30b2466b289ebaadf8fc08482ce188f3ec06007058a531880a11",
+    "subcategories.csv": "a526ce1d7c2c8f9c6ae2c78c2de51c855da399f46b1c1b0637f93b45a08fd6f5"
+  }
+}

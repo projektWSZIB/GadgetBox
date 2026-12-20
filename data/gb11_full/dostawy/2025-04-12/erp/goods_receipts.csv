@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-04-12-1,W1,KAB-SON-00690-S2,2025-04-12,51,11.70,true
+PZ-2025-04-12-2,W1,LAD-COB-00380-GRY,2025-04-12,43,48.30,true
+PZ-2025-04-12-3,W1,SLU-LIN-00104-GRN,2025-04-12,204,12.70,true
+PZ-2025-04-12-4,W1,TEL-ECH-01582-S1,2025-04-12,58,33.76,true
+PZ-2025-04-12-5,W1,TEL-SPA-01681-STD,2025-04-12,17,9.34,true

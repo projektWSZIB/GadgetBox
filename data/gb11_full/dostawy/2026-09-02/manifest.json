@@ -1,0 +1,69 @@
+{
+  "synthetic": true,
+  "generator": "GB-11",
+  "generator_version": "1.0.0",
+  "seed": 20261201,
+  "data_day": "2026-09-02",
+  "files": [
+    {
+      "path": "ads/campaign_costs.csv",
+      "rows": 3,
+      "sha256": "239d65529d05cdb99252c0e017483a5d07cad282470c8053030ec9d94a0da4cd"
+    },
+    {
+      "path": "carrier/shipment_status.jsonl",
+      "rows": 429,
+      "sha256": "69a8940d082c01b8f4b7f6efa0a024f3c4bdaf041de56053b0fc0face71232a5"
+    },
+    {
+      "path": "erp/goods_receipts.csv",
+      "rows": 46,
+      "sha256": "da0cbbda3c69f5cfa63b1a7c40a02cdefc325f2011d46214a01bbd78df3d5a21"
+    },
+    {
+      "path": "erp/item_units.csv",
+      "rows": 258,
+      "sha256": "7a8463bd55904174eb0fcb92ea28ad4e02258c346a163df614851c2b0cc48f1e"
+    },
+    {
+      "path": "erp/shipment_lines.csv",
+      "rows": 391,
+      "sha256": "89960d7e2de9aefd3d8ec6908f00dea73ea9d5ac6362c21800e295efe19d457a"
+    },
+    {
+      "path": "erp/shipments.csv",
+      "rows": 176,
+      "sha256": "4a45c63e27ee14147d16c8aa92413e8b527d55949e7a6ba4bd3a963fe7faa74a"
+    },
+    {
+      "path": "erp/stock_W1.csv",
+      "rows": 3074,
+      "sha256": "fb06ecfda4778dd94391c686c0b36d7cfe6e8fde7219f4547abdddd83ac9e189"
+    },
+    {
+      "path": "erp/stock_W2.csv",
+      "rows": 3074,
+      "sha256": "66ffa39891eb95c3faaa20c776c4fe0ace60b15a571e8300c4e51cae1f6278ec"
+    },
+    {
+      "path": "erp/stock_W3.csv",
+      "rows": 3074,
+      "sha256": "edef8f70c5e7ebb4ddad99cc02c94f4fe77a0cb354a029a5dec89b3a18df8110"
+    },
+    {
+      "path": "web/carts.jsonl",
+      "rows": 191,
+      "sha256": "d83bdf1cb2ac425822404d07522f89e167f5276a586ee21773e7af124cfd1f97"
+    },
+    {
+      "path": "web/events.jsonl",
+      "rows": 1371,
+      "sha256": "8652a311fe92701526ca02ca459d0e3b3cb5c7a27f51d3d7fd1f0cc12f25fe70"
+    },
+    {
+      "path": "web/sessions.jsonl",
+      "rows": 258,
+      "sha256": "8f697870a70bae32d98d2143bd9d46d5850f9bf9731e5c02b6634cf286b28cf8"
+    }
+  ]
+}

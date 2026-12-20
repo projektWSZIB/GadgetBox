@@ -1,0 +1,4 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-09-27-1,W1,GLO-CAB-01071-RED,2025-09-27,126,113.63,true
+PZ-2025-09-27-2,W1,TEL-KLA-01518-S1,2025-09-27,17,32.95,true
+PZ-2025-09-27-3,W1,TEL-SPA-01728-BLK,2025-09-27,55,10.06,true

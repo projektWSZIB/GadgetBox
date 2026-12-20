@@ -1,0 +1,4 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2024-12-29-1,W1,HOM-TRE-01821-BLK,2024-12-29,59,166.19,true
+PZ-2024-12-29-2,W1,SLU-TAV-00147-GRN,2024-12-29,54,602.64,true
+PZ-2024-12-29-3,W1,TEL-SPA-01618-S1,2024-12-29,35,18.39,true

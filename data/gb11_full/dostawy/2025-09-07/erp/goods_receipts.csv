@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-09-07-1,W1,LAD-AUR-00415-S2,2025-09-07,29,26.87,true
+PZ-2025-09-07-2,W1,LAD-BRI-00474-S2,2025-09-07,106,28.53,true
+PZ-2025-09-07-3,W1,LAD-ORB-00342-S2,2025-09-07,37,30.45,true
+PZ-2025-09-07-4,W1,LAD-ORB-00505-S1,2025-09-07,21,27.96,true

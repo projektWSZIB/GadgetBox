@@ -1,0 +1,42 @@
+subcategory_id,category_id,subcategory_name
+1,1,Douszne bezprzewodowe
+2,1,Nauszne
+3,1,Gamingowe
+4,1,Przewodowe
+5,1,Zestawy
+6,2,Ładowarki sieciowe
+7,2,Ładowarki samochodowe
+8,2,Powerbanki
+9,2,Ładowarki bezprzewodowe
+10,2,Zestawy
+11,3,Kable USB-C
+12,3,Kable Lightning
+13,3,Kable HDMI i wideo
+14,3,Adaptery i przejściówki
+15,3,Zestawy
+16,4,Smartwatche
+17,4,Opaski sportowe
+18,4,Paski do zegarków
+19,4,Zegarki dziecięce
+20,4,Zestawy
+21,5,Głośniki przenośne
+22,5,Głośniki komputerowe
+23,5,Soundbary
+24,5,Głośniki smart
+25,5,Zestawy
+26,6,Myszki
+27,6,Klawiatury
+28,6,Kamery internetowe
+29,6,Huby i stacje dokujące
+30,6,Podkładki i podstawki
+31,6,Zestawy
+32,7,Etui i pokrowce
+33,7,Szkła i folie
+34,7,Uchwyty
+35,7,Karty pamięci
+36,7,Zestawy
+37,8,Żarówki i oświetlenie smart
+38,8,Gniazdka smart
+39,8,Kamery i monitoring
+40,8,Lokalizatory
+41,8,Zestawy

@@ -1,0 +1,5 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-04-27-1,W1,KAB-MIN-00562-STD,2025-04-27,36,5.09,true
+PZ-2025-04-27-2,W1,KAB-SON-00602-S1,2025-04-27,35,24.22,true
+PZ-2025-04-27-3,W1,LAD-KLA-00406-S1,2025-04-27,32,172.20,true
+PZ-2025-04-27-4,W1,TEL-BRI-01443-GRY,2025-04-27,39,32.56,true

@@ -1,0 +1,2 @@
+source_system,file,record_key,expected_code,description
+shop,order_lines.csv,GB14-TEST-001|3,T-02,Celowo niepoprawny typ quantity.

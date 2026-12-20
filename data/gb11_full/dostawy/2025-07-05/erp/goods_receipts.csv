@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-07-05-1,W1,HOM-CAB-01888-RED,2025-07-05,96,47.94,true
+PZ-2025-07-05-2,W1,KAB-BOL-00694-S2,2025-07-05,51,61.28,true
+PZ-2025-07-05-3,W1,LAD-AUR-00372-S1,2025-07-05,120,53.39,true
+PZ-2025-07-05-4,W1,SLU-YON-00193-WHT,2025-07-05,25,55.23,true
+PZ-2025-07-05-5,W1,TEL-ECH-01541-RED,2025-07-05,34,28.70,true

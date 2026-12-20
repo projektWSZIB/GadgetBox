@@ -1,0 +1,134 @@
+{
+  "data_day": "2026-10-31",
+  "files": [
+    {
+      "path": "erp/brands.csv",
+      "rows": 30,
+      "sha256": "0ec0daff7be9e040de6acef1d6b2d91744156e7e7896b5ce83eb4748b1e1b0d8"
+    },
+    {
+      "path": "erp/bundle_components.csv",
+      "rows": 144,
+      "sha256": "7fc5e8d678619c0c8699922e64491499a664d490723b2d661c974cd923a1c9e0"
+    },
+    {
+      "path": "erp/categories.csv",
+      "rows": 54,
+      "sha256": "c181217b79171203bcfa60e16e2ad31e539dfe78337473e9d26cb2039be5bd8a"
+    },
+    {
+      "path": "erp/control_cases.csv",
+      "rows": 12,
+      "sha256": "5458d5630c56a5f7790db66aeb81921d85f043fa4eb1c1c4df3a3d5f159213a4"
+    },
+    {
+      "path": "erp/products.csv",
+      "rows": 2005,
+      "sha256": "a5bb35596538a1b6639b3f6128d928273368b041bdc85251c538490c92af897c"
+    },
+    {
+      "path": "erp/sku_ean.csv",
+      "rows": 3380,
+      "sha256": "cf947189af76b4a21702995791f2847038b407f3dcfae16b4c40e59dbdde9cc7"
+    },
+    {
+      "path": "erp/skus.csv",
+      "rows": 3415,
+      "sha256": "1da425d6b4e6c2a2be8bcc201cc5889e59654393ff94b361fd74660c554fc41e"
+    },
+    {
+      "path": "marketplace/control_cases.csv",
+      "rows": 15,
+      "sha256": "d52049963030d2f6a9dbcef8debedfbe71f3d798cf1f75d5b55fc4262c89f150"
+    },
+    {
+      "path": "marketplace/customers.csv",
+      "rows": 34686,
+      "sha256": "f554af10f96df9f55a8a48aca44995c19b79e913252218db75e9e8f41aac3e1a"
+    },
+    {
+      "path": "marketplace/offers.csv",
+      "rows": 2771,
+      "sha256": "322078f11adb261629b6316d69e3fea083471abf1edfac39073546f8ba9c0bbb"
+    },
+    {
+      "path": "marketplace/order_lines.csv",
+      "rows": 93033,
+      "sha256": "b9e22b1421d512d3f9fdf9c799cbb1636bc3343939d9e7ed67385547189e5dbe"
+    },
+    {
+      "path": "marketplace/order_status_history.csv",
+      "rows": 171164,
+      "sha256": "4425299c6f82f778e5edaaf541e61e79a5a6068a43cf01f921d65a69bc95b843"
+    },
+    {
+      "path": "marketplace/orders.csv",
+      "rows": 43408,
+      "sha256": "f1f103638b0ab7877f425fd63f36e92c4ad3cbbbe7b12cc8f8c7962a9cfd667d"
+    },
+    {
+      "path": "marketplace/payments.csv",
+      "rows": 42492,
+      "sha256": "2b6b0cf56c935a6f9011d85169b776eb56d389a4de735cc2d861e43383da6090"
+    },
+    {
+      "path": "marketplace/prices.csv",
+      "rows": 6341,
+      "sha256": "0b99a7993e333065e202c0682ae05058b231abb9e7dd771e7a0c1646a638f817"
+    },
+    {
+      "path": "marketplace/promotions.csv",
+      "rows": 40,
+      "sha256": "01875ecb3b375cc7ea99eb58d86c9f1a3711e995ff9b7d826bbbcb6032b4743e"
+    },
+    {
+      "path": "shop/control_cases.csv",
+      "rows": 14,
+      "sha256": "2a13a76179f69cca915d3386e2d720257235e91f62337054e6e2bcf4cfdba11c"
+    },
+    {
+      "path": "shop/customers.csv",
+      "rows": 36321,
+      "sha256": "2abb832935cff489995850e3249c1cedcaec5fe78014f77199d0c5ee081f9a48"
+    },
+    {
+      "path": "shop/offers.csv",
+      "rows": 3410,
+      "sha256": "81e4166476d50eeca0be4c1eeca1d6d183abfabf6c585937310b7488509d10c9"
+    },
+    {
+      "path": "shop/order_lines.csv",
+      "rows": 132159,
+      "sha256": "fe917e2cf870c6a800d6446dd6af6a76a969e68df7f5b058477eb5c506650de2"
+    },
+    {
+      "path": "shop/order_status_history.csv",
+      "rows": 232816,
+      "sha256": "696e9a86bcec4b08994072d88bb047f3da523d293add2c7d8faa9bc12164eda6"
+    },
+    {
+      "path": "shop/orders.csv",
+      "rows": 59494,
+      "sha256": "45f8e7a8532b54b4cb207cdc49cdda15002de7dcfedcba2ec078b1ff1140819b"
+    },
+    {
+      "path": "shop/payments.csv",
+      "rows": 57320,
+      "sha256": "91137d057952da8936a9e71bd8728f250c81c4142e6f79f47d0466d8497c4b6a"
+    },
+    {
+      "path": "shop/prices.csv",
+      "rows": 7823,
+      "sha256": "1100ae52fbcffc42fc05458e3d5345760ad333f68c98952a46ce5e94029d498a"
+    },
+    {
+      "path": "shop/promotions.csv",
+      "rows": 66,
+      "sha256": "f84dba07727dafe5a3a8eaebe7e17a841c32a40d2c3ea6c415a016e74ec1fddb"
+    }
+  ],
+  "generator": "GB-10",
+  "generator_version": "1.3.0",
+  "seed": 20261201,
+  "synthetic": true
+}

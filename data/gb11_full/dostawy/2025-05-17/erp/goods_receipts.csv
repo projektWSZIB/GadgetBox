@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-05-17-1,W1,KAB-MIN-00715-S1,2025-05-17,20,9.16,true
+PZ-2025-05-17-2,W1,LAD-ORB-00361-S2,2025-05-17,22,63.52,true
+PZ-2025-05-17-3,W1,SLU-VOL-00031-GRN,2025-05-17,35,225.44,true
+PZ-2025-05-17-4,W1,SMW-AMP-00874-WHT,2025-05-17,38,84.81,true
+PZ-2025-05-17-5,W1,SMW-SPA-00829-WHT,2025-05-17,15,194.58,true

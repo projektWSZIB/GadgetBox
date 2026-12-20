@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "generator": "GB-11",
+  "generator_version": "1.0.0",
+  "seed": 20261201,
+  "data_day": "2025-02-15",
+  "files": [
+    {
+      "path": "ads/campaign_costs.csv",
+      "rows": 3,
+      "sha256": "3ce4ea9575ebd53dd9f1d957774b4905c6605d70b6d821ef3f7969911af310d1"
+    },
+    {
+      "path": "carrier/shipment_status.jsonl",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "erp/goods_receipts.csv",
+      "rows": 8,
+      "sha256": "4596b73555eaed991d10bb93059952e0c883046bd7e07bd61ff021122863e758"
+    },
+    {
+      "path": "erp/stock_W1.csv",
+      "rows": 2515,
+      "sha256": "e163a5cbe12bff75b615ebda56c9459777424c8566fa23cbb0414db68e4c008e"
+    },
+    {
+      "path": "erp/stock_W2.csv",
+      "rows": 2515,
+      "sha256": "c2b7f550e25fe567d682da4e18f98d527fe6c2cff67b5304527facccee4ddeea"
+    },
+    {
+      "path": "erp/stock_W3.csv",
+      "rows": 2515,
+      "sha256": "3b0774c0851ec9a9bea77d9f16d532d8f54a29a5137f86632436576bd50e1dff"
+    },
+    {
+      "path": "web/carts.jsonl",
+      "rows": 208,
+      "sha256": "94ea75c3842314267cfff27841e4687ec724a1a015dd6a489f99d280d02ab579"
+    },
+    {
+      "path": "web/events.jsonl",
+      "rows": 1370,
+      "sha256": "0974f61dd529a169e7eb1b9d8c5e5c5cd4a410b7c9a9d64ba77cf4aa538b8100"
+    },
+    {
+      "path": "web/sessions.jsonl",
+      "rows": 324,
+      "sha256": "06778f7b61f8084733a533480bcda848293dc287fc9a76818d12fa2603a71eb9"
+    }
+  ]
+}

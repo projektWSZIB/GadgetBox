@@ -1,0 +1,6 @@
+receipt_id,warehouse_code,sku_code,received_on,quantity,unit_cost_pln,is_cost_complete
+PZ-2025-03-23-1,W1,GLO-ORB-01062-STD,2025-03-23,50,157.56,true
+PZ-2025-03-23-2,W1,LAD-AUR-00460-GRN,2025-03-23,19,89.53,true
+PZ-2025-03-23-3,W1,TEL-KLA-01518-S1,2025-03-23,19,31.05,true
+PZ-2025-03-23-4,W1,TEL-KLA-01518-S2,2025-03-23,51,56.12,true
+PZ-2025-03-23-5,W1,TEL-KLA-01518-S3,2025-03-23,27,89.79,true
