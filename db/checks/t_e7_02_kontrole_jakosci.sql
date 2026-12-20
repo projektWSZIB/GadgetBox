@@ -1,4 +1,4 @@
--- Etap 7, test 2: każda kontrola jakości z core.quality_check() wykrywa swój błąd (B-16 i J-11–J-13 z migracji 009).
+-- Etap 7, test 2: każda kontrola jakości z core.quality_check() wykrywa swój błąd (B-16 i J-11–J-13 z migracji 009, J-14–J-20 z 010).
 -- Na danych demo wszystkie kontrole dają 0. Potem dla każdej reguły psujemy jeden rekord w punkcie zapisu,
 -- sprawdzamy, że kontrola daje dokładnie 1 naruszenie, i wycofujemy zmianę. Dane są syntetyczne.
 \set ON_ERROR_STOP on
@@ -37,7 +37,7 @@ BEGIN
 END $$;
 
 \echo '--- Stan wyjściowy'
-SELECT pg_temp.expect(count(*) = 18 AND sum(violations) = 0, 'dane demo: 18 kontroli, 0 naruszeń')
+SELECT pg_temp.expect(count(*) = 25 AND sum(violations) = 0, 'dane demo: 25 kontroli, 0 naruszeń')
 FROM core.quality_check();
 
 \echo '--- Reguły z katalogu błędów'
@@ -120,6 +120,56 @@ SELECT pg_temp.detects('J-12',
 SELECT pg_temp.detects('J-13',
     $$UPDATE core.sales_order SET current_status = 'shipped' WHERE order_id = 9001$$,
     'status bieżący „wysłane”, a w historii ostatnie jest „doręczone”');
+SELECT pg_temp.detects('J-14',
+    $$UPDATE core.rma_line SET resolution_code = 'rejected' WHERE rma_line_id = 30011$$,
+    'sprawa odrzucona, a korekta -90 zł została');
+SELECT pg_temp.detects('J-15',
+    $$ALTER TABLE core.sales_correction DISABLE TRIGGER sales_correction_rma_fr08;
+      UPDATE core.sales_correction SET quantity = 5 WHERE correction_id = 4001$$,
+    'dane sprzed wyzwalacza: korekta na 5 szt., a w sprawie 1 szt.');
+SELECT pg_temp.detects('J-16',
+    $$UPDATE mart.fact_sales_correction SET net_amount_pln = -45.00 WHERE correction_id = 4001$$,
+    'korekta -45 zł w mart, a w core -90 zł');
+SELECT pg_temp.detects('J-16',
+    $$DELETE FROM mart.fact_sales_correction WHERE correction_id = 4001$$,
+    'korekta z core zgubiona w mart');
+SELECT pg_temp.detects('J-17',
+    $$DELETE FROM mart.fact_sales_correction WHERE correction_id = 4001;
+      DELETE FROM core.sales_correction WHERE correction_id = 4001$$,
+    'zwrot 90 zł zatwierdzony 24.10, a korekty nie ma w core ani w mart');
+SELECT pg_temp.detects('J-16',
+    $$UPDATE mart.fact_sales_correction SET channel_key = 102 WHERE correction_id = 4001$$,
+    'korekta zamówienia ze sklepu przypisana do marketplace');
+SELECT pg_temp.detects('J-16',
+    $$UPDATE mart.fact_sales_correction SET product_key = 1301 WHERE correction_id = 4001$$,
+    'korekta SKU B przypisana do produktu SKU C');
+SELECT pg_temp.detects('J-16',
+    $$UPDATE mart.fact_sales_correction SET customer_key = 5012 WHERE correction_id = 4001$$,
+    'korekta z wersją klienta ważną dopiero od 1.11, a zamówienie z 14.10');
+SELECT pg_temp.detects('J-16',
+    $$UPDATE mart.fact_sales_correction SET sale_date_key = 20261016 WHERE correction_id = 4001$$,
+    'korekta z dniem sprzedaży 16.10, a płatność była 15.10');
+SELECT pg_temp.detects('J-18',
+    $$UPDATE core.sales_order_line SET commission_pln = 7.00 WHERE order_line_id = 90031$$,
+    'prowizja pozycji 7 zł w core, a w mart nadal 8 zł');
+SELECT pg_temp.detects('J-18',
+    $$UPDATE mart.fact_order SET unassigned_commission_pln = 1.00 WHERE order_id = 9003$$,
+    'prowizja nieprzypisana 1 zł w mart, a w core 0 zł');
+SELECT pg_temp.detects('J-19',
+    $$UPDATE core.sales_correction SET net_amount_pln = -1.00 WHERE correction_id = 4001;
+      UPDATE mart.fact_sales_correction SET net_amount_pln = -1.00 WHERE correction_id = 4001$$,
+    'ta sama zła kwota -1 zł w core i w mart, a zwrot sztuki za 90 zł to -90 zł');
+SELECT pg_temp.detects('J-19',
+    $$UPDATE core.sales_correction SET cost_amount_pln = -1.00 WHERE correction_id = 4001;
+      UPDATE mart.fact_sales_correction SET cogs_reversal_pln = -1.00 WHERE correction_id = 4001$$,
+    'odwrócenie kosztu -1 zł w core i w mart, a koszt sztuki to 60 zł');
+SELECT pg_temp.detects('J-19',
+    $$UPDATE core.sales_correction SET cost_amount_pln = NULL, returned_to_stock = FALSE WHERE correction_id = 4001;
+      UPDATE mart.fact_sales_correction SET cogs_reversal_pln = NULL, returned_to_stock = FALSE WHERE correction_id = 4001$$,
+    'sztuka wróciła do sprzedaży 24.10, a korekta mówi, że nie wróciła');
+SELECT pg_temp.detects('J-20',
+    $$UPDATE core.rma_line SET reported_reason_id = -1, verified_reason_id = -1 WHERE rma_line_id = 30011$$,
+    'przyczyny zmienione na nieznaną tylko w core');
 
 \echo '--- Po wycofaniu zmian'
 SELECT pg_temp.expect(sum(violations) = 0, 'dane demo nadal bez naruszeń') FROM core.quality_check();

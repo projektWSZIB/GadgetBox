@@ -3,6 +3,7 @@
 --   FR-08  korekta w dniu decyzji, nie weryfikacji; weryfikacja w październiku, decyzja w listopadzie (DEF-03, TC-GB09-47)
 --   EAN    cyfra kontrolna (OB-01, TC-GB09-50)
 --   K-06   status bieżący przy dwóch zmianach w tej samej chwili (OB-05, TC-GB09-49)
+-- Wyzwalacze B-16 i FR-08 działają przy COMMIT (migracja 010), dlatego expect_error wymusza je przez SET CONSTRAINTS.
 -- Dane syntetyczne, wszystko w transakcji zakończonej ROLLBACK.
 \set ON_ERROR_STOP on
 BEGIN;
@@ -21,6 +22,7 @@ LANGUAGE plpgsql AS $$
 BEGIN
     BEGIN
         EXECUTE p_sql;
+        SET CONSTRAINTS ALL IMMEDIATE;
     EXCEPTION WHEN OTHERS THEN
         IF SQLSTATE = p_state THEN
             RETURN 'OK   ' || p_label;

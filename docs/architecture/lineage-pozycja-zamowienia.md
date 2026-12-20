@@ -44,7 +44,7 @@ Stan po etapie 7 (GB-13), czyli po scaleniu pull requestu 2 z 14.12.2026. Poprze
 | Element | Stan |
 | --- | --- |
 | Tabele z kroków 2–4: staging sklepu, `load_run`, `load_count`, `reject_log`, `core.sales_order`, `core.sales_payment`, `core.sales_order_line`, `core.sku_cost_version`, `mart.fact_sales_line` z kluczami wymiarów | działa, migracje 002–006 (GB-13) |
-| Reguły z kroków 3–4: podział rabatu koszykowego metodą największych reszt (`core.allocate_amount`), koszt z wersji ważnej w dniu złożenia zamówienia (`core.sku_cost_on`), data w strefie Europe/Warsaw (`core.warsaw_date`), kontrole jakości | działa, migracje 008 i 009 (kontrole jakości); testy `t_e7_02`, `t_e7_03`, `t_e7_05`, `t_e7_06` |
+| Reguły z kroków 3–4: podział rabatu koszykowego metodą największych reszt (`core.allocate_amount`), koszt z wersji ważnej w dniu złożenia zamówienia (`core.sku_cost_on`), data w strefie Europe/Warsaw (`core.warsaw_date`), kontrole jakości | działa, migracje 008–010 (kontrole jakości i blokada publikacji `core.assert_quality()` w 010); testy `t_e7_02`, `t_e7_03`, `t_e7_05`–`t_e7_07` |
 | Przykład SKL-000123: 180,00 zł zaksięgowane 15.10, 1 zamówienie mimo dwóch paczek, marża 60,00 zł, zwrot jako osobna korekta | działa na danych demo, test `t_e7_01` |
 | Ponowne wczytanie tej samej dostawy bez duplikatów | działa na danych demo, test `t_e7_04` |
 | Import plików źródłowych do staging (krok 1 → 2) | GB-14, GB-16, GB-18. Do tego czasu dane demo (`db/demo/001_dane_demo.sql`) zapisują rejestr dostawy w staging, a rekordy od razu w core i mart |

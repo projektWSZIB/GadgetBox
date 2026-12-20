@@ -7,7 +7,7 @@ Decyzja o technologii: [ADR-001](../docs/adr/ADR-001-silnik-bazy-postgresql-17.m
 Wymagany PostgreSQL 17 (sprawdzono na 17.11) i Windows PowerShell 5.1 lub nowszy. W katalogu `db`:
 
 ```powershell
-.\Uruchom-GadgetBox.ps1 -Action Start    # instancja 127.0.0.1:55432, baza gadgetbox_dev, migracje 001–009, dane demo, wszystkie testy
+.\Uruchom-GadgetBox.ps1 -Action Start    # instancja 127.0.0.1:55432, baza gadgetbox_dev, migracje 001–010, dane demo, wszystkie testy
 .\Uruchom-GadgetBox.ps1 -Action Report   # próbny raport GB-06 z wynikiem kontroli jakości
 .\Uruchom-GadgetBox.ps1 -Action Check    # ponowne uruchomienie testów t_*.sql (-Verbose pokazuje pełny wynik)
 .\Uruchom-GadgetBox.ps1 -Action Reset    # usuwa bazę i tworzy ją od nowa z danymi demo
@@ -68,5 +68,6 @@ Strefy, tabele, role i RLS opisuje [etap 6: projekt fizyczny](../docs/data-model
 | `006`–`007` | gwiazdy w mart, uprawnienia i RLS |
 | `008` | funkcje dla transformacji i reguła paczek |
 | `009` | poprawki po teście GB-09: dzień decyzji RMA, reguła B-16, EAN, status przy remisie, 18 kontroli jakości (`core.quality_check()`) |
+| `010` | poprawki po reteście GB-09: korekta tylko do sprawy z `refund`, wyzwalacze B-16 i FR-08 sprawdzane przy `COMMIT` w dowolnej kolejności zmian, 25 kontroli jakości, rekordy `-1` dla nieznanej kampanii i przyczyny, blokada publikacji (`core.assert_quality()`) |
 
 Dane demo są syntetyczne. Zawierają zamówienie SKL-000123 z przykładu w etapie 4, zamówienie anulowane przed płatnością i zamówienie z marketplace z prowizją. Testy `t_*.sql` działają w transakcjach zakończonych `ROLLBACK` i nie zmieniają danych.

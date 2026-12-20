@@ -81,7 +81,7 @@ W core trzymamy dane oczyszczone i powiązane ze sobą, w postaci znormalizowane
 | `core.sales_order_status` | przejście zamówienia do statusu | `order_id`, `status_code`, `changed_at` | historię tylko dopisujemy; status bieżący to ostatnia zmiana (K-06). Gdy dwie zmiany mają ten sam `changed_at`, wygrywa status dalszy w cyklu życia: `placed`, `paid`, `shipped`, `delivered`, a `cancelled` jest zawsze końcem (`core.current_order_status`, kontrola J-13) |
 | `core.sales_order_line` | pozycja zamówienia (jeden SKU z ilością) | `order_id`, `line_no` | rabaty, przydział rabatu koszykowego, `line_net_pln`, skopiowany `unit_cost_pln` (ADR-004) ze statusem kosztu (pełny, niepełny, brak), prowizja (pusta, gdy brak danych; FR-29), a przy wymianie `original_order_line_id` |
 | `core.promotion` | promocja albo kod rabatowy | `promotion_code` | R-12 |
-| `core.sales_correction` | korekta z jednej zatwierdzonej pozycji sprawy | `rma_line_id` | kwota ujemna, okres zatwierdzenia (FR-08, K-10). `approved_on` to `decided_on` pozycji sprawy, a `order_line_id` to ta sama pozycja zamówienia co w sprawie; pilnuje tego wyzwalacz (B-16) |
+| `core.sales_correction` | korekta z jednej zatwierdzonej pozycji sprawy | `rma_line_id` | kwota ujemna, okres zatwierdzenia (FR-08, K-10). Tylko do pozycji sprawy z `resolution_code = refund`. `approved_on` to `decided_on` tej pozycji, a `order_line_id` i `quantity` są takie same jak w sprawie; pilnują tego wyzwalacze, także przy późniejszej zmianie sprawy (B-16, FR-08) |
 | `core.sales_plan` | plan netto | `plan_month`, `channel_id`, `plan_version` | pusty kanał oznacza plan całej firmy (K-17), dlatego klucz unikalny ma opcję `NULLS NOT DISTINCT` (etap 6) |
 
 ### C: klienci, ruch na stronie i marketing
@@ -96,7 +96,7 @@ W core trzymamy dane oczyszczone i powiązane ze sobą, w postaci znormalizowane
 | `core.web_session` | sesja na stronie | `source_session_id` | urządzenie, źródło, medium, kampania, zgoda (K-15) |
 | `core.web_event` | zdarzenie w sesji | `source_event_id` | SKU opcjonalne, potrzebne do lejka karty produktu (FR-18) |
 | `core.cart` | koszyk | `source_cart_id` | najwyżej jedno zamówienie (R-09) |
-| `core.campaign`, `core.campaign_cost` | kampania oraz jej koszt za dzień | `campaign_code` oraz `campaign_id`, `cost_date` | dzień z kosztem 0 zł ma wiersz, dzień bez danych nie ma go wcale (FR-16) |
+| `core.campaign`, `core.campaign_cost` | kampania oraz jej koszt za dzień | `campaign_code` oraz `campaign_id`, `cost_date` | dzień z kosztem 0 zł ma wiersz, dzień bez danych nie ma go wcale (FR-16). Kampania „nieprzypisane” dla nieznanego kodu w sesji ma `campaign_id = -1` (RZ-03) |
 
 ### D: magazyn i logistyka
 
@@ -119,9 +119,9 @@ W core trzymamy dane oczyszczone i powiązane ze sobą, w postaci znormalizowane
 | Tabela | Jeden wiersz to | Klucz naturalny | Uwagi |
 | --- | --- | --- | --- |
 | `core.rma_case` | sprawa klienta | `channel_id`, `source_case_id` | dotyczy jednego zamówienia (K-11); rodzaje: odstąpienie, reklamacja, korekta płatności |
-| `core.rma_line` | pozycja zamówienia objęta sprawą | `rma_case_id`, `line_no` | przyczyna zgłoszona i zweryfikowana oraz kod źródłowy; daty zgłoszenia, weryfikacji, decyzji (`decided_on`, dzień korekty) i przekazania do sprzedaży. Pozycja pochodzi z zamówienia sprawy (B-16) |
+| `core.rma_line` | pozycja zamówienia objęta sprawą | `rma_case_id`, `line_no` | przyczyna zgłoszona i zweryfikowana oraz kod źródłowy; daty zgłoszenia, weryfikacji, decyzji (`decided_on`, dzień korekty) i przekazania do sprzedaży. Pozycja pochodzi z zamówienia sprawy (B-16). Zmiana rozstrzygnięcia, dnia decyzji albo liczby sztuk wymaga poprawienia korekty w tej samej transakcji |
 | `core.rma_status` | przejście sprawy do etapu | `rma_case_id`, `status_code`, `changed_at` | historię tylko dopisujemy (FR-OBS-07) |
-| `core.return_reason` | pozycja wspólnego słownika przyczyn | `reason_code` | |
+| `core.return_reason` | pozycja wspólnego słownika przyczyn | `reason_code` | przyczyna „nieznana” dla kodu bez mapowania ma `reason_id = -1` (RZ-04) |
 | `core.item_unit` | sztuka z numerem seryjnym | `sku_id`, `serial_number` | opcjonalna dla pozycji sprawy (K-12) |
 
 ### Ładowanie danych i dane wspólne
@@ -192,6 +192,15 @@ Podstawowe miary (słownik GB-04):
 - sprzedaż po korektach to sprzedaż netto plus `SUM(fact_sales_correction.net_amount_pln)`.
 
 W `fact_sales_correction` kwoty są ujemne. `net_amount_pln` to minus wartość netto zwróconych sztuk, a `cogs_reversal_pln` to minus ich koszt, ale tylko wtedy, gdy sztuka wróciła do zapasu sprzedażnego (FR-08). Dzięki temu suma obu faktów daje wynik po korektach, a sprzedaż pierwotna zostaje bez zmian.
+
+Reguła wyliczenia korekty (FR-08):
+
+- kwota to wartość netto pozycji po rabatach razy liczba zwróconych sztuk przez liczbę sprzedanych, zaokrąglona do grosza;
+- przy kilku zwrotach jednej pozycji zaokrągla się narastająco, kolejno według dnia decyzji i numeru korekty: kwota kolejnego zwrotu to różnica zaokrąglonych wartości po nim i przed nim, więc zwrot wszystkich sztuk daje dokładnie całą wartość pozycji (pozycja 3 szt. za 100 zł: -33,33, -33,34 i -33,33 zł);
+- koszt odwraca się tylko przy powrocie sztuki do zapasu sprzedażnego (`returned_to_sale_on` w sprawie) i pełnym koszcie pozycji: koszt jednostkowy razy liczba sztuk; przy koszcie niepełnym albo jego braku `cogs_reversal_pln` zostaje pusty;
+- kanał, produkt, klient i dzień sprzedaży korekty są takie jak w pierwotnej pozycji sprzedaży.
+
+Tę regułę sprawdzają kontrole J-16 i J-19 (etap 7).
 
 ### Zamówienia złożone i uzgodnienie ze źródłem
 
