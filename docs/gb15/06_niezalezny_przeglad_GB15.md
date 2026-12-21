@@ -1,7 +1,7 @@
 # GB-15 — niezależny przegląd techniczny
 
 **Status:** OCZEKUJE NA WYPEŁNIENIE PRZEZ NIEZALEŻNEGO RECENZENTA
-**Wersja podlegająca przeglądowi:** commit `8f4b48d`
+**Wersja podlegająca przeglądowi:** commit `d92c652`
 **Data przygotowania:** 21.12.2026
 
 > Tego dokumentu nie należy traktować jako potwierdzenia wykonania przeglądu. Wypełnia go osoba inna niż autor implementacji. Recenzent powinien samodzielnie uruchomić wskazane kontrole lub przejrzeć zachowane dowody.
