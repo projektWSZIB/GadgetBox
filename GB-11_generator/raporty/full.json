@@ -1,0 +1,121 @@
+{
+  "result": "PASS",
+  "full_check": true,
+  "gb10": "1.3.0",
+  "gb11": "1.0.0",
+  "seed": 20261201,
+  "first": "2024-12-01",
+  "last": "2026-11-30",
+  "last_logistics": "2026-12-01",
+  "stock_days": 730,
+  "stock_files": 2190,
+  "stock_rows": 6164861,
+  "valid_events": 1004575,
+  "raw_rows": {
+    "ads/campaign_costs.csv": 2191,
+    "ads/campaigns.csv": 3,
+    "ads/control_cases.csv": 1,
+    "carrier/carriers.csv": 3,
+    "carrier/shipment_status.jsonl": 211976,
+    "erp/control_cases.csv": 2,
+    "erp/goods_receipts.csv": 26889,
+    "erp/item_units.csv": 134820,
+    "erp/shipment_lines.csv": 233068,
+    "erp/shipments.csv": 106438,
+    "erp/stock_W1.csv": 2054953,
+    "erp/stock_W2.csv": 2054954,
+    "erp/stock_W3.csv": 2054954,
+    "erp/warehouses.csv": 3,
+    "web/carts.jsonl": 143540,
+    "web/control_cases.csv": 1,
+    "web/events.jsonl": 1004576,
+    "web/sessions.jsonl": 209715
+  },
+  "checks": {
+    "T-05": 1,
+    "no_consent": 15538,
+    "purchase": 60735,
+    "purchase_end": 60735,
+    "product_view_end": 50637,
+    "checkout_end": 53984,
+    "add_to_cart_end": 28821,
+    "T-04": 1,
+    "T-02": 1,
+    "zero_example": 1,
+    "B-05": 1
+  },
+  "example": {
+    "day": "2026-10-14",
+    "session_id": "S-2026-10-14-103",
+    "order_number": "SKL-000123",
+    "offer_code": [
+      "OF-A",
+      "OF-B"
+    ],
+    "sku": [
+      "SKU-A",
+      "SKU-B"
+    ]
+  },
+  "zero": [
+    "2024-12-01",
+    "W1",
+    "GLO-AUR-00971-GRY"
+  ],
+  "absent": [
+    "2024-12-01",
+    "W1",
+    "GLO-CAB-01049-GRN"
+  ],
+  "controls": [
+    {
+      "source_system": "erp",
+      "file": "stock_W1.csv",
+      "record_key": "2024-12-01|W1|GLO-CAB-01049-GRN",
+      "expected_code": "B-05",
+      "description": "Brak aktywnego SKU, nie zero"
+    },
+    {
+      "source_system": "ads",
+      "file": "campaign_costs.csv",
+      "record_key": "2024-12-01|SOCIAL-01",
+      "expected_code": "T-04",
+      "description": "Konflikt kwoty, odrzucić oba rekordy"
+    },
+    {
+      "source_system": "web",
+      "file": "events.jsonl",
+      "record_key": "ERR-E-STATUS",
+      "expected_code": "T-05",
+      "description": "Niepoprawny typ zdarzenia invalid_status"
+    },
+    {
+      "source_system": "erp",
+      "file": "goods_receipts.csv",
+      "record_key": "ERR-PZ-FLAG",
+      "expected_code": "T-02",
+      "description": "Niepoprawny status kompletności kosztu"
+    }
+  ],
+  "excluded_from_receipts": [
+    "GLO-CAB-01049-GRN",
+    "HOM-CAB-01936-STD",
+    "HOM-SON-01897-RED",
+    "KAB-SON-00653-STD",
+    "KAB-SON-00752-STD",
+    "KOM-BOL-01397-BLU"
+  ],
+  "manifests": 731,
+  "manifest_list_sha256": "77fe3ffb96c71bd846b33191bde3f9268cacef7bfc0fabd21517c07a11428635",
+  "input_hashes": {
+    "slowniki.json": "4f85f1ebb0b2239da6edb42a645a0d296792c38e703c188bb490eb9bebaacb59",
+    "dostawy/2026-10-31/manifest.json": "33c01622ec98e92d0e03eff6ececa553c49484f1e577234bf333722fc999462e",
+    "dostawy/2026-11-30/manifest.json": "10d9be16f3cb0266da70faa37c22da00de68894aef27c1dd0d3e04288956e99e",
+    "dostawy/2026-12-01/manifest.json": "f4704d9012b0ba8c9c14fe4e806e0000e11f7b68bf826ae000f926df51d26cc2",
+    "przekazanie/GB-11_koszty_sku.csv": "ac1eaac5229bba611226add4039335cdbb732257e76b49c659c188c2bf68cd87",
+    "przekazanie/GB-11_zamowienia_do_paczek.csv": "ad13ffe1fcd1fa6ad452c9746d08d3440af01c928562293918ceeac7356ca657",
+    "model_wewnetrzny/manifest.json": "6ae1755176c21007ceb3b9202993c53ee4ef3f2b7a56226a1e9bd594942b84d0",
+    "model_wewnetrzny/products.csv": "d5d832d7ad95bab3fbe27e374dfd77bfd0ebd88d115e4163a824f90fae88ef05",
+    "model_wewnetrzny/skus.csv": "89452016b2ed30b2466b289ebaadf8fc08482ce188f3ec06007058a531880a11"
+  }
+}
