@@ -1,0 +1,21 @@
+test_changed_after_preflight (test_import.ManifestTests.test_changed_after_preflight) ... ok
+test_fixture (test_import.ManifestTests.test_fixture) ... ok
+test_manifest_count (test_import.ManifestTests.test_manifest_count) ... ok
+test_negatives (test_import.ManifestTests.test_negatives) ... ok
+test_path_escape (test_import.ManifestTests.test_path_escape) ... ok
+test_sample (test_import.ManifestTests.test_sample) ... ok
+test_business_not_technical (test_import.ValidationTests.test_business_not_technical) ... ok
+test_conflict (test_import.ValidationTests.test_conflict) ... ok
+test_contract_ddl (test_import.ValidationTests.test_contract_ddl) ... ok
+test_empty (test_import.ValidationTests.test_empty) ... ok
+test_enum (test_import.ValidationTests.test_enum) ... ok
+test_good_and_repeat (test_import.ValidationTests.test_good_and_repeat) ... ok
+test_marketplace_customer_required (test_import.ValidationTests.test_marketplace_customer_required) ... ok
+test_type (test_import.ValidationTests.test_type) ... ok
+test_types (test_import.ValidationTests.test_types) ... ok
+test_wrong_width (test_import.ValidationTests.test_wrong_width) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.498s
+
+OK

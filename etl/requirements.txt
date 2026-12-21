@@ -1,0 +1,2 @@
+# Python 3.12+; sterownik libpq z binariami dla lokalnego Windows.
+psycopg[binary]>=3.2,<4

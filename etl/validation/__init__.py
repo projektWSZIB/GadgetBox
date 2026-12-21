@@ -1,0 +1,1 @@
+"""Pakiet validation ETL GadgetBox."""

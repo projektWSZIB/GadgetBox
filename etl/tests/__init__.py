@@ -1,0 +1,1 @@
+"""Pakiet tests ETL GadgetBox."""

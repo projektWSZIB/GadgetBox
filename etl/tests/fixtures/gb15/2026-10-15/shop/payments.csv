@@ -1,0 +1,3 @@
+payment_id,order_number,confirmed_at,amount_gross_pln
+GB14-PAY-1,GB14-TEST-001,2026-10-15T10:10:00+02:00,123.00
+GB14-PAY-2,GB14-TEST-002,2026-10-15T10:10:00+02:00,98.40
