@@ -150,7 +150,8 @@ TABELE: dict[str, tuple[str, list[str]]] = {
         "order_line_id id FK core.sales_order_line", "unit_id id FK? core.item_unit", "quantity liczba",
         "resolution_code kod ?", "fulfilment_method kod", "reported_reason_id id FK? core.return_reason",
         "verified_reason_id id FK? core.return_reason", "source_reason_code kod ?", "reported_on data",
-        "verified_on data ?", "decided_on data ?", "returned_to_sale_on data ?"]),
+        "verified_on data ?", "decided_on data ?", "returned_to_sale_on data ?",
+        "correction_net_pln kwota ?"]),
     "core.rma_status": ("E", [
         "rma_status_id id PK", "rma_case_id id UK1 FK core.rma_case", "status_code kod UK1", "changed_at czas UK1"]),
     "core.return_reason": ("E", [
@@ -221,7 +222,8 @@ TABELE: dict[str, tuple[str, list[str]]] = {
         "correction_id id PK", "order_line_id id", "approval_date_key klucz FK mart.dim_date",
         "sale_date_key klucz FK mart.dim_date", "product_key klucz FK mart.dim_product",
         "customer_key klucz FK mart.dim_customer", "channel_key klucz FK mart.dim_channel",
-        "quantity liczba", "net_amount_pln kwota", "cogs_reversal_pln kwota ?", "returned_to_stock flaga"]),
+        "quantity liczba", "net_amount_pln kwota", "cogs_reversal_pln kwota ?", "returned_to_stock flaga",
+        "is_payment_correction flaga"]),
     "mart.fact_stock_daily": ("FAKT", [
         "date_key klucz PK FK mart.dim_date", "warehouse_key klucz PK FK mart.dim_warehouse",
         "product_key klucz PK FK mart.dim_product", "qty_physical liczba", "qty_reserved liczba",

@@ -37,7 +37,7 @@ BEGIN
 END $$;
 
 \echo '--- Stan wyjściowy'
-SELECT pg_temp.expect(count(*) = 25 AND sum(violations) = 0, 'dane demo: 25 kontroli, 0 naruszeń')
+SELECT pg_temp.expect(count(*) = 43 AND sum(violations) = 0, 'dane demo: 43 kontrole, 0 naruszeń')
 FROM core.quality_check();
 
 \echo '--- Reguły z katalogu błędów'

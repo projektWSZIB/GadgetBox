@@ -3,22 +3,22 @@
 | | |
 | --- | --- |
 | Karta | GB-09 ERD, ziarna i kontrakty danych (etap 2 z 7) |
-| Autorzy | C (Michał Piszczek), D (Dariusz Rolka) |
+| Autor | C (Michał Piszczek) |
 | Recenzent | E (Piotr Wandas) |
 | Data | 8.12.2026 |
 | Status | zaakceptowany 8.12.2026 |
 | Confluence | [Etap 2: Model koncepcyjny](https://gadget-box.atlassian.net/wiki/spaces/~7120203c1da530eb5e4b6aba8cb7cb4f7376c2/pages/22773772) |
 | Poprzedni etap | [Etap 1: Wymagania dla bazy danych](01-wymagania-dla-bazy.md) |
 
-Model koncepcyjny pokazuje, jakie rzeczy biznesowe przechowujemy i jak się ze sobą łączą. Tabele, klucze i typy dobieramy dopiero w etapie 4.
+Model koncepcyjny pokazuje, jakie rzeczy biznesowe przechowuje baza i jak się ze sobą łączą. Tabele, klucze i typy dobieram dopiero w etapie 4.
 
 ## Jak czytać diagramy
 
 - Na diagramach są tylko encje i relacje z liczebnością. Typów, kluczy, faktów i wymiarów jeszcze nie ma.
 - Każda relacja wynika z konkretnego wymagania z etapu 1, uzasadnienia są w tabelach pod diagramami.
-- Używamy notacji kurzej łapki (crow's foot). Liczebność narysowana przy encji X mówi, ile egzemplarzy X przypada na jeden egzemplarz encji po drugiej stronie linii.
+- Używam notacji kurzej łapki (crow's foot). Liczebność narysowana przy encji X mówi, ile egzemplarzy X przypada na jeden egzemplarz encji po drugiej stronie linii.
 - Model ma 40 encji podzielonych na 6 obszarów. Podział służy tylko czytelności rysunków. Encja z innego obszaru ma przerywaną ramkę.
-- Diagramy rysuje skrypt [diagramy/rysuj_model_koncepcyjny.py](diagramy/rysuj_model_koncepcyjny.py) (wymaga `pip install pillow`, uruchomienie: `python docs/data-model/diagramy/rysuj_model_koncepcyjny.py`). Model zmieniamy w skrypcie, a obrazki generujemy na nowo.
+- Diagramy rysuje skrypt [diagramy/rysuj_model_koncepcyjny.py](diagramy/rysuj_model_koncepcyjny.py) (wymaga `pip install pillow`, uruchomienie: `python docs/data-model/diagramy/rysuj_model_koncepcyjny.py`). Model zmieniam w skrypcie, a obrazki generuję na nowo.
 
 ## Przegląd
 
@@ -60,7 +60,7 @@ Główna oś modelu to zamówienie, jego pozycje i SKU. Do pozycji zamówienia p
 
 | Encja | Jeden egzemplarz to | Źródło | Wymagania |
 | --- | --- | --- | --- |
-| Kanał sprzedaży | sklep albo marketplace; kolejne kanały dodajemy jako dane | konfiguracja projektu | FR-05, NFR-B07 |
+| Kanał sprzedaży | sklep albo marketplace; kolejne kanały dodaję jako dane | konfiguracja projektu | FR-05, NFR-B07 |
 | Plan sprzedaży | plan netto w PLN na miesiąc dla kanału albo całej firmy, w jednej wersji planu | plan finansowy | FR-07 |
 | Zamówienie | zamówienie złożone w kanale, typu sprzedaż albo wymiana | sklep, marketplace | FR-01, FR-02 |
 | Płatność | jedno potwierdzenie płatności za zamówienie | sklep, marketplace | FR-01, FR-02 |
@@ -74,8 +74,8 @@ Główna oś modelu to zamówienie, jego pozycje i SKU. Do pozycji zamówienia p
 | Kanał – Zamówienie | 1 : 0..N | wyniki według kanału (FR-05) |
 | Klient – Zamówienie | 0..1 : 0..N | klienci nowi i powracający (FR-15); gość bez identyfikatora nie ma klienta |
 | Zamówienie – Płatność | 1 : 0..N | dzień sprzedaży to pierwsza płatność (FR-01, ADR-003); zamówienie bez płatności nie jest sprzedażą |
-| Zamówienie – Zmiana statusu | 1 : 1..N | z historii odróżniamy anulowanie przed płatnością od anulowania po niej (FR-02) |
-| Zamówienie – Pozycja zamówienia | 1 : 1..N | sprzedaż netto liczymy z pozycji (FR-01) |
+| Zamówienie – Zmiana statusu | 1 : 1..N | z historii odróżniam anulowanie przed płatnością od anulowania po niej (FR-02) |
+| Zamówienie – Pozycja zamówienia | 1 : 1..N | sprzedaż netto liczę z pozycji (FR-01) |
 | SKU – Pozycja zamówienia | 1 : 0..N | sprzedaż i marża według SKU (FR-04, FR-05) |
 | Promocja – Pozycja zamówienia | 0..1 : 0..N | wpływ promocji (R-12) |
 | Pozycja zamówienia – Korekta sprzedaży | 1 : 0..N | sprzedaż pierwotna się nie zmienia, korekta jest osobno (FR-08) |
@@ -127,7 +127,7 @@ Główna oś modelu to zamówienie, jego pozycje i SKU. Do pozycji zamówienia p
 | Magazyn – Przyjęcie, SKU – Przyjęcie | 1 : 0..N | zaleganie liczone od przyjęcia (FR-24), średnia ważona kosztu (FR-04) |
 | Zamówienie – Paczka | 1 : 0..N | zamówienie może przyjść w kilku paczkach (FR-20); przed wysyłką paczek nie ma |
 | Magazyn – Paczka, Przewoźnik – Paczka | 1 : 0..N | terminowość według magazynu i przewoźnika (FR-21) |
-| Paczka – Pozycja w paczce, Pozycja zamówienia – Pozycja w paczce | 1 : 1..N oraz 1 : 0..N | pozycję można rozdzielić na paczki, a paczki nie mnożą sprzedaży (FR-20); koszt paczki dzielimy na pozycje (FR-29) |
+| Paczka – Pozycja w paczce, Pozycja zamówienia – Pozycja w paczce | 1 : 1..N oraz 1 : 0..N | pozycję można rozdzielić na paczki, a paczki nie mnożą sprzedaży (FR-20); koszt paczki dzielę na pozycje (FR-29) |
 
 ## Obszar E: zwroty i reklamacje
 
@@ -138,7 +138,7 @@ Główna oś modelu to zamówienie, jego pozycje i SKU. Do pozycji zamówienia p
 | Sprawa RMA | jedno zgłoszenie klienta: odstąpienie, reklamacja albo korekta płatności | system RMA | FR-25 |
 | Pozycja sprawy | pozycja zamówienia objęta sprawą, z ilością, rozstrzygnięciem, sposobem realizacji i datami zgłoszenia, weryfikacji i przekazania do sprzedaży | system RMA | FR-25–FR-27 |
 | Zmiana statusu sprawy | przejście sprawy do kolejnego etapu obsługi | system RMA | FR-OBS-07 |
-| Przyczyna | pozycja wspólnego słownika przyczyn, na który mapujemy kody sklepu i marketplace | konfiguracja projektu | FR-25 |
+| Przyczyna | pozycja wspólnego słownika przyczyn, na który mapuję kody sklepu i marketplace | konfiguracja projektu | FR-25 |
 | Sztuka | jeden egzemplarz towaru z numerem seryjnym | ERP/WMS, system RMA | FR-27 |
 
 | Relacja | Liczebność | Dlaczego |
@@ -149,7 +149,7 @@ Główna oś modelu to zamówienie, jego pozycje i SKU. Do pozycji zamówienia p
 | Pozycja zamówienia – Pozycja sprawy | 1 : 0..N | okna 45 i 90 dni liczone od pierwszej płatności (FR-26, FR-27) |
 | Sprawa – Zmiana statusu | 1 : 1..N | wiek sprawy i czas na etapie (FR-OBS-07) |
 | Przyczyna – Pozycja sprawy (dwie relacje) | 0..1 : 0..N | przyczyna zgłoszona i zweryfikowana (FR-25); kod źródłowy zostaje na pozycji sprawy |
-| Sztuka – Pozycja sprawy | 0..1 : 0..N | każdą sztukę liczymy raz (FR-27); bez numeru seryjnego sprawa nie wskazuje sztuki |
+| Sztuka – Pozycja sprawy | 0..1 : 0..N | każdą sztukę liczę raz (FR-27); bez numeru seryjnego sprawa nie wskazuje sztuki |
 | Pozycja zamówienia – Sztuka, SKU – Sztuka | 0..1 : 0..N oraz 1 : 0..N | pochodzenie sztuki |
 | Pozycja sprawy – Korekta sprzedaży | 0..1 : 0..1 | zatwierdzony zwrot daje korektę (FR-08) |
 
@@ -167,33 +167,33 @@ Główna oś modelu to zamówienie, jego pozycje i SKU. Do pozycji zamówienia p
 | Relacja | Liczebność | Dlaczego |
 | --- | --- | --- |
 | Przebieg – Odrzucony rekord | 1 : 0..N | liczba odczytanych rekordów równa się sumie przyjętych i odrzuconych (NFR-03) |
-| Przebieg – Dostarczony plik | 1 : 0..N | wiemy, który przebieg wczytał plik (FR-19, NFR-10) |
+| Przebieg – Dostarczony plik | 1 : 0..N | wiadomo, który przebieg wczytał plik (FR-19, NFR-10) |
 | Kanał – Kompletność źródła | 0..1 : 0..N | okres jest „w trakcie obserwacji” do czasu kompletności danych kanału (FR-28) |
 
-Dwóch relacji nie rysujemy, bo dotyczą prawie wszystkich encji. Każdy rekord pochodzi z jednego przebiegu ładowania (`run_id`, ADR-005), a każda data w modelu odpowiada jakiemuś dniowi kalendarza.
+Dwóch relacji nie rysuję, bo dotyczą prawie wszystkich encji. Każdy rekord pochodzi z jednego przebiegu ładowania (`run_id`, ADR-005), a każda data w modelu odpowiada jakiemuś dniowi kalendarza.
 
 ## Decyzje modelowe
 
 | Nr | Decyzja | Uzasadnienie |
 | --- | --- | --- |
-| K-01 | Wariant i SKU to jedna encja | w naszych źródłach wariant ma zawsze dokładnie jedno SKU, a produkt grupuje warianty (R-03) |
-| K-02 | Zestaw to SKU ze składnikami | zestaw sprzedaje się jak zwykłe SKU, a jego koszt liczymy ze składników (FR-04) |
-| K-03 | Podkategoria to kategoria z kategorią nadrzędną, próg zalegania jest cechą kategorii | nowy poziom czy nowa kategoria nie wymagają zmian w kodzie (NFR-B07); próg ustaliliśmy w INT-04 |
-| K-04 | Aliasy SKU i klientów to osobne encje | łączymy kanały i nie tracimy kodów źródłowych (FR-05, FR-15, GB-17) |
+| K-01 | Wariant i SKU to jedna encja | w źródłach projektu wariant ma zawsze dokładnie jedno SKU, a produkt grupuje warianty (R-03) |
+| K-02 | Zestaw to SKU ze składnikami | zestaw sprzedaje się jak zwykłe SKU, a jego koszt liczę ze składników (FR-04) |
+| K-03 | Podkategoria to kategoria z kategorią nadrzędną, próg zalegania jest cechą kategorii | nowy poziom czy nowa kategoria nie wymagają zmian w kodzie (NFR-B07); próg ustalono w INT-04 |
+| K-04 | Aliasy SKU i klientów to osobne encje | łączę kanały i nie tracę kodów źródłowych (FR-05, FR-15, GB-17) |
 | K-05 | Płatność to osobna encja, a dzień sprzedaży wyznacza pierwsza z nich | dopłaty i kolejne płatności nie przesuwają sprzedaży (FR-01, ADR-003) |
-| K-06 | Historie statusów zamówienia i sprawy to osobne encje | rozróżniamy anulowanie przed płatnością i po niej (FR-02) oraz mierzymy czas na etapie (FR-OBS-07); status bieżący to ostatnia zmiana |
+| K-06 | Historie statusów zamówienia i sprawy to osobne encje | rozróżniam anulowanie przed płatnością i po niej (FR-02) oraz mierzę czas na etapie (FR-OBS-07); status bieżący to ostatnia zmiana |
 | K-07 | Wymiana to zamówienie typu „wymiana” powiązane ze sprawą, a jego pozycja wskazuje pozycję pierwotną | wymiana nie jest sprzedażą, ale zmniejsza stan, a reklamacja trafia do pierwotnej sprzedaży (INT-05) |
-| K-08 | Paczka łączy się z pozycjami przez encję „Pozycja w paczce” z ilością | pozycję można rozdzielić na paczki, a sprzedaż liczymy z pozycji (FR-20) |
-| K-09 | Migawka należy do dostarczonego pliku | odróżniamy brak danych od błędu (FR-19) |
+| K-08 | Paczka łączy się z pozycjami przez encję „Pozycja w paczce” z ilością | pozycję można rozdzielić na paczki, a sprzedaż liczę z pozycji (FR-20) |
+| K-09 | Migawka należy do dostarczonego pliku | odróżniam brak danych od błędu (FR-19) |
 | K-10 | Korekta sprzedaży jest oddzielona od sprzedaży pierwotnej | sprzedaż trafia do okresu płatności, korekta do okresu zatwierdzenia (FR-08) |
 | K-11 | Sprawa dotyczy jednego zamówienia, zamówienie może mieć wiele spraw | klient składa zgłoszenie do konkretnego zamówienia (INT-05) |
 | K-12 | Sztuka jest opcjonalna dla pozycji sprawy | nie każdy towar ma numer seryjny (FR-27) |
 | K-13 | Klient jest opcjonalny dla zamówienia, a segment klienta zmienia się w czasie | gość bez identyfikatora jest nieustalony (FR-15); segment jako SCD2 (ADR-004) |
 | K-14 | Dane osobowe klienta zostają w strefie staging | model analityczny potrzebuje tylko identyfikatora i segmentu (NFR-04, ADR-006) |
-| K-15 | Zgoda jest cechą sesji i zdarzenia, a nie osobną encją | do lejka i atrybucji bierzemy tylko dane ze zgodą (NFR-05) |
+| K-15 | Zgoda jest cechą sesji i zdarzenia, a nie osobną encją | do lejka i atrybucji biorę tylko dane ze zgodą (NFR-05) |
 | K-16 | Region jest cechą paczki, a nie osobną encją | wystarczy do terminowości według regionu (FR-21) |
-| K-17 | Plan nie schodzi do SKU, a kanał w planie jest opcjonalny | planu firmy nie dzielimy na kanały (FR-07) |
-| K-18 | Koszty kampanii przychodzą osobnym plikiem z platform reklamowych, tak jak plan | w 7 źródłach z diagramu C4 nie ma kosztów kampanii, więc dopisujemy je do kontraktów w etapie 5 (FR-16, Should) |
+| K-17 | Plan nie schodzi do SKU, a kanał w planie jest opcjonalny | planu firmy nie dzielę na kanały (FR-07) |
+| K-18 | Koszty kampanii przychodzą osobnym plikiem z platform reklamowych, tak jak plan | w 7 źródłach z diagramu C4 nie ma kosztów kampanii, więc dopisuję je do kontraktów w etapie 5 (FR-16, Should) |
 
 ## Pokrycie wymagań
 
@@ -234,11 +234,11 @@ Dwóch relacji nie rysujemy, bo dotyczą prawie wszystkich encji. Każdy rekord 
 
 Wszystkie 26 encji z etapu 1 są w modelu. Dwie zmieniły postać: parametry kategorii są teraz cechą kategorii (K-03), a region cechą paczki (K-16).
 
-Wymagania wobec modelu z PDF (rozdziały 5–6) domkniemy w etapie 4. Kandydaci na fakty to pozycja zamówienia, zdarzenie na stronie i migawka zapasu, a obok nich pozycja sprawy, paczka i plan. Kandydaci na wymiary to kalendarz, produkt z SKU, klient, kanał, magazyn, przewoźnik i kampania. SCD2 obejmie koszt i cenę SKU oraz segment klienta.
+Wymagania wobec modelu z PDF (rozdziały 5–6) domknę w etapie 4. Kandydaci na fakty to pozycja zamówienia, zdarzenie na stronie i migawka zapasu, a obok nich pozycja sprawy, paczka i plan. Kandydaci na wymiary to kalendarz, produkt z SKU, klient, kanał, magazyn, przewoźnik i kampania. SCD2 obejmie koszt i cenę SKU oraz segment klienta.
 
 ## Pytania do recenzji
 
-1. Czy liczebności relacji pasują do naszych danych? Najbardziej zależy nam na relacjach sprawa – zamówienie i paczka – pozycja.
+1. Czy liczebności relacji pasują do danych projektu? Najbardziej zależy mi na relacjach sprawa – zamówienie i paczka – pozycja.
 2. Czy generatory GB-10, GB-11 i GB-12 dostarczą każdą encję z podanego źródła?
 3. Czy raporty nie potrzebują czegoś, czego nie ma w etapie 1?
 

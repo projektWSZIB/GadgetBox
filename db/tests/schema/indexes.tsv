@@ -32,6 +32,7 @@ mart	fsl_product_idx
 mart	fsl_customer_idx
 mart	fsl_channel_idx
 mart	fsl_campaign_idx
+mart	fsl_order_idx
 mart	fo_order_date_idx
 mart	fo_session_idx
 mart	fsr_month_channel_idx

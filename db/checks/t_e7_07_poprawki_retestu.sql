@@ -121,10 +121,12 @@ SELECT pg_temp.accepts(
     $$SET LOCAL ROLE gb_transform;
       UPDATE core.web_session SET campaign_id = -1
       WHERE session_id = (SELECT session_id FROM core.sales_order WHERE order_id = 9001);
+      UPDATE mart.fact_web_session SET campaign_key = -1
+      WHERE session_id = (SELECT session_id FROM core.sales_order WHERE order_id = 9001);
       UPDATE mart.fact_order SET campaign_key = -1 WHERE order_id = 9001;
       UPDATE mart.fact_sales_line SET campaign_key = -1 WHERE order_id = 9001;
       SELECT core.assert_quality()$$,
-    'nieznany kod kampanii (RZ-03): zamówienie „nieprzypisane”, publikacja przechodzi');
+    'nieznany kod kampanii (RZ-03): sesja i zamówienie „nieprzypisane”, publikacja przechodzi');
 SELECT pg_temp.accepts(
     $$SET LOCAL ROLE gb_transform;
       UPDATE core.rma_line SET reported_reason_id = -1, verified_reason_id = -1, source_reason_code = 'T7-NIEZNANY'

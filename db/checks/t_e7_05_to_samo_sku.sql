@@ -88,11 +88,29 @@ WHERE o.order_id = 998001;
 INSERT INTO mart.fact_order (order_id, order_number, order_type, order_date_key, sale_date_key, channel_key, customer_key,
                              campaign_key, session_id, is_paid, is_cancelled_before_payment, unassigned_commission_pln, run_id)
 VALUES (998001, 'SKL-000125', 'sale', 20261021, 20261021, 101, -1, -1, NULL, TRUE, FALSE, 0.00, 0);
+-- Paczki w fakcie (J-28). Płatność w środę o 14:00, więc paczka powinna wyjść tego samego dnia: P3 wyszła na czas,
+-- P4 dzień później. Obie doręczone najpóźniej w obiecanym dniu, każda po 1 dniu roboczym w drodze.
+INSERT INTO mart.fact_shipment (shipment_id, order_id, channel_key, warehouse_key, carrier_key, order_date_key,
+                                ship_date_key, delivery_date_key, promised_date_key, region, delivery_method,
+                                shipped_by_cutoff, is_on_time, working_days_to_delivery, shipment_cost_pln, units)
+VALUES (998201, 998001, 101, 901, 1701, 20261021, 20261021, 20261022, 20261023, '12', 'courier', TRUE, TRUE, 1, 12.00, 1),
+       (998202, 998001, 101, 902, 1702, 20261021, 20261022, 20261023, 20261023, '12', 'parcel_locker', FALSE, TRUE, 1,
+        9.00, 2);
 INSERT INTO mart.fact_sales_correction (correction_id, order_line_id, approval_date_key, sale_date_key, product_key,
                                         customer_key, channel_key, quantity, net_amount_pln, cogs_reversal_pln, returned_to_stock)
 SELECT c.correction_id, c.order_line_id, core.date_key(c.approved_on), f.sale_date_key, f.product_key, f.customer_key,
        f.channel_key, c.quantity, c.net_amount_pln, c.cost_amount_pln, c.returned_to_stock
 FROM core.sales_correction AS c JOIN mart.fact_sales_line AS f USING (order_line_id) WHERE c.correction_id = 998401;
+-- Pozycja sprawy w fakcie RMA (J-24): zgłoszenie 26.10, 5 dni po sprzedaży 21.10, sztuka policzona raz.
+INSERT INTO mart.fact_rma_line (rma_line_id, rma_case_id, case_type, order_line_id, report_date_key, verify_date_key,
+                                sale_date_key, product_key, customer_key, channel_key, reported_reason_key,
+                                verified_reason_key, resolution_code, fulfilment_method, serial_number, quantity,
+                                counted_quantity, original_net_value_pln, days_since_sale)
+SELECT r.rma_line_id, r.rma_case_id, 'withdrawal', r.order_line_id, core.date_key(r.reported_on),
+       core.date_key(r.verified_on), f.sale_date_key, f.product_key, f.customer_key, f.channel_key, -1, -1,
+       r.resolution_code, r.fulfilment_method, NULL, r.quantity, least(r.quantity, f.quantity),
+       f.line_net_pln * r.quantity / f.quantity, 5
+FROM core.rma_line AS r JOIN mart.fact_sales_line AS f USING (order_line_id) WHERE r.rma_line_id = 998311;
 
 \echo '--- Klucze i kwoty pozycji'
 SELECT pg_temp.expect(count(*) = 2 AND count(DISTINCT sku_id) = 1 AND count(DISTINCT source_sku_code) = 1

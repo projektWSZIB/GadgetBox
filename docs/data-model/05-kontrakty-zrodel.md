@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | Karta | GB-09 ERD, ziarna i kontrakty danych (etap 5 z 7) |
-| Autorzy | C (Michał Piszczek), D (Dariusz Rolka) |
+| Autor | C (Michał Piszczek) |
 | Recenzent | E (Piotr Wandas) |
 | Data | 9.12.2026 |
 | Status | zaakceptowany 9.12.2026; zmiany z 12.12.2026 po odpowiedziach zespołu czekają na recenzję B |
 | Confluence | [Etap 5: Kontrakty źródeł](https://gadget-box.atlassian.net/wiki/spaces/~7120203c1da530eb5e4b6aba8cb7cb4f7376c2/pages/27656193) |
 | Poprzednie dokumenty | [Etap 4: Projekt logiczny](04-projekt-logiczny.md), [C4 kontekst](../architecture/c4-context.md), [ADR-005](../adr/ADR-005-run-id-i-rejestr-odrzucen.md), [ADR-006](../adr/ADR-006-pseudonimizacja-dane-osobowe-w-staging.md) |
 
-Kontrakt to umowa między generatorem danych a importem. Dla każdego z 8 źródeł opisujemy pliki, pola, typy, klucze naturalne i reguły odrzucania. Dzięki temu autorzy generatorów (GB-10, GB-11, GB-12) i importu (GB-14) pracują na tych samych założeniach, a każda kolumna core z etapu 4 ma swoje źródło.
+Kontrakt to umowa między generatorem danych a importem. Dla każdego z 8 źródeł opisuję pliki, pola, typy, klucze naturalne i reguły odrzucania. Dzięki temu autorzy generatorów (GB-10, GB-11, GB-12) i importu (GB-14) pracują na tych samych założeniach, a każda kolumna core z etapu 4 ma swoje źródło.
 
 Generator dostarcza dane dokładnie w opisanym kształcie. Import przyjmuje tylko to, co jest w kontrakcie, a resztę odrzuca do `staging.reject_log` z kodem z katalogu błędów (na końcu dokumentu).
 
@@ -48,9 +48,9 @@ dostawy/2026-10-15/
 | Manifest | `manifest.json` zawiera `"synthetic": true`, generator (GB-10, GB-11 albo GB-12), wersję generatora, ziarno losowania, dzień danych i listę plików z liczbą wierszy i skrótem SHA-256. Dostawa bez `"synthetic": true` jest odrzucana w całości (T-07). To zabezpieczenie przed przypadkowym wczytaniem prawdziwych danych |
 | Bazy relacyjne | sklep, marketplace, RMA i plan to w rzeczywistości tabele w bazach. Generator oddaje je jako eksport, po jednym pliku CSV na tabelę, z kolumnami jak w kontrakcie. Import traktuje wtedy wszystkie źródła tak samo, a `staging.load_file` nie pozwala wczytać tego samego pliku drugi raz (NFR-03). W prawdziwym wdrożeniu zmieniłby się tylko sposób odczytu, kontrakt zostaje ten sam |
 | CSV | UTF-8 bez BOM, separator `,`, cudzysłów `"`, nagłówek w pierwszym wierszu, koniec wiersza `\n`. Kolejność kolumn jest dowolna, bo import czyta po nagłówku |
-| JSON | JSON Lines (`.jsonl`), czyli jeden obiekt w wierszu. Brak wartości to `null` albo brak klucza. Kwoty zapisujemy jako tekst, np. `"12.00"`, żeby zachować dwa miejsca po kropce |
-| Brak wartości | pusty tekst w CSV, `null` w JSON. Nie wpisujemy 0 tam, gdzie wartości nie ma (NFR-11). 0 oznacza prawdziwe zero, np. koszt kampanii 0 zł |
-| Ładowanie przyrostowe (R-08) | tabele relacyjne mają `updated_at`, a dostawa zawiera wiersze zmienione w dniu danych. Import aktualizuje wiersz po kluczu naturalnym, więc ponowne ładowanie nie tworzy duplikatów. Historie (statusy, płatności, zdarzenia) tylko dopisujemy |
+| JSON | JSON Lines (`.jsonl`), czyli jeden obiekt w wierszu. Brak wartości to `null` albo brak klucza. Kwoty zapisuję jako tekst, np. `"12.00"`, żeby zachować dwa miejsca po kropce |
+| Brak wartości | pusty tekst w CSV, `null` w JSON. Nie wpisuję 0 tam, gdzie wartości nie ma (NFR-11). 0 oznacza prawdziwe zero, np. koszt kampanii 0 zł |
+| Ładowanie przyrostowe (R-08) | tabele relacyjne mają `updated_at`, a dostawa zawiera wiersze zmienione w dniu danych. Import aktualizuje wiersz po kluczu naturalnym, więc ponowne ładowanie nie tworzy duplikatów. Historie (statusy, płatności, zdarzenia) tylko dopisuję |
 | Słowniki | kanały, magazyny, przewoźnicy, kategorie i kampanie są danymi w plikach, a nie stałymi w kodzie (NFR-B07). Nowy magazyn to po prostu nowy wiersz w `erp/warehouses.csv` |
 | Przypadki kontrolne | generator celowo dokłada błędne rekordy i wypisuje je w `control_cases.csv` w swoim podkatalogu: źródło, plik, klucz rekordu i oczekiwany kod błędu. Test z etapu 7 sprawdza, czy każdy taki przypadek trafił do `reject_log` z właściwym kodem (ADR-005) |
 | Staging | każdy plik trafia 1:1 do tabeli `staging.<źródło>_<plik>` (np. `staging.shop_orders`) z dodatkowymi kolumnami `run_id`, `load_file_id` i `row_no`. Kolumny w staging są tekstowe, typy sprawdza i konwertuje import |
@@ -107,7 +107,7 @@ Klucz naturalny: `order_number`.
 | `delivery_postal_code` | kod | | kod pocztowy w formacie `NN-NNN`; reguła jak dla miasta | `customer.postal_code` |
 | `updated_at` | czas | tak | ostatnia zmiana wiersza w źródle (R-08) | nie trafia do core |
 
-`is_guest` wyliczamy z pustego `customer_ref`. `paid_at` i `current_status` liczy transformacja na podstawie płatności i historii statusów (ADR-003, K-06).
+`is_guest` wyliczam z pustego `customer_ref`. `paid_at` i `current_status` liczy transformacja na podstawie płatności i historii statusów (ADR-003, K-06).
 
 ### `shop/order_lines.csv`: pozycja zamówienia
 
@@ -117,7 +117,7 @@ Klucz naturalny: `order_number`, `line_no`.
 | --- | --- | --- | --- | --- |
 | `order_number` | kod | tak | zamówienie, do którego należy pozycja | `sales_order_line.order_id` |
 | `line_no` | liczba | tak | numer pozycji od 1; przy remisie w rozdziale groszy decyduje rosnący `line_no` (FR-01) | `sales_order_line.line_no` |
-| `offer_code` | kod | tak | kod oferty w sklepie; SKU ustalamy przez alias z `shop/offers.csv` (FR-05) | `sales_order_line.source_sku_code`, `sku_id` |
+| `offer_code` | kod | tak | kod oferty w sklepie; SKU ustalam przez alias z `shop/offers.csv` (FR-05) | `sales_order_line.source_sku_code`, `sku_id` |
 | `quantity` | liczba | tak | większa od 0 | `sales_order_line.quantity` |
 | `unit_price_net_pln` | kwota | tak | cena jednostkowa netto przed rabatami | `sales_order_line.unit_price_net_pln` |
 | `product_discount_pln` | kwota | tak | rabat produktowy netto na całą pozycję, od 0 do wartości pozycji | `sales_order_line.product_discount_pln` |
@@ -206,7 +206,7 @@ Marketplace ma te same pliki i pola co sklep, z kanałem `MARKETPLACE`. Różnic
 | `customers.csv` | `email` jest opcjonalny, bo marketplace często go maskuje. Klient bez e-maila dostaje skrót z loginu i nie łączy się z klientem sklepu (GB-17) |
 | `promotions.csv` | kody promocji marketplace zaczynają się od `MP-`, więc nie pokrywają się z kodami sklepu |
 
-Prowizję ustala transformacja według odpowiedzi zespołu z 10.12. Pierwszeństwo ma kwota z pozycji. Jeśli zamówienie ma tylko `order_commission_net_pln`, dzielimy ją proporcjonalnie do `line_net_pln`, grosze metodą największych reszt, przy remisie według rosnącego `line_no`. Gdy suma `line_net_pln` wynosi 0 zł, cała kwota trafia do `sales_order.unassigned_commission_pln`. Gdy źródło nie podało prowizji ani na pozycji, ani na zamówieniu, `commission_pln` zostaje puste i raport pokazuje brak danych. Jeśli źródło podaje obie kwoty i ich suma się nie zgadza, obowiązują kwoty z pozycji, a różnica to rozbieżność RZ-10. Przykład: 10 zł prowizji zamówienia przy pozycjach 80 i 20 zł daje 8 i 2 zł.
+Prowizję ustala transformacja według odpowiedzi zespołu z 10.12. Pierwszeństwo ma kwota z pozycji. Jeśli zamówienie ma tylko `order_commission_net_pln`, dzielę ją proporcjonalnie do `line_net_pln`, grosze metodą największych reszt, przy remisie według rosnącego `line_no`. Gdy suma `line_net_pln` wynosi 0 zł, cała kwota trafia do `sales_order.unassigned_commission_pln`. Gdy źródło nie podało prowizji ani na pozycji, ani na zamówieniu, `commission_pln` zostaje puste i raport pokazuje brak danych. Jeśli źródło podaje obie kwoty i ich suma się nie zgadza, obowiązują kwoty z pozycji, a różnica to rozbieżność RZ-10. Przykład: 10 zł prowizji zamówienia przy pozycjach 80 i 20 zł daje 8 i 2 zł.
 
 Kod oferty na marketplace i kod oferty w sklepie to dwa różne aliasy tego samego SKU. Rozróżnia je `source_system` w kluczu aliasu.
 
@@ -282,7 +282,7 @@ Klucz naturalny: `ean`.
 | `ean` | ean | tak | 13 cyfr z poprawną cyfrą kontrolną; zła cyfra to błąd typu T-02. Baza sprawdza to samo ograniczeniem `sku_alias_ean_check_digit` | `sku_alias.alias_code` (`source_system` = `erp`, `alias_type` = `ean`) |
 | `sku_code` | kod | tak | SKU musi istnieć, inaczej błąd B-12 | `sku_alias.sku_id` |
 
-Kategoria nadrzędna musi być w tym samym albo we wcześniejszym pliku (B-12). Wycofanie SKU zapisujemy jako `is_active = false` z datą, wiersza nie usuwamy (FR-10).
+Kategoria nadrzędna musi być w tym samym albo we wcześniejszym pliku (B-12). Wycofanie SKU zapisuję jako `is_active = false` z datą, wiersza nie usuwam (FR-10).
 
 ### Magazyn, przyjęcia i paczki (GB-11)
 
@@ -323,9 +323,9 @@ Plik opisuje stan jednego magazynu na koniec dnia (23:59). Jeden plik to jeden m
 | `qty_physical` | liczba | tak | od 0 w górę | `stock_snapshot.qty_physical` |
 | `qty_reserved` | liczba | tak | od 0 do `qty_physical` | `stock_snapshot.qty_reserved` |
 | `qty_available` | liczba | tak | powinna wynosić `qty_physical - qty_reserved - qty_damaged`; inna wartość daje rozbieżność RZ-06 | `stock_snapshot.qty_available` |
-| `qty_damaged` | liczba | tak | od 0 w górę; zapas uszkodzony liczymy osobno (FR-19) | `stock_snapshot.qty_damaged` |
+| `qty_damaged` | liczba | tak | od 0 w górę; zapas uszkodzony liczę osobno (FR-19) | `stock_snapshot.qty_damaged` |
 
-W pliku musi być każde aktywne SKU, także ze stanem 0. Jeśli brakuje wiersza aktywnego SKU, zapisujemy błąd B-05 z kluczem dzień, magazyn, SKU. Brak całego pliku nie jest błędem: `fact_stock_file` dostaje wtedy status „brak”, a raport pokazuje „brak danych” (FR-19). Plik powinien dotrzeć do 7:00 następnego dnia (NFR-10).
+W pliku musi być każde aktywne SKU, także ze stanem 0. Jeśli brakuje wiersza aktywnego SKU, zapisuję błąd B-05 z kluczem dzień, magazyn, SKU. Brak całego pliku nie jest błędem: `fact_stock_file` dostaje wtedy status „brak”, a raport pokazuje „brak danych” (FR-19). Plik powinien dotrzeć do 7:00 następnego dnia (NFR-10).
 
 #### `shipments.csv`: paczka z WMS
 
@@ -391,7 +391,7 @@ Klucz naturalny: `event_id`. W pełnej historii ma być co najmniej milion wiers
 | `session_id` | kod | tak | sesja musi istnieć, inaczej błąd B-13 | `web_event.session_id` |
 | `event_type` | kod | tak | `session_start`, `product_view`, `add_to_cart`, `checkout` albo `purchase` (FR-11) | `web_event.event_type` |
 | `event_at` | czas | tak | nie wcześniej niż `started_at` sesji | `web_event.event_at` |
-| `offer_code` | kod | | wymagany dla `product_view` i `add_to_cart` (FR-18); SKU ustalamy przez alias sklepu | `web_event.sku_id` |
+| `offer_code` | kod | | wymagany dla `product_view` i `add_to_cart` (FR-18); SKU ustalam przez alias sklepu | `web_event.sku_id` |
 | `cart_id` | kod | | dla `add_to_cart` i `checkout` | nie trafia do zdarzenia, łączy je z koszykiem |
 | `order_number` | kod | | wymagany dla `purchase`: zamówienie w sklepie | `sales_order.session_id` |
 | `has_consent` | flaga | tak | zgoda w chwili zdarzenia (NFR-05) | `web_event.has_consent` |
@@ -491,7 +491,7 @@ Klucz naturalny: `channel_code`, `case_number`, `line_no`.
 | `channel_code`, `case_number` | kod | tak | | `rma_line.rma_case_id` |
 | `line_no` | liczba | tak | | `rma_line.line_no` |
 | `order_line_no` | liczba | tak | pozycja zamówienia ze sprawy (`order_number` w `cases.csv`). Nieznana pozycja to błąd B-10, a pozycja innego zamówienia to błąd B-16 | `rma_line.order_line_id` |
-| `quantity` | liczba | tak | większa od 0. Suma ze wszystkich spraw jednej pozycji zamówienia nie może przekroczyć ilości sprzedanej, inaczej błąd B-03. Każdą sztukę liczymy raz, więc reklamacja, a potem zwrot tej samej sztuki to nie błąd (NFR-OBS-02). Zwrot odrzucony (`rejected`) nie zabiera sztuki, więc nie wlicza się do limitu, a sprawa w toku się wlicza | `rma_line.quantity` |
+| `quantity` | liczba | tak | większa od 0. Suma odstąpień od umowy (zwrotów) jednej pozycji zamówienia nie może przekroczyć ilości sprzedanej, inaczej błąd B-03. Reklamacje sprawdzam inaczej: ta sama sztuka może mieć reklamację, a potem zwrot, i to nie błąd, bo we wskaźnikach każdą sztukę liczę raz (NFR-OBS-02). Zwrot odrzucony (`rejected`) nie zabiera sztuki, więc nie wlicza się do limitu, a sprawa w toku się wlicza. Niezależnie od rodzaju sprawy pieniądze wracają najwyżej za tyle sztuk, ile sprzedano, i najwyżej do wartości pozycji; sztuka z numerem seryjnym dostaje zwrot najwyżej raz (reguła z etapu 4) | `rma_line.quantity` |
 | `serial_number` | kod | | numer seryjny sztuki (K-12) | `rma_line.unit_id` |
 | `reported_reason_code` | kod | | przyczyna zgłoszona, kod źródłowy | `rma_line.source_reason_code`, `reported_reason_id` |
 | `verified_reason_code` | kod | | przyczyna zweryfikowana, kod źródłowy | `rma_line.verified_reason_id` |
@@ -501,9 +501,9 @@ Klucz naturalny: `channel_code`, `case_number`, `line_no`.
 | `verified_on` | data | | weryfikacja przez dział reklamacji (FR-26) | `rma_line.verified_on` |
 | `decided_on` | data | | zatwierdzenie rozstrzygnięcia, czyli dzień korekty sprzedaży (FR-08). Wypełnione tylko razem z `resolution_code`, nie wcześniej niż `reported_on`. Może być późniejsze niż `verified_on`, także w innym miesiącu | `rma_line.decided_on`, `sales_correction.approved_on` |
 | `returned_to_sale_on` | data | | przekazanie sprawnej sztuki do zapasu sprzedażnego | `rma_line.returned_to_sale_on`, `sales_correction.returned_to_stock` |
-| `correction_net_pln` | kwota | | tylko dla `payment_correction`: kwota korekty netto, większa od 0. Przy zwrotach kwotę liczy transformacja z wartości netto pozycji według reguły z etapu 4 (zaokrąglenie narastające do grosza) | `sales_correction.net_amount_pln` |
+| `correction_net_pln` | kwota | | tylko dla `payment_correction`: kwota korekty netto, większa od 0, obowiązkowa przy `refund` z `decided_on`. W innej sprawie pole musi być puste. Korekta płatności nie ma `returned_to_sale_on` ani rozstrzygnięcia `replacement` albo `repair`. Przy zwrotach sztuk kwotę liczy transformacja z wartości netto pozycji według reguły z etapu 4 (zaokrąglenie narastające do grosza, najwyżej wartość pozostała po wcześniejszych korektach) | `rma_line.correction_net_pln`, `sales_correction.net_amount_pln` (ze znakiem minus) |
 
-Korekta sprzedaży w `core.sales_correction` powstaje z pozycji, która ma `resolution_code = refund` i `decided_on`. Dzień korekty to zawsze `decided_on`, nigdy `verified_on`: pozycja zweryfikowana 28.10 i zatwierdzona 2.11 zmniejsza sprzedaż listopada, a sprzedaż zostaje w październiku. Korekta dotyczy tej samej pozycji zamówienia i tej samej liczby sztuk co pozycja sprawy. Baza pilnuje wszystkich tych warunków wyzwalaczem (B-16, FR-08), więc do sprawy z `replacement`, `repair` albo `rejected` korekty zapisać się nie da. Kwota korekty to minus (`line_net_pln` podzielone przez ilość w pozycji, pomnożone przez ilość w sprawie). Koszt odwracamy tylko wtedy, gdy jest `returned_to_sale_on` (FR-08).
+Korekta sprzedaży w `core.sales_correction` powstaje z pozycji, która ma `resolution_code = refund` i `decided_on`. Dzień korekty to zawsze `decided_on`, nigdy `verified_on`: pozycja zweryfikowana 28.10 i zatwierdzona 2.11 zmniejsza sprzedaż listopada, a sprzedaż zostaje w październiku. Korekta dotyczy tej samej pozycji zamówienia i tej samej liczby sztuk co pozycja sprawy. Baza pilnuje wszystkich tych warunków wyzwalaczem (B-16, FR-08), więc do sprawy z `replacement`, `repair` albo `rejected` korekty zapisać się nie da. Kwota korekty to minus (`line_net_pln` podzielone przez ilość w pozycji, pomnożone przez ilość w sprawie). Koszt odwracam tylko wtedy, gdy jest `returned_to_sale_on` (FR-08).
 
 Gdy źródło przyśle sprawę ze zmienionym rozstrzygnięciem, dniem decyzji albo liczbą sztuk, transformacja zmienia sprawę i jej korektę w jednej transakcji. Jeśli sprawa przestała być zwrotem pieniędzy, korektę usuwa. Sama zmiana sprawy zostanie odrzucona przy `COMMIT`.
 
@@ -529,20 +529,20 @@ Kod źródłowy bez mapowania daje rozbieżność RZ-04. Pozycja zostaje wtedy z
 
 ### `plan/sales_plan.csv`: plan sprzedaży netto (FR-07)
 
-Klucz naturalny: `plan_month`, `channel_code`, `plan_version`. Pusty kanał traktujemy jak jedną wartość (`NULLS NOT DISTINCT`, etap 6).
+Klucz naturalny: `plan_month`, `channel_code`, `plan_version`. Pusty kanał traktuję jak jedną wartość (`NULLS NOT DISTINCT`, etap 6).
 
 | Pole | Typ | Wymagane | Opis i reguła | Do core |
 | --- | --- | --- | --- | --- |
 | `plan_month` | data | tak | pierwszy dzień miesiąca, inaczej błąd B-11 | `sales_plan.plan_month` |
-| `channel_code` | kod | | puste pole oznacza plan całej firmy, którego nie dzielimy na kanały (K-17) | `sales_plan.channel_id` |
+| `channel_code` | kod | | puste pole oznacza plan całej firmy, którego nie dzielę na kanały (K-17) | `sales_plan.channel_id` |
 | `plan_version` | kod | tak | np. `budzet-2026`, `korekta-Q3` | `sales_plan.plan_version` |
 | `net_plan_pln` | kwota | tak | od 0 w górę | `sales_plan.net_plan_pln` |
 
-Plan jest miesięczny. Dla części miesiąca raport pokazuje samo wykonanie i komunikat „Plan jest miesięczny”, bez procentu realizacji i odchylenia (TC-FR-07-01 w macierzy testów). Raport porównuje wykonanie z jedną wybraną wersją i jednym zakresem. Planu firmy nie dzielimy na kanały ani SKU i nie sumujemy z planami kanałów. Import odrzuca plan bez wersji (T-03), z nieznanym kodem kanału (B-11) i z powtórzonym kluczem miesiąc × zakres × wersja w pliku (T-04).
+Plan jest miesięczny. Dla części miesiąca raport pokazuje samo wykonanie i komunikat „Plan jest miesięczny”, bez procentu realizacji i odchylenia (TC-FR-07-01 w macierzy testów). Raport porównuje wykonanie z jedną wybraną wersją i jednym zakresem. Planu firmy nie dzielę na kanały ani SKU i nie sumuję z planami kanałów. Import odrzuca plan bez wersji (T-03), z nieznanym kodem kanału (B-11) i z powtórzonym kluczem miesiąc × zakres × wersja w pliku (T-04).
 
 ## Katalog błędów
 
-Każdy wpis trafia do `staging.reject_log` z `run_id`, plikiem, kluczem naturalnym (`record_key`), kodem (`reason_code`) i opisem. Pole `kind` mówi, czy rekord odrzuciliśmy, czy przyjęliśmy go z oznaczeniem (ADR-005).
+Każdy wpis trafia do `staging.reject_log` z `run_id`, plikiem, kluczem naturalnym (`record_key`), kodem (`reason_code`) i opisem. Pole `kind` mówi, czy rekord został odrzucony, czy przyjęty z oznaczeniem (ADR-005).
 
 ### Błędy techniczne
 
@@ -568,7 +568,7 @@ Wykrywa je transformacja przy przenoszeniu danych ze staging do core. Rekord zos
 | --- | --- | --- |
 | B-01 | pozycja, płatność albo status bez zamówienia | shop, marketplace |
 | B-02 | nieznany status zamówienia albo sprawy | shop, marketplace, rma |
-| B-03 | zwrot większy niż sprzedaż (np. 4 zwrócone sztuki przy 3 sprzedanych); zwroty odrzucone się nie liczą | rma |
+| B-03 | zwrot (odstąpienie) większy niż sprzedaż (np. 4 zwrócone sztuki przy 3 sprzedanych); zwroty odrzucone się nie liczą | rma |
 | B-04 | suma ilości w paczkach większa niż ilość w pozycji | erp |
 | B-05 | w dostarczonym pliku stanów brakuje wiersza aktywnego SKU | erp |
 | B-06 | nieznany kod rozstrzygnięcia | rma |
@@ -600,11 +600,11 @@ Rekord trafia do core, ale z oznaczeniem.
 | RZ-09 | przyjęcie towaru z niepełnym kosztem (bez transportu albo cła) | przyjęcie i wersja kosztu z oznaczeniem; marża pozycji niedostępna (FR-04) |
 | RZ-10 | suma prowizji pozycji różna od prowizji zamówienia | obowiązują kwoty z pozycji, różnica trafia do uzgodnienia (FR-29, FR-30) |
 
-Razem mamy 33 reguły. R-07 z wymagań prowadzącego wymaga co najmniej 10 testów jakości, więc testy w etapie 7 wybierzemy z tej listy.
+Razem są 33 reguły. R-07 z wymagań prowadzącego wymaga co najmniej 10 testów jakości, więc testy w etapie 7 wybiorę z tej listy.
 
 ## Skąd biorą się tabele core
 
-Każda tabela core z etapu 4 ma źródło albo regułę, według której ją wyliczamy.
+Każda tabela core z etapu 4 ma źródło albo regułę, według której ją wyliczam.
 
 | Tabela core | Skąd |
 | --- | --- |
@@ -629,7 +629,7 @@ Po odpowiedziach zespołu z 10.12 kontrakty dodały do modelu logicznego prowizj
 
 ## Skala danych dla generatorów
 
-Skala dla 24 miesięcy historii (NFR-08). Minimalną liczbę zamówień, produktów, kategorii i marek podaje karta GB-10, a liczbę zdarzeń karta GB-11. Pozostałe wartości to nasza propozycja. Czas budowy całej bazy (poniżej 2 godzin, NFR-07) i czas raportu (NFR-01) zmierzymy na pełnych danych.
+Skala dla 24 miesięcy historii (NFR-08). Minimalną liczbę zamówień, produktów, kategorii i marek podaje karta GB-10, a liczbę zdarzeń karta GB-11. Pozostałe wartości to moja propozycja. Czas budowy całej bazy (poniżej 2 godzin, NFR-07) i czas raportu (NFR-01) trzeba zmierzyć na pełnych danych.
 
 | Dane | Liczba wierszy |
 | --- | --- |
@@ -643,7 +643,7 @@ Skala dla 24 miesięcy historii (NFR-08). Minimalną liczbę zamówień, produkt
 
 ## Przykładowe rekordy dla każdego źródła
 
-Przykłady pokazują te same dane syntetyczne co etap 4 i dane demo w bazie: zamówienie SKL-000123 ze sklepu i MP-000777 z marketplace. Dzięki temu rekord z jednego pliku da się odnaleźć w pozostałych. Nagłówki CSV zawierają wszystkie pola z kontraktu. Nieobowiązkowe pola z danymi osobowymi zostawiliśmy puste.
+Przykłady pokazują te same dane syntetyczne co etap 4 i dane demo w bazie: zamówienie SKL-000123 ze sklepu i MP-000777 z marketplace. Dzięki temu rekord z jednego pliku da się odnaleźć w pozostałych. Nagłówki CSV zawierają wszystkie pola z kontraktu. Nieobowiązkowe pola z danymi osobowymi zostawiłem puste.
 
 ### 1. Sklep internetowy
 
@@ -789,14 +789,14 @@ plan_month,channel_code,plan_version,net_plan_pln
 
 Z tych wierszy transformacja buduje tabele core z etapu 4. Na przykład `paid_at` to 15.10 00:20 z pliku `payments.csv`, rabat koszykowy rozkłada się po 10,00 zł na każdą pozycję, a `sales_correction` dostaje -90,00 zł z datą 24.10.
 
-Gdy to samo SKU występuje w zamówieniu dwa razy, plik `order_lines.csv` ma dwa wiersze z tym samym `offer_code` i różnym `line_no`. Paczki i zwroty wskazują wtedy `line_no`, a nie SKU. Całe takie zamówienie rozpisaliśmy w [etapie 4](04-projekt-logiczny.md#dwie-pozycje-tego-samego-sku).
+Gdy to samo SKU występuje w zamówieniu dwa razy, plik `order_lines.csv` ma dwa wiersze z tym samym `offer_code` i różnym `line_no`. Paczki i zwroty wskazują wtedy `line_no`, a nie SKU. Całe takie zamówienie rozpisałem w [etapie 4](04-projekt-logiczny.md#dwie-pozycje-tego-samego-sku).
 
 ## Pytania do recenzji
 
 Odpowiedzi zespołu z 10.12.2026:
 
 1. Pliki i klucze naturalne przyjęte jako wymaganie dla GB-10, GB-11 i GB-12. Autorzy potwierdzą klucze na próbkach, a autor GB-11 da po jednej próbce paczek i kosztów kampanii.
-2. Zasadę duplikatów doprecyzowaliśmy: powtórzenie z inną treścią odrzuca wszystkie wiersze (T-04), a identyczne powtórzenie daje jeden wiersz i rozbieżność RZ-08. Nadal czekamy na potwierdzenie autora GB-14.
+2. Zasadę duplikatów doprecyzowałem: powtórzenie z inną treścią odrzuca wszystkie wiersze (T-04), a identyczne powtórzenie daje jeden wiersz i rozbieżność RZ-08. Nadal czekam na potwierdzenie autora GB-14.
 3. Samo RZ-07 nie wystarcza. Finanse dostają raport rozbieżności (FR-30) z kwotą źródła, kwotą raportu, różnicą i przyczyną dla każdego rekordu (`mart.fact_source_reconciliation`, etap 4).
 
 Kolejny etap to projekt fizyczny: schematy, role, typy, indeksy, rejestr ładowania i klucze z `NULLS NOT DISTINCT`.

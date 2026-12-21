@@ -21,6 +21,7 @@ Wszystkie dane demo są syntetyczne: kody, kwoty, miasta i skróty klientów są
 | [`db/migrations/008_reguly_i_kontrole_jakosci.sql`](../../db/migrations/008_reguly_i_kontrole_jakosci.sql) | funkcje wspólne dla transformacji i wyzwalacz reguły paczek |
 | [`db/migrations/009_poprawki_po_tescie_gb09.sql`](../../db/migrations/009_poprawki_po_tescie_gb09.sql) | poprawki po teście GB-09: dzień decyzji w sprawie RMA, reguła B-16, cyfra kontrolna EAN, status bieżący przy remisie czasu i funkcja `core.quality_check()` z 18 kontrolami |
 | [`db/migrations/010_poprawki_po_retescie_gb09.sql`](../../db/migrations/010_poprawki_po_retescie_gb09.sql) | poprawki po reteście GB-09: korekta tylko do sprawy z `refund`, wyzwalacze B-16 i FR-08 sprawdzane przy `COMMIT`, siedem nowych kontroli jakości, dopuszczona rozbieżność prowizji w J-03, rekordy `-1` dla nieznanej kampanii i przyczyny oraz blokada publikacji `core.assert_quality()` |
+| [`db/migrations/011_zgodnosc_mart_i_limity_zwrotow_gb09.sql`](../../db/migrations/011_zgodnosc_mart_i_limity_zwrotow_gb09.sql) | poprawki po teście wykonawczym GB-09: kwota korekty płatności ze źródła, limit zwrotów pieniędzy pozycji sprawdzany przy `COMMIT`, flaga korekty płatności w mart, funkcje terminowości wysyłki, zapis paczek i korekt tylko przy `READ COMMITTED`, szybkie sprawdzanie limitu paczek i zwrotów przy dużym ładowaniu, indeks pozycji sprzedaży po zamówieniu i 18 nowych kontroli jakości: J-21–J-24 dla zwrotów oraz J-25–J-38, które porównują z core każdą tabelę mart wiersz po wierszu |
 | [`db/demo/001_dane_demo.sql`](../../db/demo/001_dane_demo.sql) | dane demo w staging, core i mart: SKL-000123, SKL-000124, MP-000777 i stany magazynów z 15.10.2026 |
 | [`db/checks/t_e7_01_raport_skl000123.sql`](../../db/checks/t_e7_01_raport_skl000123.sql) | wynik raportu za październik i listopad oraz to, co widzą odbiorcy raportu (26 sprawdzeń) |
 | [`db/checks/t_e7_02_kontrole_jakosci.sql`](../../db/checks/t_e7_02_kontrole_jakosci.sql) | każda kontrola jakości wykrywa swój błąd (37 sprawdzeń) |
@@ -29,6 +30,9 @@ Wszystkie dane demo są syntetyczne: kody, kwoty, miasta i skróty klientów są
 | [`db/checks/t_e7_05_to_samo_sku.sql`](../../db/checks/t_e7_05_to_samo_sku.sql) | zamówienie z dwiema pozycjami tego samego SKU, dwiema paczkami i częściowym zwrotem z etapu 4 (11 sprawdzeń) |
 | [`db/checks/t_e7_06_poprawki_gb09.sql`](../../db/checks/t_e7_06_poprawki_gb09.sql) | poprawki po teście GB-09: pozycja innego zamówienia, decyzja w innym miesiącu niż weryfikacja, EAN, remis statusów (19 sprawdzeń) |
 | [`db/checks/t_e7_07_poprawki_retestu.sql`](../../db/checks/t_e7_07_poprawki_retestu.sql) | poprawki po reteście GB-09: korekta do sprawy bez `refund`, późniejsza zmiana sprawy, pozycja przeniesiona do innego zamówienia, dowolna kolejność zmian, kwota i klucze korekty, prowizja i przyczyny w mart, blokada publikacji, dopuszczone rozbieżności (54 sprawdzenia) |
+| [`db/checks/t_e7_08_limity_zwrotow.sql`](../../db/checks/t_e7_08_limity_zwrotow.sql) | poprawki po teście wykonawczym GB-09: korekta płatności, limit zwrotów pieniędzy, sztuka liczona raz we wskaźnikach, komplet faktu RMA i zapis tylko przy `READ COMMITTED` (43 sprawdzenia) |
+| [`db/checks/t_e7_09_zgodnosc_mart.sql`](../../db/checks/t_e7_09_zgodnosc_mart.sql) | zgodność mart z core: dla każdej nowej kontroli przypadki, które ją naruszają, oraz granica 14:00, weekend, święto i strefa czasu w terminowości wysyłki (90 sprawdzeń) |
+| [`db/checks/t_e7_10_mutacje_mart.sql`](../../db/checks/t_e7_10_mutacje_mart.sql) | test mutacyjny: w kilku wierszach każdej tabeli mart zmienia po kolei każdą kolumnę i wymaga, żeby zmianę odrzuciło ograniczenie albo wykryła kontrola jakości; nowa kolumna mart bez kontroli zatrzymuje CI |
 | [`db/checks/t_int05_01.sql`](../../db/checks/t_int05_01.sql) | wskaźnik zwrotów przepisany na fakt zwrotów z mart |
 | [`db/checks/t_gb13_schemat.sql`](../../db/checks/t_gb13_schemat.sql) | test schematu z etapu 6; dane testowe mają teraz kody z przedrostkiem T13, więc nie zderzają się z danymi demo |
 | [`db/checks/schematy.sql`](../../db/checks/schematy.sql), [`db/.env.example`](../../db/.env.example) | zapytanie o schematy i role oraz przykładowa konfiguracja połączenia bez hasła |
@@ -39,9 +43,9 @@ Każdy test działa w jednej transakcji zakończonej `ROLLBACK`, więc nie zmien
 
 ## Reguły w bazie
 
-Ograniczenia `CHECK` z etapu 6 sprawdzają pojedynczy wiersz. Część reguł wymaga spojrzenia na kilka wierszy albo tabel, dlatego zapisaliśmy je jako funkcje i wyzwalacze.
+Ograniczenia `CHECK` z etapu 6 sprawdzają pojedynczy wiersz. Część reguł wymaga spojrzenia na kilka wierszy albo tabel, dlatego zapisałem je jako funkcje i wyzwalacze.
 
-**Paczki a pozycja zamówienia.** Suma sztuk jednej pozycji we wszystkich paczkach nie może przekroczyć ilości w pozycji. Pilnuje tego wyzwalacz na `core.shipment_line`. Przed sprawdzeniem blokuje wiersz pozycji, więc dwa równoległe ładowania nie przekroczą limitu razem. Pozycja z dwiema sztukami może wyjechać w dwóch paczkach po jednej sztuce, ale trzecia paczka zostanie odrzucona z komunikatem, który podaje obie ilości.
+**Paczki a pozycja zamówienia.** Suma sztuk jednej pozycji we wszystkich paczkach nie może przekroczyć ilości w pozycji. Pilnuje tego wyzwalacz na `core.shipment_line`. Przed sprawdzeniem blokuje wiersz pozycji (funkcja `core.lock_order_line`), więc druga transakcja czeka na `COMMIT` pierwszej i widzi jej paczkę. Blokada chroni tylko transakcje `READ COMMITTED`, bo przy wyższym poziomie izolacji druga transakcja widzi dane sprzed swojego początku. Dlatego od migracji 011 paczki i korekty sprzedaży zapisuje się tylko przy `READ COMMITTED`, domyślnym poziomie PostgreSQL, a zapis przy innym poziomie jest odrzucany. Wyzwalacz zawsze czyta paczki jednej pozycji przez indeks, więc pierwsze ładowanie do pustej tabeli nie zwalnia. Pozycja z dwiema sztukami może wyjechać w dwóch paczkach po jednej sztuce, ale trzecia paczka zostanie odrzucona z komunikatem, który podaje obie ilości.
 
 **Pozycja z tego samego zamówienia (B-16).** Klucz obcy sprawdza tylko, czy pozycja istnieje. Wyzwalacze pilnują, żeby paczka i sprawa RMA wskazywały wyłącznie pozycje swojego zamówienia, także przy późniejszej zmianie zamówienia w paczce albo sprawie. Korekta sprzedaży musi dotyczyć tej samej pozycji co pozycja sprawy. Przeniesienie samej pozycji do innego zamówienia też jest odrzucane, jeśli jej paczka albo sprawa zostaje w poprzednim.
 
@@ -72,7 +76,7 @@ Przykłady:
 
 ## Kontrole jakości
 
-Funkcja `core.quality_check()` zwraca jedną linię na regułę: kod, opis, liczbę naruszeń i przykładowy klucz. Poprawny przebieg ma same zera. Wymaganie mówiło o co najmniej 10 regułach, jest ich 25.
+Funkcja `core.quality_check()` zwraca jedną linię na regułę: kod, opis, liczbę naruszeń i przykładowy klucz. Poprawny przebieg ma same zera. Wymaganie mówiło o co najmniej 10 regułach, jest ich 43.
 
 Pięć pierwszych pochodzi z katalogu błędów z etapu 5. Pozostałe sprawdzają spójność core i mart oraz ziarno migawki zapasu.
 
@@ -98,11 +102,29 @@ Pięć pierwszych pochodzi z katalogu błędów z etapu 5. Pozostałe sprawdzaj�
 | J-13 | status bieżący zamówienia zgadza się z historią statusów, także przy remisie czasu |
 | J-14 | korekta sprzedaży jest tylko do sprawy rozstrzygniętej jako `refund` (na wypadek danych sprzed wyzwalacza) |
 | J-15 | korekta obejmuje tyle sztuk, ile pozycja sprawy (na wypadek danych sprzed wyzwalacza) |
-| J-16 | korekty w mart są takie same jak w core: komplet wierszy, pozycja, dzień, liczba sztuk i kwoty; kanał, produkt, klient i dzień sprzedaży są takie jak w pierwotnej pozycji (wersje z dnia złożenia, dzień sprzedaży z pierwszej płatności) |
+| J-16 | korekty w mart są takie same jak w core: komplet wierszy, pozycja, dzień, liczba sztuk, kwoty i flaga korekty płatności; kanał, produkt, klient i dzień sprzedaży są takie jak w pierwotnej pozycji (wersje z dnia złożenia, dzień sprzedaży z pierwszej płatności) |
 | J-17 | każdy zatwierdzony zwrot pieniędzy (`refund` z dniem decyzji) ma korektę sprzedaży |
 | J-18 | prowizja w mart jest taka sama jak w core: na pozycji, ze źródła i nieprzypisana |
-| J-19 | kwota korekty, odwrócenie kosztu i powrót do zapasu wynikają z pozycji i sprawy według reguły z etapu 4 |
+| J-19 | kwota korekty, odwrócenie kosztu i powrót do zapasu wynikają z pozycji i sprawy według reguły z etapu 4: korekta płatności ma kwotę ze źródła, a zwrot sztuk proporcję wartości pozycji, najwyżej do wartości pozostałej po wcześniejszych korektach |
 | J-20 | przyczyna zgłoszona i zweryfikowana w mart jest taka sama jak w core, z rekordem `-1` dla nieznanej |
+| J-21 | kwota korekty płatności jest tylko w sprawie korekty płatności i jest obowiązkowa po decyzji `refund`; korekta płatności nie oddaje sztuki do sprzedaży i nie kończy się wymianą ani naprawą |
+| J-22 | zwroty pieniędzy jednej pozycji, z każdego rodzaju sprawy, nie przekraczają sprzedanych sztuk ani wartości netto pozycji, a sztuka z numerem seryjnym ma najwyżej jeden zwrot |
+| J-23 | `counted_quantity` w fakcie RMA liczy każdą sztukę raz: sztuka z numerem seryjnym w pierwszej sprawie, pozycje bez numeru razem z nimi najwyżej tyle, ile sprzedano, korekta płatności wcale |
+| J-24 | każda pozycja sprawy z core ma jeden wiersz w `fact_rma_line` i odwrotnie, z tą samą sprawą, rodzajem, pozycją pierwotnej sprzedaży, sztukami, rozstrzygnięciem, sposobem realizacji, numerem seryjnym, dniami zgłoszenia, weryfikacji i sprzedaży, dniami od sprzedaży, wartością pierwotną oraz kanałem, produktem i klientem pierwotnej sprzedaży |
+| J-25 | każda opłacona pozycja sprzedaży z core ma jeden wiersz w `fact_sales_line` i odwrotnie, z tym samym zamówieniem, kanałem, promocją, ilością, kwotami, kosztem, statusem kosztu i flagą pierwszego zamówienia |
+| J-26 | koszt paczek na pozycji to podział kosztu każdej paczki według wartości sztuk w tej paczce, co do grosza; pozycja bez paczki ma koszt pusty |
+| J-27 | zamówienie w `fact_order` ma numer, typ, płatność, anulowanie przed płatnością, kanał i wersję klienta z dnia złożenia jak w core |
+| J-28 | każda paczka z core ma jeden wiersz w `fact_shipment` i odwrotnie, z tym samym zamówieniem, magazynem, przewoźnikiem, dniami, regionem, kosztem, liczbą sztuk i terminowością (wysyłka w wymaganym dniu, doręczenie na czas, dni robocze w drodze) |
+| J-29 | każde przyjęcie towaru z core ma jeden wiersz w `fact_goods_receipt` i odwrotnie, z tym samym dniem, magazynem, wersją produktu, ilością i kosztem |
+| J-30 | stany w `fact_stock_daily` są takie jak w plikach stanów w core, z kosztem wersji produktu, wartością zapasu i dostępnością z pól składowych; każdy plik z core jest w `fact_stock_file` jako dostarczony, każdy dzień ma wiersz dla każdego magazynu, a `missing_rows` to liczba braków B-05 z rejestru odrzuceń |
+| J-31 | każda sesja z core ma jeden wiersz w `fact_web_session` i odwrotnie, z tym samym dniem, urządzeniem, źródłem, zgodą, kampanią według reguły atrybucji, etapami lejka i liczbą zdarzeń |
+| J-32 | lejek karty produktu dzień × SKU zgadza się ze zdarzeniami ze zgodą i z pozycjami zamówień złożonych w sesji ze zgodą |
+| J-33 | każdy koszyk z core ma jeden wiersz w `fact_cart` i odwrotnie; zamiana na zamówienie w ciągu 24 h i porzucenie wynikają z core |
+| J-34 | koszty kampanii w `fact_campaign_cost` są takie jak w core, komplet w obie strony |
+| J-35 | plan sprzedaży w `fact_sales_plan` jest taki jak w core, a plan całej firmy ma kanał `0` |
+| J-36 | wersje klienta i produktu odpowiadają wersjom segmentu i kosztu w core jeden do jednego, z tymi samymi atrybutami (miasto, nazwy, marka, kategoria, flagi) |
+| J-37 | pozostałe wymiary i kalendarz są takie jak słowniki i `core.calendar_day`, komplet w obie strony, a rekordy specjalne mają klucze, kody i nazwy z etapu 4 |
+| J-38 | wiersz wyjaśnienia rozbieżności ze źródłem zgadza się z rejestrem odrzuceń, plikiem, przebiegiem, zamówieniem i sprzedażą w raporcie; jeden rekord źródłowy ma jeden wiersz na przyczynę |
 
 Uprawnienie do funkcji ma rola transformacji. Próbny raport pokazuje wynik kontroli pod tabelą sprzedaży.
 
@@ -119,7 +141,7 @@ COMMIT;
 
 Kontrole porównują całe core z całym mart, więc wywołanie po załadowaniu pojedynczej tabeli zgłosi braki w pozostałych. Rekordy odrzucone (B-xx) nie trafiają do core, a dopuszczone rozbieżności (RZ-xx) nie są naruszeniem, więc pojedynczy błędny rekord nie zatrzymuje publikacji (ADR-005).
 
-Po błędzie całe ładowanie mart się wycofuje, a raport pokazuje dalej poprzednią, poprawną wersję danych (ADR-005, GB-31). Transformacji nie ma jeszcze w repozytorium, więc to wywołanie dodają autorzy GB-17–GB-20. Do tego czasu blokadę sprawdza test `t_e7_07` na danych demo.
+Po błędzie całe ładowanie mart się wycofuje, a raport pokazuje dalej poprzednią, poprawną wersję danych (ADR-005, GB-31). Transformacji nie ma jeszcze w repozytorium, więc to wywołanie dodają autorzy GB-17–GB-20. Do tego czasu blokadę sprawdzają testy `t_e7_07`–`t_e7_10` na danych demo.
 
 ## Dane demo
 
@@ -163,7 +185,7 @@ W listopadzie raport pokazuje 100 zł sprzedaży z marketplace, marżę 48 zł l
 | decyzja w innym miesiącu niż weryfikacja | `t_e7_06` | weryfikacja 28.10, decyzja 2.11: korekta -100 zł w listopadzie, sprzedaż w październiku; korekta z dniem weryfikacji jest odrzucana |
 | korekta do sprawy bez zwrotu pieniędzy | `t_e7_07` | przy `rejected`, `replacement` i `repair` korekta jest odrzucana; zmiana `refund` na `rejected` przechodzi tylko razem z usunięciem korekty |
 | późniejsza zmiana dnia decyzji | `t_e7_07` | nowy dzień tylko w sprawie jest odrzucany, w sprawie i korekcie razem przechodzi |
-| pozycja przeniesiona do innego zamówienia | `t_e7_07` | odrzucana, gdy paczka albo sprawa zostaje w poprzednim; przechodzi, gdy przenosimy wszystko razem |
+| pozycja przeniesiona do innego zamówienia | `t_e7_07` | odrzucana, gdy paczka albo sprawa zostaje w poprzednim; przechodzi, gdy wszystko jest przenoszone razem |
 | zatwierdzony zwrot bez korekty | `t_e7_07` | publikacja zatrzymana; zwrot bez dnia decyzji nie wymaga jeszcze korekty |
 | nieznana kampania (RZ-03) i nieznana przyczyna (RZ-04) | `t_e7_07` | zapisują się w core z rekordem `-1` i nie blokują publikacji |
 | rozbieżność prowizji RZ-10 | `t_e7_07` | różnica wpisana do uzgodnienia z właściwymi kwotami, przy tej samej prowizji w core i w mart, nie blokuje publikacji; bez wpisu, z inną różnicą, z innymi kwotami albo ze starą prowizją w mart blokuje |
@@ -171,6 +193,15 @@ W listopadzie raport pokazuje 100 zł sprzedaży z marketplace, marżę 48 zł l
 | kwota korekty | `t_e7_07`, `t_e7_02` | ta sama zła kwota albo zły koszt w core i w mart zatrzymuje publikację; trzy zwroty po sztuce z pozycji za 100 zł dają -33,33, -33,34 i -33,33 zł |
 | przyczyna zwrotu w mart | `t_e7_07`, `t_e7_02` | przyczyna zmieniona tylko w core albo tylko w mart zatrzymuje publikację |
 | kolejność zmian w jednej transakcji | `t_e7_07` | korekta przed sprawą i paczka albo sprawa przed pozycją przechodzą; stan niespójny przy `COMMIT` jest odrzucany |
+| korekta płatności (TC-51) | `t_e7_08` | źródło 10 zł i korekta -10 zł bez kosztu przechodzą; -90 zł, odwrócony koszt, brak kwoty ze źródła, kwota w innej sprawie, powrót do zapasu albo naprawa są odrzucane albo zatrzymują publikację, także gdy dane powstały z wyłączonym wyzwalaczem (J-21); po korekcie 10 zł zwrot jedynej sztuki za 90 zł to -80 zł |
+| limit zwrotów pieniędzy (TC-52) | `t_e7_08` | jedna reklamacja z pełnym zwrotem przechodzi; drugi pełny zwrot tej samej sztuki jest odrzucany przy `COMMIT` i zatrzymuje publikację bez względu na rodzaj sprawy; dwa częściowe zwroty po 1 z 2 szt., reklamacja z naprawą, a potem zwrot, oraz sprawy w toku i odrzucone przechodzą; dwa zwroty tej samej sztuki seryjnej są odrzucane |
+| równoległe zwroty i paczki jednej pozycji | ręcznie, dwie sesje, także z różnymi poziomami izolacji; `t_e7_08` | przy `READ COMMITTED` zapisuje się tylko pierwsza transakcja, a druga jest odrzucana regułą FR-08 albo B-04; zapis przy `REPEATABLE READ` albo `SERIALIZABLE` jest odrzucany. Przed poprawką w migracji 011 przy `REPEATABLE READ` zapisywały się oba pełne zwroty jedynej sztuki i dwie paczki z jedną sztuką |
+| sztuka liczona raz (TC-53) | `t_e7_08` | dwie sprawy jednej sztuki z `counted_quantity` 1, ta sama sztuka seryjna liczona dwa razy i korekta płatności liczona jako zwrot zatrzymują publikację; druga sprawa z `counted_quantity` 0 przechodzi |
+| komplet faktu RMA (TC-54) | `t_e7_08`, `t_e7_09` | brak wiersza w mart, wiersz bez pozycji w core albo inny rodzaj, pozycja, rozstrzygnięcie, dzień zgłoszenia, weryfikacji lub sprzedaży, dni od sprzedaży, wartość pierwotna czy produkt zatrzymują publikację |
+| zgodność mart z core (TC-55) | `t_e7_09` | dla każdego faktu: brak wiersza, wiersz nadmiarowy i zmieniona wartość zatrzymują publikację, także gdy suma się nie zmienia (np. rabat albo koszt paczek przesunięty między pozycjami); dane demo przechodzą |
+| wymiary i uzgodnienie ze źródłem (TC-57) | `t_e7_09` | zmieniona nazwa, kategoria, flaga, wersja albo rekord specjalny wymiaru, brak wiersza wymiaru dla nowego słownika, zły `missing_rows`, wiersz wyjaśnienia z inną kwotą raportu, miesiącem, kanałem, przebiegiem, wierszem pliku albo bez wpisu w rejestrze zatrzymują publikację |
+| test mutacyjny (TC-58) | `t_e7_10` | ok. 1270 zmian w 23 tabelach mart: każda odrzucona przez ograniczenie albo wykryta przez kontrolę; poza tym tylko pola techniczne (`run_id`, identyfikator wiersza wyjaśnienia, numer wiersza w obrębie pliku). Bez kontroli J-37 test się nie udaje |
+| terminowość wysyłki (TC-56) | `t_e7_09` | płatność w dniu roboczym o 14:00 daje wysyłkę tego dnia, o 14:01, w piątek po 14:00, w sobotę albo przed świętem następny dzień roboczy; 12:00 UTC to 14:00 w Warszawie; święto nie liczy się do dni w drodze |
 | EAN i remis statusów | `t_e7_06` | 5901234123457 przechodzi, 5901234123458 nie; przy `paid` i `shipped` o tej samej porze bieżący jest `shipped` |
 | powtórny import | `t_e7_04` | po drugim wczytaniu liczba wierszy we wszystkich tabelach i wszystkie sumy bez zmian |
 | prowizja co do grosza | `t_e7_03`, `t_e7_01` | 500 losowych podziałów sumuje się dokładnie; MP-000777 ma 8 + 2 = 10 zł |
@@ -189,15 +220,17 @@ W katalogu `db`:
 .\Uruchom-GadgetBox.ps1 -Action Report -Database gadgetbox_etap7_test
 ```
 
-`Start` uruchamia serwer, jeśli nie działa, tworzy bazę, wykonuje migracje 001–010, wczytuje dane demo i uruchamia wszystkie testy `t_*.sql`. Przełącznik `-Verbose` pokazuje pełny wynik testów, a przy błędzie skrypt wypisuje go zawsze.
+`Start` uruchamia serwer, jeśli nie działa, tworzy bazę, wykonuje migracje 001–011, wczytuje dane demo i uruchamia wszystkie testy `t_*.sql`. Przełącznik `-Verbose` pokazuje pełny wynik testów, a przy błędzie skrypt wypisuje go zawsze.
 
-Baza `gadgetbox_dev` założona przed etapem 7 ma jeszcze model startowy, a założona przed 14.12.2026 starszą wersję lejka produktu. `Start` wykrywa oba przypadki i zatrzymuje się z poleceniem, żeby użyć `Reset`. `Reset` usuwa wskazaną bazę i tworzy ją od nowa z danymi demo. Bazę testową usuwamy tak samo albo poleceniem `DROP DATABASE`.
+Baza `gadgetbox_dev` założona przed etapem 7 ma jeszcze model startowy, a założona przed 14.12.2026 starszą wersję lejka produktu. `Start` wykrywa oba przypadki i zatrzymuje się z poleceniem, żeby użyć `Reset`. `Reset` usuwa wskazaną bazę i tworzy ją od nowa z danymi demo. Bazę testową usuwam tak samo albo poleceniem `DROP DATABASE`.
 
-Wynik z 12.12.2026 na PostgreSQL 17.11: `Start` i drugi `Start` na tej samej bazie bez błędów, potem `Reset` od zera, za każdym razem `Testy OK (7)`. Na bazie `gadgetbox_dev` skrypt zatrzymał się przed migracjami z komunikatem o `Reset`. Po poprawce lejka z 14.12.2026 powtórzyliśmy to samo na bazie tymczasowej, także z wynikiem `Testy OK (7)`. Na bazie ze starszą wersją lejka `Start` zatrzymał się z poleceniem `Reset`.
+Wynik z 12.12.2026 na PostgreSQL 17.11: `Start` i drugi `Start` na tej samej bazie bez błędów, potem `Reset` od zera, za każdym razem `Testy OK (7)`. Na bazie `gadgetbox_dev` skrypt zatrzymał się przed migracjami z komunikatem o `Reset`. Po poprawce lejka z 14.12.2026 powtórzyłem to samo na bazie tymczasowej, także z wynikiem `Testy OK (7)`. Na bazie ze starszą wersją lejka `Start` zatrzymał się z poleceniem `Reset`.
 
 Po poprawkach z testu GB-09 (17.12.2026): `Reset` od zera i dwa kolejne `Start` na tej samej bazie, za każdym razem `Testy OK (8)`.
 
 Po poprawkach z retestu GB-09 (20.12.2026): `Reset` od zera i dwa kolejne `Start` na tej samej bazie, za każdym razem `Testy OK (9)`. Migracja 010 uruchomiona na bazie z poprzednią wersją modelu daje ten sam schemat co instalacja od zera.
+
+Po poprawkach z testu wykonawczego GB-09 (21.12.2026), PostgreSQL 17 lokalnie: migracje od zera dwa razy, dane demo i 18 skryptów testowych bez błędów, w tym `t_e7_08` z 43, `t_e7_09` z 90 sprawdzeniami i test mutacyjny `t_e7_10`. Na danych demo wszystkie 43 kontrole jakości mają 0 naruszeń. `Reset` i dwa kolejne `Start` na bazie tymczasowej dały za każdym razem `Testy OK (12)`. Na danych syntetycznych ze 100 tys. zamówień, 100 tys. sesji, 300 tys. zdarzeń i 100 tys. wpisów w rejestrze odrzuceń wszystkie kontrole liczą się w 6,5 s. Przed dodaniem indeksu `fsl_order_idx` kontrole J-05 i J-07 z migracji 010 trwały na tych danych ponad 2 minuty każda. Migracja 011 na bazie z main daje ten sam schemat co instalacja od zera, a kontrakt kolumn się zgadza. Dwie równoległe sesje zapisujące pełny zwrot tej samej jedynej sztuki albo paczkę z tą samą sztuką zapisały tylko jedną zmianę, także przy różnych poziomach izolacji. Pierwsze ładowanie 100 tys. paczek do pustej tabeli trwa 4 s; wcześniej wyzwalacz B-04 czytał całą tabelę paczek dla każdego wiersza i nie zmieścił się w 90 s. Sprawdzenie limitu zwrotów zajmuje około 1 ms na korektę (30 tys. korekt w 29 s); wcześniej czas rósł z kwadratem liczby korekt (8 tys. w 96 s).
 
 ## Pytania do recenzji
 

@@ -617,6 +617,7 @@ core.rma_line	reported_on	date	t
 core.rma_line	verified_on	date	f
 core.rma_line	decided_on	date	f
 core.rma_line	returned_to_sale_on	date	f
+core.rma_line	correction_net_pln	numeric(14,2)	f
 core.rma_status	rma_status_id	bigint	t
 core.rma_status	rma_case_id	bigint	t
 core.rma_status	status_code	character varying(20)	t
@@ -741,6 +742,7 @@ mart.fact_sales_correction	quantity	integer	t
 mart.fact_sales_correction	net_amount_pln	numeric(14,2)	t
 mart.fact_sales_correction	cogs_reversal_pln	numeric(14,2)	f
 mart.fact_sales_correction	returned_to_stock	boolean	t
+mart.fact_sales_correction	is_payment_correction	boolean	t
 mart.fact_stock_daily	date_key	integer	t
 mart.fact_stock_daily	warehouse_key	bigint	t
 mart.fact_stock_daily	product_key	bigint	t
