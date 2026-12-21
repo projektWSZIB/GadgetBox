@@ -27,6 +27,21 @@ Przegląd dotyczy prototypu sprzedaży sklepu dla `run_id` 5 i 8 w bazie `gadget
 | Pochodzenie próbki | `docs/evidence/provenance_sample.csv` |
 | Macierz testów | `docs/evidence/test_matrix.csv` |
 
+## 2.1 Odtworzenie przez recenzenta
+
+Recenzent powinien pracować na własnym klonie repozytorium i połączeniu do bazy testowej, a nie na ścieżkach ani poświadczeniach komputera autora. Ścieżki w repozytorium są względne do katalogu głównego.
+
+1. Upewnić się, że baza zawiera pomyślnie zaimportowane dostawy GB-10 przez GB-14.
+2. Odczytać właściwe `run_ids.shop` z raportu importu GB-14 dla dostaw zawierających zamówienia, pozycje i płatności.
+3. Uruchomić z katalogu głównego repozytorium:
+
+```powershell
+.\etl\tests\run_gb15_demo.ps1 -Database <nazwa_bazy_testowej> -RunIds <run_id_shop_1,run_id_shop_2>
+```
+
+Dla bazy referencyjnej autora parametry wynoszą `-Database gadgetbox_gb14_test -RunIds 5,8`. Są to identyfikatory konkretnego środowiska testowego, a nie wartości uniwersalne. Konto logowania musi mieć prawo `SET ROLE gb_transform`; ustawienia połączenia PostgreSQL są lokalne i nie są zapisywane w repozytorium.
+
+
 ## 3. Wyniki przedstawione do niezależnego potwierdzenia
 
 ### 3.1 Uzgodnienie sprzedaży
@@ -82,6 +97,7 @@ Dla każdej pozycji zaznaczyć `PASS`, `FAIL`, `BLOCKED` albo `N/A` i dodać kom
 | 13 | Tymczasowa rola `gb15_rls_test` i jej przypisanie zostały usunięte po teście. |  |  |
 | 14 | Dowody nie ujawniają danych osobowych ani sekretów dostępowych. |  |  |
 | 15 | Ograniczenia prototypu i prace poza zakresem są opisane bez sugerowania ukończenia całego R-05. |  |  |
+| 16 | Instrukcja uruchomienia i wrapper nie zależą od ścieżki profilu ani komputera autora. |  |  |
 
 ## 5. Obowiązkowa uwaga dotycząca RLS do rozstrzygnięcia
 

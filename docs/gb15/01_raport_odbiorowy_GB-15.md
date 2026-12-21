@@ -1,8 +1,8 @@
 # Raport odbiorowy GB-15 — Pierwsza sprzedaż w raporcie
 
-**Data sporządzenia:** 21.12.2026  
-**Baza testowa:** `gadgetbox_gb14_test`  
-**Wersja danych źródłowych:** GB-10 Generator 1.3.0  
+**Data sporządzenia:** 21.12.2026
+**Baza testowa:** `gadgetbox_gb14_test`
+**Wersja danych źródłowych:** GB-10 Generator 1.3.0
 **Status dokumentu:** raport techniczny do przeglądu; nie jest podpisaną akceptacją PO.
 
 ## 1. Cel i zakres
@@ -74,7 +74,7 @@ Test potwierdza działanie RLS w `mart.dim_product` i `mart.fact_sales_line` ora
 
 1. Prototyp nie jest jeszcze pełnym dashboardem R-05. R-05 wymaga KPI sklepu z porównaniem YoY i do planu sprzedaży oraz rozdziałem na sklep własny i marketplace. Obecny wynik potwierdza bazę obliczenia sprzedaży, ale nie pokazuje jeszcze tych porównań i pełnego podziału kanałów.
 2. Wcześniejszy plik `demo_gb15.sql` jest zapytaniem fixture na staging. Nie jest finalnym SQL pełnego prototypu na dostawach GB-10 ani raportem z mart.
-3. Dokładny skrypt SQL prototypu został zapisany jako `etl/tests/GB15_sales_mart_prototype.sql`, uruchomiony z parametrem `run_ids=5,8` i zwrócił oczekiwane wyniki. Kopię skryptu dołączono w `sql/GB15_sales_mart_prototype.sql`; w Git należy jeszcze potwierdzić commit i zapisać jego hash.
+3. Dokładny skrypt SQL prototypu znajduje się w `etl/tests/GB15_sales_mart_prototype.sql`, został wykonany z parametrem `run_ids=5,8` i zwrócił oczekiwane wyniki. Zapisano go w commicie `8f4b48d` (`GB-15 add sales prototype SQL`). Przenośny wrapper uruchomieniowy znajduje się w `etl/tests/run_gb15_demo.ps1`; jego wykonanie na innym stanowisku należy potwierdzić w tym środowisku.
 4. Rola `gb15_rls_test` oraz przypisanie do kategorii 21 zostały usunięte w transakcji. Kontrolne zapytania do `pg_roles` i `mart.security_user_category` zwróciły po 0 wierszy.
 5. Niezależny przegląd oraz zapis Sprint Review i akceptacji PO nie zostały jeszcze przedstawione.
 6. Przekazane dowody nie zawierają danych osobowych, ale nie wykonano pełnego audytu wszystkich plików repozytorium pod kątem PII.
@@ -83,7 +83,7 @@ Test potwierdza działanie RLS w `mart.dim_product` i `mart.fact_sales_line` ora
 
 **Rekomendowany status: „techniczne AC1–AC3 potwierdzone; formalne zamknięcie DoD oczekuje”.**
 
-Zapytanie jest już zapisane w repozytorium i zostało pomyślnie wykonane; sprzątnięcie roli testowej również zakończono. Do formalnego zamknięcia pozostają: (a) potwierdzenie commitu SQL i zachowanie jego hash, (b) niezależny przegląd oraz (c) udokumentowanie Sprint Review / decyzji PO. Pełny dashboard R-05 pozostaje zakresem szerszym niż obecny prototyp GB-15.
+Zapytanie jest zapisane w repozytorium (commit `8f4b48d`) i zostało pomyślnie wykonane; sprzątnięcie roli testowej również zakończono. Do formalnego zamknięcia pozostają: (a) niezależny przegląd, (b) udokumentowanie Sprint Review / decyzji PO oraz (c) potwierdzenie odtwarzalności na stanowisku recenzenta. Pełny dashboard R-05 pozostaje zakresem szerszym niż obecny prototyp GB-15.
 
 | Rola | Osoba | Status | Data / podpis |
 |---|---|---|---|

@@ -1,8 +1,8 @@
 # GB-15 — raport testów i uzgodnienia
 
-**Data:** 21.12.2026  
-**Środowisko:** `gadgetbox_gb14_test`  
-**Źródła shop:** `run_id=5` i `run_id=8`  
+**Data:** 21.12.2026
+**Środowisko:** `gadgetbox_gb14_test`
+**Źródła shop:** `run_id=5` i `run_id=8`
 **Diagnostyka historii statusów:** `run_id=5`, `8`, `11`.
 
 ## 1. Uzgodnienie agregatu
@@ -97,14 +97,18 @@ Wyniki PowerShell `Import-Csv` dla powyższych wierszy odpowiadały wartościom 
 
 ## 8. Wykonanie wersjonowanego SQL prototypu
 
-Skrypt `sql/GB15_sales_mart_prototype.sql` (w repozytorium użytkownika: `etl/tests/GB15_sales_mart_prototype.sql`) został uruchomiony w `psql` na bazie `gadgetbox_gb14_test` jako `gb_transform` z parametrem `run_ids=5,8`. Wykonanie zakończyło się bez błędu. Polecenia użyte w sesji:
+Skrypt `etl/tests/GB15_sales_mart_prototype.sql` został uruchomiony w `psql` na bazie `gadgetbox_gb14_test` jako `gb_transform` z parametrem `run_ids=5,8`. Wykonanie zakończyło się bez błędu. Lokalna ścieżka komputera autora nie jest utrwalana; skrypt wskazujemy ścieżką względną od katalogu głównego repozytorium.
+
+Polecenia użyte w sesji autora (z katalogu głównego repozytorium):
 
 ```sql
 SET ROLE gb_transform;
 \set run_ids 5,8
-\i 'C:/Users/mikil/GadgetBox/etl/tests/GB15_sales_mart_prototype.sql'
+\i 'etl/tests/GB15_sales_mart_prototype.sql'
 RESET ROLE;
 ```
+
+Do odtwarzania na innych stanowiskach dodano wrapper `etl/tests/run_gb15_demo.ps1`. Wrapper rozwiązuje położenie pliku SQL na podstawie ścieżki samego skryptu, przełącza rolę na `gb_transform`, przekazuje `run_ids` do `psql` i korzysta z lokalnej konfiguracji połączenia PostgreSQL. Wersja wrappera została przygotowana jako wspólny sposób uruchomienia; każde nowe środowisko powinno wykonać własną próbę kontrolną.
 
 Wynik wykonania: utworzenie tabeli tymczasowej z 3 632 wierszami; uzgodnienie miesięczne i całkowite zgodne z poprzednim obliczeniem; lista zamówień wymagających wyjaśnienia pusta; cztery pozycje rzeczywistej próbki `SKL-101379` i `SKL-101455` zgodne z niezależnym odczytem CSV i wyliczeniem alokacji.
 
@@ -116,4 +120,4 @@ Wynik wykonania: utworzenie tabeli tymczasowej z 3 632 wierszami; uzgodnienie mi
 | 2026-11 | 528 | 1 165 | 438 965,39 | 438 965,39 | 0,00 |
 | **Razem** | **1 673** | **3 632** | **1 368 171,66** | **1 368 171,66** | **0,00** |
 
-Przy pierwszym uruchomieniu `DROP TABLE IF EXISTS pg_temp...` wypisało `NOTICE: schema "pg_temp" does not exist, skipping`; skrypt kontynuował i zakończył się prawidłowo. Jest to informacja o braku wcześniejszej tabeli tymczasowej, a nie błąd wykonania. Szczegóły zapisano w `evidence/execution_gb15_sql.md`.
+Przy pierwszym uruchomieniu `DROP TABLE IF EXISTS pg_temp...` wypisało `NOTICE: schema "pg_temp" does not exist, skipping`; skrypt kontynuował i zakończył się prawidłowo. Jest to informacja o braku wcześniejszej tabeli tymczasowej, a nie błąd wykonania. Szczegóły zapisano w `docs/evidence/execution_gb15_sql.md`.

@@ -4,8 +4,12 @@
 -- Baza testowa: gadgetbox_gb14_test
 -- Domyślne run_id sklepu: 5,8 (dostawy 2026-10-31 i 2026-11-30)
 --
--- Uruchomienie w PowerShell z katalogu repozytorium:
---   psql -X -v ON_ERROR_STOP=1 -v run_ids=5,8 -d gadgetbox_gb14_test -f .\etl\tests\GB15_sales_mart_prototype.sql
+-- Zalecane uruchomienie w PowerShell (runner sam ustala katalog repozytorium):
+--   .\etl\tests\run_gb15_demo.ps1 -Database gadgetbox_gb14_test -RunIds 5,8
+--
+-- Uruchomienie ręczne z katalogu głównego repozytorium:
+--   psql -X -v ON_ERROR_STOP=1 -v run_ids=5,8 -d gadgetbox_gb14_test -f etl/tests/GB15_sales_mart_prototype.sql
+--   (przed nim wykonaj SET ROLE gb_transform; po nim RESET ROLE;)
 --
 -- W razie innego środowiska zmień run_ids. Wartości muszą wskazywać
 -- udane run_id dla shop_orders, shop_order_lines i shop_payments.
