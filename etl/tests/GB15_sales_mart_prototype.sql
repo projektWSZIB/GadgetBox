@@ -1,38 +1,36 @@
 -- ============================================================================
--- GB-15 | Prototyp sprzedaży netto z rzeczywistych dostaw GB-10
--- Wersja: 1.0 (2026-12-21)
--- Baza testowa: gadgetbox_gb14_test
--- Domyślne run_id sklepu: 5,8 (dostawy 2026-10-31 i 2026-11-30)
+-- GB-15 | Prototyp sprzedaży netto z dostaw GB-10 (wariant po QA 22.12.2026)
+-- Baza referencyjna: gadgetbox_gb14_test
+-- shop run_id dla orders/lines/payments: 5,8
+-- shop run_id dla status history: 5,8,11 (11 zawiera tylko aktualizacje statusów)
 --
--- Zalecane uruchomienie w PowerShell (runner sam ustala katalog repozytorium):
---   .\etl\tests\run_gb15_demo.ps1 -Database gadgetbox_gb14_test -RunIds 5,8
+-- Uruchomienie zalecane przez runner:
+--   .\etl\tests\run_gb15_demo.ps1 -Database gadgetbox_gb14_test `
+--       -RunIds "5,8" -StatusRunIds "5,8,11"
 --
--- Uruchomienie ręczne z katalogu głównego repozytorium:
---   psql -X -v ON_ERROR_STOP=1 -v run_ids=5,8 -d gadgetbox_gb14_test -f etl/tests/GB15_sales_mart_prototype.sql
---   (przed nim wykonaj SET ROLE gb_transform; po nim RESET ROLE;)
+-- Run IDs zależą od konkretnej bazy. W innym środowisku pobierz je z raportu
+-- GB-14: osobno run_ids.shop dla orders/lines/payments i run_id dla
+-- shop/order_status_history (w tym dostawy przyrostowe z aktualizacjami).
+-- Nie używaj run_id=1; w bazie referencyjnej run_id=11 jest wyłącznie statusem.
 --
--- W razie innego środowiska zmień run_ids. Wartości muszą wskazywać
--- udane run_id dla shop_orders, shop_order_lines i shop_payments.
--- run_id=11 (2026-12-01) zawiera wyłącznie aktualizacje historii statusów
--- i nie jest wejściem dla tego obliczenia.
+-- Uprawnienia: wykonuj jako gb_transform, nie jako superuser/właściciel tabel.
+-- Skrypt odczytuje staging i tworzy wyłącznie TEMP TABLE. Nie wykonuje
+-- INSERT/UPDATE/DELETE na trwałych tabelach projektu.
 --
--- Uprawnienia: wykonuj jako gb_transform (SET ROLE gb_transform), nie jako
--- superuser/właściciel tabel. Skrypt czyta staging i tworzy tylko TEMP TABLE
--- w bieżącej sesji. Nie wykonuje INSERT/UPDATE/DELETE na tabelach projektu.
---
--- Definicja prototypu:
--- - sprzedaż obejmuje unikatowe zamówienia order_type='sale', które mają
---   potwierdzoną płatność;
+-- Kwalifikacja sprzedaży:
+-- - unikatowe order_type='sale' z co najmniej jedną potwierdzoną płatnością;
 -- - data sprzedaży = data pierwszej potwierdzonej płatności w Europe/Warsaw;
--- - zamówienia bez potwierdzonej płatności są wykluczone (w tym anulowane
---   przed płatnością); anulowanie po płatności nie usuwa pierwotnej sprzedaży;
+-- - anulowanie przed lub w tym samym czasie co pierwsza płatność wyklucza
+--   zamówienie z wyniku; przy sprzecznej sekwencji (anulowanie, a potem
+--   płatność) tworzony jest jawny rekord wyjątku w TEMP TABLE;
+-- - anulowanie po pierwszej płatności nie usuwa pierwotnej sprzedaży;
 -- - rabat produktowy odejmowany jest przed alokacją rabatu koszykowego;
--- - rabat koszykowy jest dzielony proporcjonalnie do wartości pozycji po
---   rabacie produktowym, z metodą największych reszt do pełnych groszy;
--- - wynik z pozycji jest uzgadniany z order_net_pln na poziomie zamówienia.
+-- - rabat koszykowy jest dzielony proporcjonalnie po rabacie produktowym,
+--   metodą największych reszt do pełnych groszy;
+-- - suma netto pozycji jest uzgadniana z order_net_pln na zamówieniu.
 --
--- Ograniczenia: prototyp obejmuje wyłącznie kanał shop i wybrane run_id.
--- Nie stanowi kompletnego dashboardu R-05 (brak marketplace, YoY i planu).
+-- Zakres: wyłącznie kanał shop i wskazane run IDs. To nie jest dashboard R-05,
+-- nie publikuje do mart i nie implementuje zwrotów/korekt ani docelowego ETL.
 -- ============================================================================
 
 \set ON_ERROR_STOP on
@@ -40,16 +38,179 @@
 \else
   \set run_ids 5,8
 \endif
+\if :{?status_run_ids}
+\else
+  \set status_run_ids 5,8,11
+\endif
 
-\echo 'GB-15: przetwarzane run_id shop = ' :run_ids
+\echo 'GB-15: przetwarzane run_id shop orders/lines/payments = ' :run_ids
+\echo 'GB-15: przetwarzane run_id shop order_status_history = ' :status_run_ids
 
 DROP TABLE IF EXISTS pg_temp.gb15_sales_line_result;
+DROP TABLE IF EXISTS pg_temp.gb15_status_exception_result;
+DROP TABLE IF EXISTS pg_temp.gb15_params;
+
+CREATE TEMP TABLE gb15_params
+ON COMMIT PRESERVE ROWS
+AS
+SELECT
+    string_to_array(:'run_ids', ',')::bigint[] AS run_ids,
+    string_to_array(:'status_run_ids', ',')::bigint[] AS status_run_ids;
+
+-- Runner/SQL ma przerwać wykonanie, jeśli zakres orders jest pusty albo
+-- brakuje historii dla unikatowego zamówienia sale z potwierdzoną płatnością.
+-- Zamówienia bez płatności są wykluczane i nie wymagają historii statusów.
+DO $gb15_input_guard$
+DECLARE
+    v_order_rows bigint;
+    v_missing_status_orders bigint;
+    v_run_ids bigint[];
+    v_status_run_ids bigint[];
+BEGIN
+    SELECT run_ids, status_run_ids
+      INTO v_run_ids, v_status_run_ids
+      FROM pg_temp.gb15_params;
+
+    SELECT COUNT(*)
+      INTO v_order_rows
+      FROM staging.shop_orders AS o
+      CROSS JOIN pg_temp.gb15_params AS prm
+     WHERE o.run_id = ANY (prm.run_ids)
+       AND o.order_number IS NOT NULL;
+
+    IF v_order_rows = 0 THEN
+        RAISE EXCEPTION
+            'GB-15: pusty zakres run_ids=% — brak nagłówków shop_orders.',
+            v_run_ids;
+    END IF;
+
+    WITH params AS (
+        SELECT * FROM pg_temp.gb15_params
+    ),
+    selected_orders AS (
+        SELECT o.run_id, o.order_number, o.order_type
+        FROM staging.shop_orders AS o
+        CROSS JOIN params AS prm
+        WHERE o.run_id = ANY (prm.run_ids)
+          AND o.order_number IS NOT NULL
+    ),
+    unique_sale_orders AS (
+        SELECT order_number
+        FROM selected_orders
+        GROUP BY order_number
+        HAVING COUNT(*) = 1
+           AND MIN(order_type) = 'sale'
+    ),
+    first_payments AS (
+        SELECT
+            p.order_number,
+            MIN(p.confirmed_at::timestamptz) AS first_confirmed_at
+        FROM staging.shop_payments AS p
+        CROSS JOIN params AS prm
+        WHERE p.run_id = ANY (prm.run_ids)
+          AND p.confirmed_at IS NOT NULL
+        GROUP BY p.order_number
+    ),
+    paid_unique_sale_orders AS (
+        -- Historia statusów jest wymagana tylko dla sprzedaży z płatnością.
+        -- Zamówienia bez potwierdzonej płatności i tak są wykluczane z netto,
+        -- więc brak ich historii nie może blokować obliczenia.
+        SELECT o.order_number
+        FROM unique_sale_orders AS o
+        INNER JOIN first_payments AS p
+            ON p.order_number = o.order_number
+    )
+    SELECT COUNT(*)
+      INTO v_missing_status_orders
+      FROM paid_unique_sale_orders AS o
+     WHERE NOT EXISTS (
+         SELECT 1
+         FROM staging.shop_order_status_history AS h
+         CROSS JOIN params AS prm
+         WHERE h.run_id = ANY (prm.status_run_ids)
+           AND h.order_number = o.order_number
+     );
+
+    IF v_missing_status_orders > 0 THEN
+        RAISE EXCEPTION
+            'GB-15: % unikatowych opłaconych zamówień sale nie ma historii statusów w status_run_ids=%. Uzupełnij zakres historii; nie uruchamiaj KPI bez pełnej kontroli statusu.',
+            v_missing_status_orders,
+            v_status_run_ids;
+    END IF;
+END
+$gb15_input_guard$;
+
+-- Jawna lista sprzecznych sekwencji: zdarzenie cancelled wystąpiło przed
+-- pierwszą płatnością albo w tej samej chwili (kolejności nie da się ustalić).
+-- Takie zamówienie nie trafia do sprzedaży, ale zostaje pokazane recenzentowi.
+CREATE TEMP TABLE gb15_status_exception_result
+ON COMMIT PRESERVE ROWS
+AS
+WITH params AS (
+    SELECT * FROM pg_temp.gb15_params
+),
+selected_orders AS (
+    SELECT
+        o.run_id,
+        o.order_number,
+        o.order_type
+    FROM staging.shop_orders AS o
+    CROSS JOIN params AS prm
+    WHERE o.run_id = ANY (prm.run_ids)
+      AND o.order_number IS NOT NULL
+),
+unique_sale_orders AS (
+    SELECT order_number, MIN(run_id) AS run_id
+    FROM selected_orders
+    GROUP BY order_number
+    HAVING COUNT(*) = 1
+       AND MIN(order_type) = 'sale'
+),
+first_payments AS (
+    SELECT
+        p.order_number,
+        MIN(p.confirmed_at::timestamptz) AS first_confirmed_at
+    FROM staging.shop_payments AS p
+    CROSS JOIN params AS prm
+    WHERE p.run_id = ANY (prm.run_ids)
+      AND p.confirmed_at IS NOT NULL
+    GROUP BY p.order_number
+),
+first_cancellations AS (
+    SELECT
+        h.order_number,
+        MIN(h.changed_at::timestamptz) AS first_cancelled_at
+    FROM staging.shop_order_status_history AS h
+    CROSS JOIN params AS prm
+    WHERE h.run_id = ANY (prm.status_run_ids)
+      AND LOWER(BTRIM(h.status_code)) = 'cancelled'
+    GROUP BY h.order_number
+)
+SELECT
+    o.order_number,
+    c.first_cancelled_at,
+    p.first_confirmed_at,
+    CASE
+        WHEN c.first_cancelled_at < p.first_confirmed_at
+            THEN 'CANCELLED_BEFORE_FIRST_PAYMENT'
+        ELSE 'CANCELLED_AT_FIRST_PAYMENT_TIMESTAMP'
+    END AS exception_code
+FROM unique_sale_orders AS o
+INNER JOIN first_payments AS p
+    ON p.order_number = o.order_number
+INNER JOIN first_cancellations AS c
+    ON c.order_number = o.order_number
+WHERE c.first_cancelled_at <= p.first_confirmed_at;
+
+\echo 'GB-15: liczba przypadków anulowanie przed/w chwili pierwszej płatności (oczekiwane 0 dla danych referencyjnych)'
+SELECT COUNT(*) AS status_exceptions_count
+FROM pg_temp.gb15_status_exception_result;
 
 CREATE TEMP TABLE gb15_sales_line_result
 ON COMMIT PRESERVE ROWS
 AS
 WITH params AS (
-    SELECT string_to_array(:'run_ids', ',')::bigint[] AS run_ids
+    SELECT * FROM pg_temp.gb15_params
 ),
 selected_orders AS (
     SELECT
@@ -96,6 +257,11 @@ paid_orders AS (
     FROM unique_sale_orders AS o
     INNER JOIN first_payments AS p
         ON p.order_number = o.order_number
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM pg_temp.gb15_status_exception_result AS e
+        WHERE e.order_number = o.order_number
+    )
 ),
 line_base AS (
     SELECT
@@ -203,6 +369,16 @@ SELECT
     line_net_pln
 FROM allocated_lines;
 
+-- Pusty wynik nie może zostać zinterpretowany jako udane uzgodnienie 0,00 PLN.
+DO $gb15_result_guard$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_temp.gb15_sales_line_result) THEN
+        RAISE EXCEPTION
+            'GB-15: wynik sprzedaży jest pusty. Sprawdź run_ids, status_run_ids i dane wejściowe.';
+    END IF;
+END
+$gb15_result_guard$;
+
 \echo 'GB-15: miesięczne uzgodnienie sprzedaży netto'
 
 WITH per_order AS (
@@ -257,6 +433,15 @@ FROM per_order
 WHERE ROUND(source_net_pln - calculated_net_pln, 2) <> 0
 ORDER BY sales_date, order_number;
 
+\echo 'GB-15: sprzeczne sekwencje statusu/płatności (wykluczone z netto; wymagają wyjaśnienia)'
+SELECT
+    order_number,
+    first_cancelled_at,
+    first_confirmed_at,
+    exception_code
+FROM pg_temp.gb15_status_exception_result
+ORDER BY order_number;
+
 \echo 'GB-15: kontrolna próbka rzeczywista SKL-101379 i SKL-101455'
 
 SELECT
@@ -275,4 +460,4 @@ FROM gb15_sales_line_result
 WHERE order_number IN ('SKL-101379', 'SKL-101455')
 ORDER BY order_number, line_no_num;
 
--- Temp table znika po zamknięciu sesji psql.
+-- Temp tables znikają po zamknięciu sesji psql.

@@ -9,6 +9,7 @@ param(
         }
     ),
     [string]$RunIds = '5,8',
+    [string]$StatusRunIds = '5,8,11',
     [string]$PsqlCommand = 'psql'
 )
 
@@ -18,6 +19,10 @@ $ErrorActionPreference = 'Stop'
 # to psql as a variable and later cast to bigint[] by the SQL file.
 if ($RunIds -notmatch '^\d+(,\d+)*$') {
     throw "Nieprawidlowy format RunIds '$RunIds'. Uzyj np. '5,8'."
+}
+
+if ($StatusRunIds -notmatch '^\d+(,\d+)*$') {
+    throw "Nieprawidlowy format StatusRunIds '$StatusRunIds'. Uzyj np. '5,8,11'."
 }
 
 if ([string]::IsNullOrWhiteSpace($Database)) {
@@ -43,7 +48,8 @@ catch {
 Write-Host 'GB-15: uruchomienie prototypu sprzedazy netto'
 Write-Host "Repozytorium: $repoRoot"
 Write-Host "Baza: $Database"
-Write-Host "shop run_id: $RunIds"
+Write-Host "shop run_id (orders/lines/payments): $RunIds"
+Write-Host "shop run_id (status history): $StatusRunIds"
 Write-Host 'Rola SQL: gb_transform'
 Write-Host ''
 
@@ -54,6 +60,7 @@ $psqlArgs = @(
     '-X',
     '-v', 'ON_ERROR_STOP=1',
     '-v', "run_ids=$RunIds",
+    '-v', "status_run_ids=$StatusRunIds",
     '-d', $Database,
     '-c', 'SET ROLE gb_transform;',
     '-f', $sqlPath,
@@ -64,7 +71,7 @@ $psqlArgs = @(
 $psqlExitCode = $LASTEXITCODE
 
 if ($psqlExitCode -ne 0) {
-    throw "psql zakonczyl prace kodem $psqlExitCode. Sprawdz konfiguracje polaczenia, uprawnienie SET ROLE i run_id."
+    throw "psql zakonczyl prace kodem $psqlExitCode. Sprawdz polaczenie, SET ROLE, run_ids oraz status_run_ids. SQL przerywa tez wykonanie przy pustym zakresie lub brakujacej historii statusow."
 }
 
 Write-Host ''

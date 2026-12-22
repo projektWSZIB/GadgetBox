@@ -1,49 +1,55 @@
 # Raport odbiorowy GB-15 — Pierwsza sprzedaż w raporcie
 
-**Data sporządzenia:** 21.12.2026
-**Baza testowa:** `gadgetbox_gb14_test`
+**Data aktualizacji:** 22.12.2026
+**Baza referencyjna autora:** `gadgetbox_gb14_test`
 **Wersja danych źródłowych:** GB-10 Generator 1.3.0
-**Status dokumentu:** raport techniczny do przeglądu; nie jest podpisaną akceptacją PO.
+**Wersja oceniona przez QA:** `ff8d4d09e1e5d0ca0e3df3cf6e1cdfda697625dc`
+**Status:** DO POPRAWY — pełne E2E i formalne DoD niepotwierdzone.
+
+> Ten raport jest dokumentem technicznym. Nie stanowi podpisanej akceptacji PO ani potwierdzenia zamknięcia GB-15. Wyniki bazowe z 21.12.2026 należy odróżniać od niezależnego raportu QA z 22.12.2026.
 
 ## 1. Cel i zakres
 
-Celem GB-15 jest przedstawienie pierwszego, odtwarzalnego prototypu sprzedaży netto opartego na rzeczywistych danych syntetycznych GB-10 zaimportowanych przez GB-14 do PostgreSQL. Zakres obejmuje:
+Celem GB-15 jest przedstawienie odtwarzalnego prototypu sprzedaży netto opartego na syntetycznych danych GB-10 zaimportowanych przez GB-14 do PostgreSQL. Zakres prototypu obejmuje:
 
-- wykorzystanie rzeczywistych, załadowanych dostaw, a nie ręcznie wstawionych rekordów demonstracyjnych;
+- wykorzystanie rzeczywiście zaimportowanych dostaw, a nie ręcznie wstawionych rekordów demonstracyjnych;
 - wyznaczenie daty sprzedaży na podstawie pierwszej potwierdzonej płatności;
-- uwzględnienie anulowania przed płatnością i po płatności;
+- kwalifikację anulowań względem czasu pierwszej płatności;
 - rozliczenie rabatu koszykowego na pozycje zamówienia;
 - uzgodnienie liczby zamówień i wartości sprzedaży;
-- sprawdzenie ograniczenia dostępu BI do warstw staging/core oraz filtrowania kategorii.
+- kontrolę dostępu BI do warstw `staging`/`core` i zachowania RLS w badanym zakresie.
 
-Prototyp jest zapytaniem/obliczeniem kontrolnym. Nie jest potwierdzeniem publikacji finalnego dashboardu ani kompletnego modelu semantycznego w mart.
+Prototyp jest zapytaniem kontrolnym na warstwie `staging`. Nie publikuje wyniku do trwałej tabeli `mart`, nie tworzy modelu semantycznego ani dashboardu. Nie jest pełną realizacją R-05.
 
-## 2. Podsumowanie kryteriów akceptacji
+## 2. Podsumowanie kryteriów akceptacji po QA 22.12.2026
 
-| Kryterium | Wynik | Dowód / komentarz |
+| Kryterium | Ocena po QA | Uzasadnienie |
 |---|---|---|
-| AC1 — działający prototyp na rzeczywistej dostawie GB-10, z metadanymi umożliwiającymi odtworzenie | **PASS** | Dostawa 2026-11-30, `delivery_id=4`, shop `run_id=8`; zgodność SHA-256 manifestu i plików CSV; zgodność wybranych rekordów CSV z PostgreSQL. |
-| AC2 — sprzedaż netto i liczba zamówień zgodne z niezależnym wyliczeniem; scenariusze 2/180 PLN, anulowanie i wiele pozycji | **PASS** | Uzgodnienie 1 368 171,66 PLN, różnica 0,00 PLN; wszystkie wykonane scenariusze kontrolne zakończone PASS. |
-| AC3 — BI bez bezpośredniego dostępu do staging/core, brak PII w przekazanych dowodach i opis ograniczeń | **PASS z zakresem** | Rola testowa nie ma USAGE do staging/core ani SELECT do 84 tabel; RLS ogranicza kategorię do 21. Przekazane wycinki dowodów nie zawierają PII; nie wykonano pełnego skanu całego repozytorium. |
+| AC1 — prototyp na rzeczywistej dostawie GB-10 i odtwarzalne metadane | **NIEPOTWIERDZONE W CAŁOŚCI** | Źródłowe pliki CSV i metadane GB-14 zweryfikowano. DEF-GB15-01: manifest SHA-256 w `provenance_sample.csv` i raportach 01/02 miał 63 znaki; poprawny hash zawiera końcową cyfrę `3`. TC-14 — niezależne uruchomienie PostgreSQL — BLOCKED z powodu braku dostępu QA do instancji. |
+| AC2 — zgodność netto/liczby zamówień i scenariusze 2/180 PLN, anulowanie, wiele pozycji | **FAIL** | Agregat i próbka rzeczywista są zgodne, a test 2/180 PLN przechodzi. DEF-GB15-02 (Major): główny SQL nie czyta historii statusów i zalicza zamówienie anulowane przed późniejszą płatnością. TC-12 to dodatkowo niezgodność dokumentacji kontroli RZ-01/RZ-02 (Minor). |
+| AC3 — separacja BI, brak PII w dowodach i opis ograniczeń | **BLOCKED / CZĘŚCIOWO POTWIERDZONE** | Autor udokumentował brak `USAGE` do `staging`/`core` i brak `SELECT` do 84 tabel dla roli testowej oraz test RLS kategorii 21. QA nie miało dostępu do rzeczywistych kont BI i nie wykonało niezależnego testu RLS tych kont. Wycinki dowodów nie zawierają PII; pełnego skanu repozytorium nie wykonano. |
+| DoD — SQL, instrukcja, źródła, `run_id`, niezależny przegląd, Sprint Review, traceability i regresja | **NIESPEŁNIONE** | Wykonanie autora jest udokumentowane, ale niezależne uruchomienie PostgreSQL i test rzeczywistych kont BI są BLOCKED. Brak dowodu Sprint Review/akceptacji PO. Wersja oceniona przez QA nie jest zintegrowana z `main`; w raporcie wskazano otwarty PR #9. |
 
-## 3. Wynik obliczenia prototypowego
+## 3. Wynik bazowego obliczenia autora (przed poprawką QA)
 
-Na podstawie załadowanych dostaw shop `run_id=5` i `run_id=8` prototyp zwrócił:
+Na podstawie dostaw shop `run_id=5` i `run_id=8` oryginalny prototyp zwrócił:
 
-- liczba opłaconych zamówień sprzedażowych: **1 673**;
-- liczba pozycji sprzedaży: **3 632**;
+- opłacone zamówienia sprzedażowe: **1 673**;
+- pozycje sprzedaży: **3 632**;
 - pierwszy dzień sprzedaży: **2026-08-01**;
 - ostatni dzień sprzedaży: **2026-11-30**;
-- suma netto według źródła: **1 368 171,66 PLN**;
-- suma netto z obliczenia: **1 368 171,66 PLN**;
-- różnica uzgodnienia: **0,00 PLN**;
+- suma netto według nagłówków źródłowych: **1 368 171,66 PLN**;
+- suma netto z obliczenia pozycji: **1 368 171,66 PLN**;
+- różnica: **0,00 PLN**;
 - zamówienia z różnicą: **0**.
 
-Wyniki miesięczne znajdują się w `evidence/metrics_monthly.csv`.
+Niezależne przeliczenie QA potwierdziło te wartości dla badanej populacji. Nie wykazano błędnej wartości sprzedaży w rzeczywistym zbiorze. DEF-GB15-02 dotyczy sprzecznej sekwencji zdarzeń odtworzonej na danych kontrolnych, której nie znaleziono w badanych dostawach.
+
+Wyniki miesięczne pozostają w `docs/evidence/metrics_monthly.csv`.
 
 ## 4. Próbka rzeczywista i odtwarzalność
 
-Wybrana para zamówień ma tę samą datę sprzedaży — 2026-11-17:
+Dwa zamówienia z datą pierwszej potwierdzonej płatności 2026-11-17:
 
 | Zamówienie | Liczba pozycji | Sprzedaż netto |
 |---|---:|---:|
@@ -51,42 +57,69 @@ Wybrana para zamówień ma tę samą datę sprzedaży — 2026-11-17:
 | `SKL-101455` | 2 | 122,17 PLN |
 | **Razem** | **4** | **179,97 PLN** |
 
-Dane pochodzą z dostawy GB-10 z dnia danych 2026-11-30, `delivery_id=4`, shop `run_id=8`. Manifest ma SHA-256 `2f5e455f5e7bf93cca4048c579e70a512a06fcac06edf8f85cb55efb246856b`. Sumy SHA-256 plików `orders.csv`, `order_lines.csv` i `payments.csv` były zgodne między katalogiem źródłowym a metadanymi importu. Wiersze źródłowe i hashe zebrano w `evidence/provenance_sample.csv`.
+Dane pochodzą z dostawy GB-10 z dnia danych 2026-11-30, `delivery_id=4`, shop `run_id=8`. Poprawny SHA-256 manifestu (64 znaki):
 
-**179,97 PLN to rzeczywisty wynik wybranej pary zamówień.** Nie jest to test referencyjny 180,00 PLN. Test referencyjny został wykonany oddzielnie jako zapytanie CTE z wartościami kontrolnymi, bez INSERT do bazy.
+`2f5e455f5e7bf93cca4048c579e70a512a06fcac06edf8f85cb55efb246856b3`
 
-## 5. Bezpieczeństwo i dostęp BI
+Sumy SHA-256 plików `orders.csv`, `order_lines.csv` i `payments.csv` były zgodne między katalogiem źródłowym a metadanymi importu. Wiersze źródłowe i hashe znajdują się w `docs/evidence/provenance_sample.csv`.
 
-Test roli `gb15_rls_test` zakończył się wynikiem:
+**179,97 PLN jest rzeczywistą próbką.** Nie jest to test referencyjny 180,00 PLN. `REF-02-180` wykonano oddzielnie na wartościach kontrolnych, bez INSERT do staging/core/mart.
+
+## 5. Bezpieczeństwo i dostęp BI — stan dowodu autora
+
+Test tymczasowej roli `gb15_rls_test` wykonany przez autora dał:
 
 - członkostwo w `gb_category_manager`: `true`;
-- widoczne produkty: kategoria 21 — 2 produkty;
-- widoczne pozycje sprzedaży: kategoria 21 — 2 pozycje;
-- widoczne produkty z innych kategorii: 0;
-- widoczne pozycje sprzedaży z innych kategorii: 0;
-- dostęp do schematu `staging`: `USAGE=false`;
-- dostęp do schematu `core`: `USAGE=false`;
-- prawo `SELECT` do tabel `staging` i `core`: `false` dla wszystkich 84 sprawdzonych tabel.
+- widoczne produkty kategorii 21: 2;
+- widoczne pozycje sprzedaży kategorii 21: 2;
+- produkty i pozycje innych kategorii widoczne dla roli: 0;
+- `USAGE` do `staging` i `core`: `false`;
+- `SELECT` do wszystkich 84 sprawdzonych tabel `staging`/`core`: `false`.
 
-Test potwierdza działanie RLS w `mart.dim_product` i `mart.fact_sales_line` oraz separację użytkownika raportowego od warstw staging/core. Weryfikacja wszystkich pozostałych tabel mart była oparta na przeglądzie konfiguracji polityk, a nie na odrębnym teście każdej tabeli.
+Tymczasową rolę i przypisanie usunięto; kontrole końcowe zwróciły po 0 wierszy. Jest to dowód autora, nie niezależny test rzeczywistych kont BI. QA zaklasyfikowało TC-15 jako BLOCKED.
 
-## 6. Ograniczenia i ryzyka
+Dodatkowego rozstrzygnięcia wymaga polityka `mart.security_user_category.odczyt_wlasnych`, która pozwala rolom spoza `gb_category_manager` czytać wszystkie przypisania user–category. Należy potwierdzić, czy ujawnienie tej mapy jest zamierzone oraz sprawdzić rzeczywiste role, brak przypisania i role z `BYPASSRLS`/właściciela.
 
-1. Prototyp nie jest jeszcze pełnym dashboardem R-05. R-05 wymaga KPI sklepu z porównaniem YoY i do planu sprzedaży oraz rozdziałem na sklep własny i marketplace. Obecny wynik potwierdza bazę obliczenia sprzedaży, ale nie pokazuje jeszcze tych porównań i pełnego podziału kanałów.
-2. Wcześniejszy plik `demo_gb15.sql` jest zapytaniem fixture na staging. Nie jest finalnym SQL pełnego prototypu na dostawach GB-10 ani raportem z mart.
-3. Dokładny skrypt SQL prototypu znajduje się w `etl/tests/GB15_sales_mart_prototype.sql`, został wykonany z parametrem `run_ids=5,8` i zwrócił oczekiwane wyniki. Zapisano go w commicie `8f4b48d` (`GB-15 add sales prototype SQL`). Przenośny wrapper uruchomieniowy znajduje się w `etl/tests/run_gb15_demo.ps1`; jego wykonanie na innym stanowisku należy potwierdzić w tym środowisku.
-4. Rola `gb15_rls_test` oraz przypisanie do kategorii 21 zostały usunięte w transakcji. Kontrolne zapytania do `pg_roles` i `mart.security_user_category` zwróciły po 0 wierszy.
-5. Niezależny przegląd oraz zapis Sprint Review i akceptacji PO nie zostały jeszcze przedstawione.
-6. Przekazane dowody nie zawierają danych osobowych, ale nie wykonano pełnego audytu wszystkich plików repozytorium pod kątem PII.
+## 6. Wynik niezależnego QA z 22.12.2026
 
-## 7. Decyzja odbiorowa
+Raport QA: **„Test Demo sprzedaży end-to-end”**, 20 stron, wykonanie 22.12.2026. Pełne podsumowanie i rejestr ustaleń zapisano w `docs/gb15/08_raport_QA_2026-12-22.md`.
 
-**Rekomendowany status: „techniczne AC1–AC3 potwierdzone; formalne zamknięcie DoD oczekuje”.**
+| Wynik | Liczba przypadków |
+|---|---:|
+| PASS | 9 |
+| FAIL | 3 |
+| BLOCKED | 3 |
+| N/A | 1 |
+| **Razem** | **16** |
 
-Zapytanie jest zapisane w repozytorium (commit `8f4b48d`) i zostało pomyślnie wykonane; sprzątnięcie roli testowej również zakończono. Do formalnego zamknięcia pozostają: (a) niezależny przegląd, (b) udokumentowanie Sprint Review / decyzji PO oraz (c) potwierdzenie odtwarzalności na stanowisku recenzenta. Pełny dashboard R-05 pozostaje zakresem szerszym niż obecny prototyp GB-15.
+Główne ustalenia:
+
+1. **DEF-GB15-01 / Minor — manifest SHA-256.** W dokumentacji/provenance brakowało ostatniej cyfry `3`. Błąd dokumentacyjny, bez wpływu na wartości KPI. W tym patchu poprawiono hash w dokumentach i CSV.
+2. **DEF-GB15-02 / Major — sekwencja anulowanie/płatność.** SQL łączył nagłówki z pierwszymi płatnościami, ale nie czytał `shop_order_status_history`. Na kontrolnym przypadku anulowanie przed późniejszą płatnością nadal dawało 1 zamówienie / 80 PLN. W tym patchu dodano warunek statusowy i jawny wynik wyjątku. Poprawka wymaga retestu na PostgreSQL.
+3. **DEF-GB15-03 — wycofany; OBS-GB15-03.** Deduplikacja nagłówków i pełna diagnostyka brakujących pozycji należą do przyszłej transformacji GB-18/20. Nie rozszerzać przez to zakresu GB-15.
+4. **DEF-GB15-04 / Minor — dokumentacja RZ-01/RZ-02.** Trzeba jawnie rozdzielić nieznaną ofertę bez płatności od rozpoznanego SKU z pięcioma opłaconymi pozycjami, ale bez przyjęć/kosztu. Koszt nie jest częścią KPI sprzedaży netto.
+5. **TC-14 / BLOCKED.** QA nie miało dostępu do bazy referencyjnej i klienta PostgreSQL, więc nie wykonało niezależnego uruchomienia oryginalnego SQL. Log autora nie zastępuje niezależnego uruchomienia.
+6. **TC-15 / BLOCKED.** Brak niezależnego testu RLS i separacji na rzeczywistych kontach raportowych.
+7. **TC-16 / BLOCKED.** Brak potwierdzonej integracji do `main`, Sprint Review i decyzji PO. Raport QA wskazuje, że sprawdzana gałąź autora nie była zintegrowana z `main`, a PR #9 pozostawał otwarty.
+
+W pierwotnym przeglądzie testowym SQL CTE uruchamiano na izolowanych danych w SQLite z dostosowaniem składni. Tester wyraźnie zaznaczył, że to test logiki, a nie uruchomienie oryginalnego SQL na PostgreSQL.
+
+## 7. Ograniczenia i ryzyka
+
+1. Prototyp nie jest pełnym dashboardem R-05: brak kanału marketplace, porównania YoY i planu sprzedaży.
+2. SQL tworzy tabelę tymczasową w sesji PostgreSQL; nie publikuje do `mart.fact_sales_line`.
+3. Wynik bazowy `1 368 171,66 PLN` z 21.12.2026 nie jest automatycznie dowodem po poprawce statusowej. Nową wersję trzeba ponownie uruchomić i porównać.
+4. Test RLS autora dotyczył tymczasowej roli i dwóch tabel faktów/dimensions. Nie zastępuje testu rzeczywistych kont BI.
+5. Wycinki dowodów nie ujawniają PII, ale pełnego skanu repozytorium i eksportów nie wykonano.
+
+## 8. Decyzja odbiorowa
+
+**Status: DO POPRAWY — pełne E2E BLOCKED; nie zamykać GB-15.**
+
+Patch QA przygotowuje: warunek historii statusów, jawny raport sprzecznych sekwencji, kontrolę pustego zakresu, test regresyjny PostgreSQL i poprawioną dokumentację. **Nie ma jeszcze dowodu, że ta poprawka została uruchomiona na `gadgetbox_gb14_test` ani zaakceptowana przez QA.** Do formalnego zamknięcia pozostają: retest na PostgreSQL, niezależna weryfikacja rzeczywistych ról BI/RLS, integracja do docelowej gałęzi, Sprint Review, akceptacja PO oraz powiązania R-05/INC-01 i przekazanie testów regresyjnych do GB-20/23.
 
 | Rola | Osoba | Status | Data / podpis |
 |---|---|---|---|
-| Wykonawca | do uzupełnienia | raport przygotowany | — |
-| Recenzent niezależny | do uzupełnienia | oczekuje | — |
+| Wykonawca | do uzupełnienia | raport aktualizowany po QA | — |
+| Recenzent / QA | do uzupełnienia | raport QA 22.12.2026 przekazany; retest poprawki oczekuje | — |
 | PO biznesowy | do uzupełnienia | akceptacja oczekuje | — |

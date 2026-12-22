@@ -1,46 +1,13 @@
 # Dowód wykonania GB-15_sales_mart_prototype.sql
 
-**Data wykonania:** 21.12.2026
+## 1. Historyczne wykonanie autora — 21.12.2026 (wersja sprzed QA)
+
 **Baza:** `gadgetbox_gb14_test`
 **Rola wykonująca:** `gb_transform`
-**Parametr:** `run_ids=5,8`
-**Plik SQL:** `etl/tests/GB15_sales_mart_prototype.sql`
+**Parametry:** `run_ids=5,8`
+**Plik:** `etl/tests/GB15_sales_mart_prototype.sql` w wersji przed poprawką kwalifikacji historii statusów.
 
-## Zapis wykonania autora
-
-Prototyp został uruchomiony w `psql` na bazie `gadgetbox_gb14_test` po przełączeniu na rolę `gb_transform`, z parametrem `run_ids=5,8`. Lokalny prefiks katalogu komputera autora pominięto w dokumentacji; plik jest identyfikowany ścieżką repozytorium:
-
-```text
-etl/tests/GB15_sales_mart_prototype.sql
-```
-
-Równoważna postać poleceń `psql` wykonywanych z katalogu głównego repozytorium:
-
-```sql
-SET ROLE gb_transform;
-\set run_ids 5,8
-\i 'etl/tests/GB15_sales_mart_prototype.sql'
-RESET ROLE;
-```
-
-## Zalecany sposób odtworzenia
-
-Do repozytorium dodano przenośny wrapper PowerShell:
-
-```powershell
-.\etl\tests\run_gb15_demo.ps1 -Database gadgetbox_gb14_test -RunIds 5,8
-```
-
-Wrapper rozpoznaje lokalizację repozytorium na podstawie własnej ścieżki, uruchamia `psql`, ustawia `gb_transform`, przekazuje parametr `run_ids`, wykonuje SQL i resetuje rolę. Dane połączenia pobiera z lokalnej konfiguracji libpq (`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSFILE` itp.); nie przechowuje haseł. Konto logowania musi mieć prawo do `SET ROLE gb_transform`.
-
-**Uwaga dotycząca statusu testu:** wykonanie z 21.12.2026 potwierdza wynik SQL dla bazy referencyjnej. Nowy wrapper jest dodanym sposobem uruchamiania dla innych członków zespołu i recenzenta; jego pierwsze wykonanie w danym środowisku należy potwierdzić lokalnie.
-
-## Rezultat wykonania SQL
-
-- `CREATE TEMP TABLE` / `SELECT 3632`: utworzono tymczasowy wynik obejmujący 3 632 pozycje.
-- Uzgodnienie miesięczne i całkowite zakończyło się różnicą 0,00 PLN.
-- Lista zamówień z rozbieżnością: 0 wierszy.
-- Próbka `SKL-101379` i `SKL-101455`: 4 pozycje, sumy nagłówków 57,80 PLN i 122,17 PLN; alokacje rabatu zgodne z odczytem CSV.
+Oryginalny prototyp został uruchomiony przez autora w `psql` po przełączeniu na `gb_transform`. Zwrócił 3 632 pozycji, a miesięczne i całkowite uzgodnienie dało różnicę 0,00 PLN. Lista zamówień z różnicami była pusta. Próbka `SKL-101379` i `SKL-101455` dała 4 pozycje, sumy nagłówków 57,80 PLN i 122,17 PLN.
 
 | Okres | Zamówienia | Pozycje | Źródło PLN | Obliczenie PLN | Różnica PLN |
 |---|---:|---:|---:|---:|---:|
@@ -50,8 +17,58 @@ Wrapper rozpoznaje lokalizację repozytorium na podstawie własnej ścieżki, ur
 | 2026-11 | 528 | 1 165 | 438 965,39 | 438 965,39 | 0,00 |
 | **Razem** | **1 673** | **3 632** | **1 368 171,66** | **1 368 171,66** | **0,00** |
 
-## Komunikat NOTICE
+**Ograniczenie tego dowodu:** QA 22.12.2026 wykryło, że ta wersja SQL nie czytała `staging.shop_order_status_history`. Dlatego log historyczny potwierdza uzgodnienie badanej populacji, ale nie potwierdza obsługi sprzecznej sekwencji „anulowanie przed późniejszą płatnością”. Nie może być użyty jako dowód wykonania patcha po QA.
 
-Pierwsze wykonanie wyświetliło `NOTICE: schema "pg_temp" does not exist, skipping` podczas `DROP TABLE IF EXISTS`. Polecenie nie przerwało skryptu; następnie utworzono tabelę tymczasową i wszystkie zapytania zwróciły wyniki. To oczekiwane przy pierwszym wykonaniu w sesji, gdy tabela tymczasowa jeszcze nie istnieje.
+## 2. Błąd dokumentacyjny poprawiony po QA
+
+Poprawny SHA-256 manifestu dostawy 2026-11-30 ma 64 znaki i kończy się `b3`:
+
+`2f5e455f5e7bf93cca4048c579e70a512a06fcac06edf8f85cb55efb246856b3`
+
+W starszym materiale brakowało ostatniej cyfry `3`. Poprawiono wartość w `docs/evidence/provenance_sample.csv` i dokumentach GB-15. Hashe źródłowych plików CSV pozostały bez zmian.
+
+## 3. Wymagane nowe wykonanie po poprawce QA
+
+Po zastosowaniu patcha uruchom test regresyjny przez `psql` z katalogu głównego repozytorium:
+
+```powershell
+& "C:\Program Files\PostgreSQL\17\bin\psql.exe" `
+    -X -v ON_ERROR_STOP=1 `
+    -d gadgetbox_gb14_test `
+    -f .\etl\tests\GB15_status_qualification_test.sql
+```
+
+Dostosuj lokalizację `psql.exe` i nazwę bazy do swojego środowiska. Następnie uruchom właściwy prototyp:
+
+```powershell
+.\etl\tests\run_gb15_demo.ps1 `
+    -Database gadgetbox_gb14_test `
+    -RunIds "5,8" `
+    -StatusRunIds "5,8,11" `
+    -PsqlCommand "C:\Program Files\PostgreSQL\17\bin\psql.exe"
+```
+
+Zachowaj pełny log z obu wykonań. Oczekiwane kontrole:
+
+- test statusów: wszystkie wiersze `PASS`, zakończenie kodem 0;
+- runner: exit code 0;
+- kontrola historii statusów: brak brakujących historii dla unikatowych opłaconych zamówień `sale`; nieopłacone `ERR-RZ01-001` i `ERR-RZ07-001` są wykluczane i nie wymagają historii statusów;
+- `status_exceptions_count=0` dla rzeczywistej populacji referencyjnej (jeżeli nie ma nowych danych wejściowych);
+- wynik miesięczny i całkowity uzgadnia się z nagłówkami; wynik nie jest pusty;
+- lista zamówień z różnicą jest pusta;
+- rzeczywista próbka nadal wynosi 179,97 PLN i zawiera 4 pozycje.
+
+**Status na dzień przygotowania tego pliku:** nowy SQL i runner są przygotowane w patchu, ale nie zostały jeszcze uruchomione na `gadgetbox_gb14_test`. Powyższe rezultaty są oczekiwaniami do weryfikacji, a nie już uzyskanym dowodem.
 
 Tabela tymczasowa znika po zamknięciu sesji `psql`. Skrypt nie wykonuje `INSERT`, `UPDATE` ani `DELETE` na trwałych tabelach projektu.
+
+
+## 4. Pierwsze uruchomienie patcha po QA — wykryta nadmierna kontrola historii
+
+Pierwsze wykonanie patcha po QA (22.12.2026) przerwało się kodem `3` w bloku `gb15_input_guard`: kontrola wymagała historii statusów dla każdego unikatowego nagłówka `sale`, niezależnie od tego, czy zamówienie miało potwierdzoną płatność.
+
+Diagnostyczne zapytanie odczytowe wskazało dokładnie dwa rekordy bez historii statusów w żadnym sprawdzonym runie: `ERR-RZ01-001` i `ERR-RZ07-001`. Oba miały `first_confirmed_at IS NULL`, czyli nie miały potwierdzonej płatności. Zgodnie z definicją sprzedaży oba są wykluczane z netto na podstawie braku płatności i nie wymagają historii statusów. Nie jest to brak historii opłaconego zamówienia.
+
+**Korekta po tym wykonaniu:** kontrola kompletności wymaga teraz historii wyłącznie dla unikatowych zamówień `sale` z co najmniej jedną potwierdzoną płatnością w `RunIds`. Brak historii dla opłaconego zamówienia nadal przerywa wykonanie; brak historii dla nieopłaconego zamówienia nie blokuje prototypu. Test regresyjny rozszerzono o pięć przypadków pokrycia historii, w tym `UNPAID_NO_HISTORY` i `PAID_NO_HISTORY`.
+
+To jest korekta zakresu kontroli w patchu, a nie wynik końcowego retestu. Po zastosowaniu tej korekty należy ponownie wykonać test regresyjny i pełny runner na PostgreSQL. Do czasu uzyskania nowego logu nie wolno oznaczać DEF-GB15-02 jako zamkniętego.
