@@ -1,0 +1,39 @@
+{
+  "synthetic": true,
+  "generator": "GB-10",
+  "generator_version": "GB14-fixture-1",
+  "seed": 20261201,
+  "data_day": "2026-10-15",
+  "files": [
+    {
+      "path": "shop/control_cases.csv",
+      "rows": 1,
+      "sha256": "06da68b40822f99e25fad42ff1ad458da593a5f4f27cc3e004a16e79096dc1fe"
+    },
+    {
+      "path": "shop/offers.csv",
+      "rows": 3,
+      "sha256": "cec9f9ecc9f696271123a815b33f9516ff4a4a6f6ff04d8b7c176add741f9b6f"
+    },
+    {
+      "path": "shop/order_lines.csv",
+      "rows": 4,
+      "sha256": "ea914d6d9b2153b0fbf3b084268865da25e4b61888f88382089778a5352c8213"
+    },
+    {
+      "path": "shop/order_status_history.csv",
+      "rows": 8,
+      "sha256": "11cce80bef2bc72ac5c91c84c3b1cb56781363713adb33fff524fd56eb4feb2d"
+    },
+    {
+      "path": "shop/orders.csv",
+      "rows": 2,
+      "sha256": "2f6d87415edd6842996baf98651aed7a8ce84279a573bdb9b6ebbede45695860"
+    },
+    {
+      "path": "shop/payments.csv",
+      "rows": 2,
+      "sha256": "5895c862352201b739db058f47801bf0dae2eb45905cae5ff361f841803b7a18"
+    }
+  ]
+}

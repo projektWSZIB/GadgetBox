@@ -1,0 +1,345 @@
+Commit: e03623c. PostgreSQL 17.12, rola gb_transform, baza gadgetbox_gb16_retest po pełnym imporcie GB-10 i GB-11 oraz ponownym imporcie całej historii.
+
+== K1. Dostawy per generator (oczekiwane: GB-10 3 dni, GB-11 731 dni dla pełnych danych)
+ generator | generator_version |   seed   | dostawy |     od     |     do     | syntetyczne 
+-----------+-------------------+----------+---------+------------+------------+-------------
+ GB-10     | 1.3.0             | 20261201 |       3 | 2026-10-31 | 2026-12-01 | t
+ GB-11     | 1.0.0             | 20261201 |     731 | 2024-12-01 | 2026-12-01 | t
+(2 wiersze)
+
+== K2. Przebiegi per źródło i status (oczekiwane: brak running)
+ source_system |  status   | przebiegi | bez_konca 
+---------------+-----------+-----------+-----------
+ ads           | succeeded |       730 |         0
+ carrier       | succeeded |       731 |         0
+ erp           | succeeded |       734 |         0
+ marketplace   | succeeded |         3 |         0
+ shop          | succeeded |         3 |         0
+ web           | succeeded |       730 |         0
+(6 wierszy)
+
+== K3. Mapowanie plików na dostawy i tabele (pliki, wiersze z manifestu, zakresy)
+ generator | source_system |                 plik                 | pliki | wiersze_manifestu | zakresy 
+-----------+---------------+--------------------------------------+-------+-------------------+---------
+ GB-10     | erp           | erp/brands.csv                       |     2 |                30 |       0
+ GB-10     | erp           | erp/bundle_components.csv            |     2 |               144 |       0
+ GB-10     | erp           | erp/categories.csv                   |     2 |                54 |       0
+ GB-10     | erp           | erp/control_cases.csv                |     1 |                12 |       0
+ GB-10     | erp           | erp/products.csv                     |     2 |              2005 |       0
+ GB-10     | erp           | erp/sku_ean.csv                      |     2 |              3380 |       0
+ GB-10     | erp           | erp/skus.csv                         |     2 |              3415 |       0
+ GB-10     | marketplace   | marketplace/control_cases.csv        |     1 |                15 |       0
+ GB-10     | marketplace   | marketplace/customers.csv            |     3 |             37169 |       0
+ GB-10     | marketplace   | marketplace/offers.csv               |     2 |              2771 |       0
+ GB-10     | marketplace   | marketplace/order_lines.csv          |     3 |             99806 |       0
+ GB-10     | marketplace   | marketplace/order_status_history.csv |     3 |            183466 |       0
+ GB-10     | marketplace   | marketplace/orders.csv               |     3 |             46549 |       0
+ GB-10     | marketplace   | marketplace/payments.csv             |     3 |             45508 |       0
+ GB-10     | marketplace   | marketplace/prices.csv               |     3 |              6477 |       0
+ GB-10     | marketplace   | marketplace/promotions.csv           |     3 |                43 |       0
+ GB-10     | shop          | shop/control_cases.csv               |     1 |                14 |       0
+ GB-10     | shop          | shop/customers.csv                   |     3 |             38851 |       0
+ GB-10     | shop          | shop/offers.csv                      |     2 |              3410 |       0
+ GB-10     | shop          | shop/order_lines.csv                 |     3 |            141790 |       0
+ GB-10     | shop          | shop/order_status_history.csv        |     3 |            249745 |       0
+ GB-10     | shop          | shop/orders.csv                      |     3 |             63861 |       0
+ GB-10     | shop          | shop/payments.csv                    |     3 |             61418 |       0
+ GB-10     | shop          | shop/prices.csv                      |     3 |              7991 |       0
+ GB-10     | shop          | shop/promotions.csv                  |     3 |                70 |       0
+ GB-11     | ads           | ads/campaign_costs.csv               |   730 |              2191 |       0
+ GB-11     | ads           | ads/campaigns.csv                    |     1 |                 3 |       0
+ GB-11     | ads           | ads/control_cases.csv                |     1 |                 1 |       0
+ GB-11     | carrier       | carrier/carriers.csv                 |     1 |                 3 |       0
+ GB-11     | carrier       | carrier/shipment_status.jsonl        |   524 |            211976 |       0
+ GB-11     | erp           | erp/control_cases.csv                |     1 |                 2 |       0
+ GB-11     | erp           | erp/goods_receipts.csv               |   727 |             26889 |       0
+ GB-11     | erp           | erp/item_units.csv                   |   522 |            134820 |       0
+ GB-11     | erp           | erp/shipment_lines.csv               |   522 |            233068 |       0
+ GB-11     | erp           | erp/shipments.csv                    |   522 |            106438 |       0
+ GB-11     | erp           | erp/stock_<kod>.csv                  |  2190 |           6164861 |       3
+ GB-11     | erp           | erp/warehouses.csv                   |     1 |                 3 |       0
+ GB-11     | web           | web/carts.jsonl                      |   730 |            143540 |       0
+ GB-11     | web           | web/control_cases.csv                |     1 |                 1 |       0
+ GB-11     | web           | web/events.jsonl                     |   730 |           1004576 |       0
+ GB-11     | web           | web/sessions.jsonl                   |   730 |            209715 |       0
+(41 wierszy)
+
+== K4. Rozliczenie load_count: odczytane = przyjęte + odrzucone (oczekiwane: niezgodne = 0)
+            table_name            | odczytane | przyjete | odrzucone | niezgodne 
+----------------------------------+-----------+----------+-----------+-----------
+ ads_campaign_costs               |      2191 |     2189 |         2 |         0
+ ads_campaigns                    |         3 |        3 |         0 |         0
+ carrier_carriers                 |         3 |        3 |         0 |         0
+ carrier_shipment_status          |    211976 |   211976 |         0 |         0
+ control_case                     |        45 |       45 |         0 |         0
+ erp_brands                       |        30 |       30 |         0 |         0
+ erp_bundle_components            |       144 |      144 |         0 |         0
+ erp_categories                   |        54 |       50 |         4 |         0
+ erp_goods_receipts               |     26889 |    26888 |         1 |         0
+ erp_item_units                   |    134820 |   134820 |         0 |         0
+ erp_products                     |      2005 |     2005 |         0 |         0
+ erp_shipment_lines               |    233068 |   233068 |         0 |         0
+ erp_shipments                    |    106438 |   106438 |         0 |         0
+ erp_sku_ean                      |      3380 |     3379 |         1 |         0
+ erp_skus                         |      3415 |     3411 |         4 |         0
+ erp_stock                        |   6164861 |  6164861 |         0 |         0
+ erp_warehouses                   |         3 |        3 |         0 |         0
+ marketplace_customers            |     37169 |    37169 |         0 |         0
+ marketplace_offers               |      2771 |     2771 |         0 |         0
+ marketplace_order_lines          |     99806 |    99806 |         0 |         0
+ marketplace_order_status_history |    183466 |   183466 |         0 |         0
+ marketplace_orders               |     46549 |    46537 |        12 |         0
+ marketplace_payments             |     45508 |    45508 |         0 |         0
+ marketplace_prices               |      6477 |     6477 |         0 |         0
+ marketplace_promotions           |        43 |       43 |         0 |         0
+ shop_customers                   |     38851 |    38851 |         0 |         0
+ shop_offers                      |      3410 |     3410 |         0 |         0
+ shop_order_lines                 |    141790 |   141790 |         0 |         0
+ shop_order_status_history        |    249745 |   249745 |         0 |         0
+ shop_orders                      |     63861 |    63856 |         5 |         0
+ shop_payments                    |     61418 |    61418 |         0 |         0
+ shop_prices                      |      7991 |     7991 |         0 |         0
+ shop_promotions                  |        70 |       70 |         0 |         0
+ web_carts                        |    143540 |   143540 |         0 |         0
+ web_events                       |   1004576 |  1004575 |         1 |         0
+ web_sessions                     |    209715 |   209715 |         0 |         0
+(36 wierszy)
+
+== K5. Przyjęte w load_count = wiersze w tabeli staging (oczekiwane: roznica = 0)
+            table_name            | wiersze | przyjete | roznica 
+----------------------------------+---------+----------+---------
+ ads_campaign_costs               |    2189 |     2189 |       0
+ ads_campaigns                    |       3 |        3 |       0
+ carrier_carriers                 |       3 |        3 |       0
+ carrier_shipment_status          |  211976 |   211976 |       0
+ control_case                     |      45 |       45 |       0
+ erp_brands                       |      30 |       30 |       0
+ erp_bundle_components            |     144 |      144 |       0
+ erp_categories                   |      50 |       50 |       0
+ erp_goods_receipts               |   26888 |    26888 |       0
+ erp_item_units                   |  134820 |   134820 |       0
+ erp_products                     |    2005 |     2005 |       0
+ erp_shipment_lines               |  233068 |   233068 |       0
+ erp_shipments                    |  106438 |   106438 |       0
+ erp_sku_ean                      |    3379 |     3379 |       0
+ erp_skus                         |    3411 |     3411 |       0
+ erp_stock                        | 6164861 |  6164861 |       0
+ erp_warehouses                   |       3 |        3 |       0
+ marketplace_customers            |   37169 |    37169 |       0
+ marketplace_offers               |    2771 |     2771 |       0
+ marketplace_order_lines          |   99806 |    99806 |       0
+ marketplace_order_status_history |  183466 |   183466 |       0
+ marketplace_orders               |   46537 |    46537 |       0
+ marketplace_payments             |   45508 |    45508 |       0
+ marketplace_prices               |    6477 |     6477 |       0
+ marketplace_promotions           |      43 |       43 |       0
+ plan_sales_plan                  |       0 |        0 |       0
+ rma_case_lines                   |       0 |        0 |       0
+ rma_case_status_history          |       0 |        0 |       0
+ rma_cases                        |       0 |        0 |       0
+ rma_reason_codes                 |       0 |        0 |       0
+ shop_customers                   |   38851 |    38851 |       0
+ shop_offers                      |    3410 |     3410 |       0
+ shop_order_lines                 |  141790 |   141790 |       0
+ shop_order_status_history        |  249745 |   249745 |       0
+ shop_orders                      |   63856 |    63856 |       0
+ shop_payments                    |   61418 |    61418 |       0
+ shop_prices                      |    7991 |     7991 |       0
+ shop_promotions                  |      70 |       70 |       0
+ web_carts                        |  143540 |   143540 |       0
+ web_events                       | 1004575 |  1004575 |       0
+ web_sessions                     |  209715 |   209715 |       0
+(41 wierszy)
+
+== K6. Kody odrzuceń importu (tylko T-01..T-07, step=import, kind=odrzucenie)
+ source_system |     table_name     | reason_code | rekordy | bez_pliku 
+---------------+--------------------+-------------+---------+-----------
+ ads           | ads_campaign_costs | T-04        |       2 |         0
+ erp           | erp_categories     | T-02        |       1 |         0
+ erp           | erp_categories     | T-03        |       1 |         0
+ erp           | erp_categories     | T-04        |       2 |         0
+ erp           | erp_goods_receipts | T-02        |       1 |         0
+ erp           | erp_sku_ean        | T-02        |       1 |         0
+ erp           | erp_skus           | T-02        |       1 |         0
+ erp           | erp_skus           | T-03        |       1 |         0
+ erp           | erp_skus           | T-04        |       2 |         0
+ marketplace   | marketplace_orders | T-02        |       1 |         0
+ marketplace   | marketplace_orders | T-03        |       8 |         0
+ marketplace   | marketplace_orders | T-04        |       2 |         0
+ marketplace   | marketplace_orders | T-05        |       1 |         0
+ shop          | shop_orders        | T-02        |       1 |         0
+ shop          | shop_orders        | T-03        |       1 |         0
+ shop          | shop_orders        | T-04        |       2 |         0
+ shop          | shop_orders        | T-05        |       1 |         0
+ web           | web_events         | T-05        |       1 |         0
+(18 wierszy)
+
+== K7. Brak duplikacji: manifest i plik najwyżej raz (oczekiwane: 0, 0)
+ powtorzone_manifesty | powtorzone_pliki 
+----------------------+------------------
+                    0 |                0
+(1 wiersz)
+
+== K8. Rollback: nieudane przebiegi bez zatwierdzonych plików i liczności (oczekiwane: 0, 0, 0)
+ pliki_failed | licznosci_failed | dostawy_failed 
+--------------+------------------+----------------
+            0 |                0 |              0
+(1 wiersz)
+
+== K9. Metadane magazynowe: pliki stanów per magazyn (dni, wiersze, kod wiersza = scope_code)
+ magazyn | pliki | dni | wiersze_manifestu | niezgodne_wiersze 
+---------+-------+-----+-------------------+-------------------
+ W1      |   730 | 730 |           2054953 |                 0
+ W2      |   730 | 730 |           2054954 |                 0
+ W3      |   730 | 730 |           2054954 |                 0
+(3 wiersze)
+
+== K10. Powiązania run_id i load_file_id wierszy staging (oczekiwane: niezgodne = 0)
+            table_name            | niezgodne 
+----------------------------------+-----------
+ ads_campaign_costs               |         0
+ ads_campaigns                    |         0
+ carrier_carriers                 |         0
+ carrier_shipment_status          |         0
+ control_case                     |         0
+ erp_brands                       |         0
+ erp_bundle_components            |         0
+ erp_categories                   |         0
+ erp_goods_receipts               |         0
+ erp_item_units                   |         0
+ erp_products                     |         0
+ erp_shipment_lines               |         0
+ erp_shipments                    |         0
+ erp_sku_ean                      |         0
+ erp_skus                         |         0
+ erp_stock                        |         0
+ erp_warehouses                   |         0
+ marketplace_customers            |         0
+ marketplace_offers               |         0
+ marketplace_order_lines          |         0
+ marketplace_order_status_history |         0
+ marketplace_orders               |         0
+ marketplace_payments             |         0
+ marketplace_prices               |         0
+ marketplace_promotions           |         0
+ plan_sales_plan                  |         0
+ rma_case_lines                   |         0
+ rma_case_status_history          |         0
+ rma_cases                        |         0
+ rma_reason_codes                 |         0
+ shop_customers                   |         0
+ shop_offers                      |         0
+ shop_order_lines                 |         0
+ shop_order_status_history        |         0
+ shop_orders                      |         0
+ shop_payments                    |         0
+ shop_prices                      |         0
+ shop_promotions                  |         0
+ web_carts                        |         0
+ web_events                       |         0
+ web_sessions                     |         0
+(41 wierszy)
+
+== K11. Przypadki kontrolne: ta sama dostawa, plik (z magazynem), przebieg, klucz i kod
+ generator | data_date  | delivery_id | source_system |        file_name         |                     record_key                     | expected_code | odrzucenia_kodem | odrzucenia_razem | wiersze_staging |   wynik   
+-----------+------------+-------------+---------------+--------------------------+----------------------------------------------------+---------------+------------------+------------------+-----------------+-----------
+ GB-10     | 2026-10-31 |           1 | erp           | bundle_components.csv    | SLU-YON-00001-WHT|ERR-SKU-NIE-MA                   | B-12          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | categories.csv           | ERR-CAT-B12                                        | B-12          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | categories.csv           | ERR-CAT-T02                                        | T-02          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | categories.csv           | ERR-CAT-T03                                        | T-03          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | categories.csv           | ERR-CAT-T04                                        | T-04          |                2 |                2 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | products.csv             | ERR-PRD-B12A                                       | B-12          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | products.csv             | ERR-PRD-B12B                                       | B-12          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | sku_ean.csv              | 5901234123450                                      | T-02          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | skus.csv                 | ERR-SKU-B12                                        | B-12          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | skus.csv                 | ERR-SKU-T02                                        | T-02          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | skus.csv                 | ERR-SKU-T03                                        | T-03          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | erp           | skus.csv                 | ERR-SKU-T04                                        | T-04          |                2 |                2 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | offers.csv               | ERR-OFERTA-RZ01                                    | RZ-01         |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | order_lines.csv          | ERR-MP-B01-ORPHAN|1                                | B-01          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | order_lines.csv          | ERR-MP-RZ01-001|1                                  | RZ-01         |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | order_lines.csv          | MP-001039|3                                        | RZ-02         |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | order_status_history.csv | ERR-MP-B01-ORPHAN|placed|2026-10-26T10:00:00+01:00 | B-01          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | order_status_history.csv | ERR-MP-B02-001|returned|2026-10-26T10:00:00+01:00  | B-02          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-B07-001                                     | B-07          |                0 |                1 |               0 | NIEZGODNY
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-RZ07-001                                    | RZ-07         |                0 |                1 |               0 | NIEZGODNY
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-RZ08-001                                    | RZ-08         |                0 |                2 |               0 | NIEZGODNY
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-RZ10-001                                    | RZ-10         |                0 |                1 |               0 | NIEZGODNY
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-T02-001                                     | T-02          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-T03-001                                     | T-03          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-T04-001                                     | T-04          |                2 |                2 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | orders.csv               | ERR-MP-T05-001                                     | T-05          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | marketplace   | payments.csv             | ERR-MP-PAY-B01                                     | B-01          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | offers.csv               | ERR-OFERTA-RZ01                                    | RZ-01         |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | order_lines.csv          | ERR-B01-ORPHAN|1                                   | B-01          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | order_lines.csv          | ERR-RZ01-001|1                                     | RZ-01         |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | order_lines.csv          | SKL-100055|4                                       | RZ-02         |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | order_status_history.csv | ERR-B01-ORPHAN|placed|2026-10-26T10:00:00+01:00    | B-01          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | order_status_history.csv | ERR-B02-001|returned|2026-10-26T10:00:00+01:00     | B-02          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | orders.csv               | ERR-B07-001                                        | B-07          |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | orders.csv               | ERR-RZ07-001                                       | RZ-07         |                0 |                0 |               1 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | orders.csv               | ERR-RZ08-001                                       | RZ-08         |                0 |                0 |               2 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | orders.csv               | ERR-T02-001                                        | T-02          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | orders.csv               | ERR-T03-001                                        | T-03          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | orders.csv               | ERR-T04-001                                        | T-04          |                2 |                2 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | orders.csv               | ERR-T05-001                                        | T-05          |                1 |                1 |               0 | OK
+ GB-10     | 2026-10-31 |           1 | shop          | payments.csv             | ERR-PAY-B01                                        | B-01          |                0 |                0 |               1 | OK
+ GB-11     | 2024-12-01 |           4 | ads           | campaign_costs.csv       | 2024-12-01|SOCIAL-01                               | T-04          |                2 |                2 |               0 | OK
+ GB-11     | 2024-12-01 |           4 | erp           | goods_receipts.csv       | ERR-PZ-FLAG                                        | T-02          |                1 |                1 |               0 | OK
+ GB-11     | 2024-12-01 |           4 | erp           | stock_W1.csv             | 2024-12-01|W1|GLO-CAB-01049-GRN                    | B-05          |                0 |                0 |               0 | OK
+ GB-11     | 2024-12-01 |           4 | web           | events.jsonl             | ERR-E-STATUS                                       | T-05          |                1 |                1 |               0 | OK
+(45 wierszy)
+
+== K12. Import nie zasila core ani mart (oczekiwane: tylko wiersze słownikowe z migracji)
+ table_schema | tabele | wiersze 
+--------------+--------+---------
+ core         |     38 |    1469
+ mart         |     24 |    1472
+(2 wiersze)
+
+== K13. Ograniczenie modelu: przebiegi succeeded bez load_file i bez delivery (pominięte identyczne pliki)
+ source_system | przebiegi_bez_powiazania |     od     |     do     
+---------------+--------------------------+------------+------------
+ carrier       |                      207 | 2026-12-21 | 2026-12-22
+(1 wiersz)
+
+
+== S1. Paczki WMS: bez zamówienia w swoim kanale, zamówienie w innym kanale, niejednoznaczny identyfikator (B-01/B-16)
+ channel_code | paczki | bez_zamowienia_w_kanale | zamowienie_w_innym_kanale | niejednoznaczny_shipment_id 
+--------------+--------+-------------------------+---------------------------+-----------------------------
+ MARKETPLACE  |  45262 |                       0 |                         0 |                           0
+ SHOP         |  61176 |                       0 |                         0 |                           0
+(2 wiersze)
+
+== S2. Pozycje paczek: osierocone (bez paczki), bez pozycji zamówienia, pozycja w innym kanale (B-16)
+ pozycje_paczek | bez_paczki | bez_pozycji_zamowienia | pozycja_w_innym_kanale 
+----------------+------------+------------------------+------------------------
+         233068 |          0 |                      0 |                      0
+(1 wiersz)
+
+== S3. SKU w stanach, przyjęciach i numerach seryjnych spoza katalogu GB-10 (B-12)
+       tabela       | sku  | spoza_katalogu 
+--------------------+------+----------------
+ erp_goods_receipts | 3344 |              0
+ erp_item_units     | 1085 |              0
+ erp_stock          | 3410 |              0
+(3 wiersze)
+
+== S4. Zakupy WWW bez zamówienia sklepu i oferty zdarzeń spoza sklepu (atrybucja, RZ-01)
+ zakupy | zakupy_bez_zamowienia | oferty | oferty_spoza_sklepu 
+--------+-----------------------+--------+---------------------
+  60735 |                     0 |   3409 |                   0
+(1 wiersz)
+
+== S5. Odpowiedzi przewoźnika bez paczki WMS (B-15) i kampanie sesji spoza słownika (RZ-03)
+ odpowiedzi | bez_paczki | kampanie_spoza_slownika 
+------------+------------+-------------------------
+     211976 |          0 |                       0
+(1 wiersz)
+
+== S6. Zdarzenia i koszyki bez sesji (B-13), koszty kampanii spoza słownika (B-14)
+ zdarzenia_bez_sesji | koszyki_bez_sesji | koszty_bez_kampanii 
+---------------------+-------------------+---------------------
+                   0 |                 0 |                   0
+(1 wiersz)
+

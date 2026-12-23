@@ -1,0 +1,538 @@
+{
+  "opis": "GB-16 retest po review PR #14: test wolumenowy z werdyktem (etl/tests/performance.py)",
+  "commit": "e03623c",
+  "baza_pelna": "gadgetbox_gb16_retest",
+  "baza_syntetyczna": "gadgetbox_gb16_synthetic",
+  "pelne_dostawy": {
+    "mode": "deliveries",
+    "runs": [
+      {
+        "root": "data\\gb10_full\\dostawy",
+        "exit_code": 0,
+        "elapsed_s": 79.69,
+        "preflight_s": 2.83,
+        "validate_s": 46.98,
+        "write_s": 28.97,
+        "summary": {
+          "deliveries": {
+            "succeeded": 3
+          },
+          "deliveries_total": 3,
+          "files": {
+            "loaded": 61,
+            "skipped_file": 8
+          },
+          "files_total": 69,
+          "tables": {
+            "control_case": {
+              "rows_read": 41,
+              "rows_accepted": 41,
+              "rows_rejected": 0
+            },
+            "erp_brands": {
+              "rows_read": 30,
+              "rows_accepted": 30,
+              "rows_rejected": 0
+            },
+            "erp_bundle_components": {
+              "rows_read": 144,
+              "rows_accepted": 144,
+              "rows_rejected": 0
+            },
+            "erp_categories": {
+              "rows_read": 54,
+              "rows_accepted": 50,
+              "rows_rejected": 4
+            },
+            "erp_products": {
+              "rows_read": 2005,
+              "rows_accepted": 2005,
+              "rows_rejected": 0
+            },
+            "erp_sku_ean": {
+              "rows_read": 3380,
+              "rows_accepted": 3379,
+              "rows_rejected": 1
+            },
+            "erp_skus": {
+              "rows_read": 3415,
+              "rows_accepted": 3411,
+              "rows_rejected": 4
+            },
+            "marketplace_customers": {
+              "rows_read": 37169,
+              "rows_accepted": 37169,
+              "rows_rejected": 0
+            },
+            "marketplace_offers": {
+              "rows_read": 2771,
+              "rows_accepted": 2771,
+              "rows_rejected": 0
+            },
+            "marketplace_order_lines": {
+              "rows_read": 99806,
+              "rows_accepted": 99806,
+              "rows_rejected": 0
+            },
+            "marketplace_order_status_history": {
+              "rows_read": 183466,
+              "rows_accepted": 183466,
+              "rows_rejected": 0
+            },
+            "marketplace_orders": {
+              "rows_read": 46549,
+              "rows_accepted": 46537,
+              "rows_rejected": 12
+            },
+            "marketplace_payments": {
+              "rows_read": 45508,
+              "rows_accepted": 45508,
+              "rows_rejected": 0
+            },
+            "marketplace_prices": {
+              "rows_read": 6477,
+              "rows_accepted": 6477,
+              "rows_rejected": 0
+            },
+            "marketplace_promotions": {
+              "rows_read": 43,
+              "rows_accepted": 43,
+              "rows_rejected": 0
+            },
+            "shop_customers": {
+              "rows_read": 38851,
+              "rows_accepted": 38851,
+              "rows_rejected": 0
+            },
+            "shop_offers": {
+              "rows_read": 3410,
+              "rows_accepted": 3410,
+              "rows_rejected": 0
+            },
+            "shop_order_lines": {
+              "rows_read": 141790,
+              "rows_accepted": 141790,
+              "rows_rejected": 0
+            },
+            "shop_order_status_history": {
+              "rows_read": 249745,
+              "rows_accepted": 249745,
+              "rows_rejected": 0
+            },
+            "shop_orders": {
+              "rows_read": 63861,
+              "rows_accepted": 63856,
+              "rows_rejected": 5
+            },
+            "shop_payments": {
+              "rows_read": 61418,
+              "rows_accepted": 61418,
+              "rows_rejected": 0
+            },
+            "shop_prices": {
+              "rows_read": 7991,
+              "rows_accepted": 7991,
+              "rows_rejected": 0
+            },
+            "shop_promotions": {
+              "rows_read": 70,
+              "rows_accepted": 70,
+              "rows_rejected": 0
+            }
+          },
+          "reject_codes": {
+            "T-02": 5,
+            "T-03": 11,
+            "T-04": 8,
+            "T-05": 2
+          },
+          "rows_read": 997994,
+          "rows_accepted": 997968,
+          "rows_rejected": 26,
+          "elapsed_s": 79.681,
+          "rows_per_s": 12524.8
+        },
+        "rows_per_s": 12524.1
+      },
+      {
+        "root": "data\\gb11_full\\dostawy",
+        "exit_code": 0,
+        "elapsed_s": 1001.59,
+        "preflight_s": 133.11,
+        "validate_s": 469.76,
+        "write_s": 379.76,
+        "summary": {
+          "deliveries": {
+            "succeeded": 731
+          },
+          "deliveries_total": 731,
+          "files": {
+            "loaded": 7933,
+            "skipped_file": 210
+          },
+          "files_total": 8143,
+          "tables": {
+            "ads_campaign_costs": {
+              "rows_read": 2191,
+              "rows_accepted": 2189,
+              "rows_rejected": 2
+            },
+            "ads_campaigns": {
+              "rows_read": 3,
+              "rows_accepted": 3,
+              "rows_rejected": 0
+            },
+            "carrier_carriers": {
+              "rows_read": 3,
+              "rows_accepted": 3,
+              "rows_rejected": 0
+            },
+            "carrier_shipment_status": {
+              "rows_read": 211976,
+              "rows_accepted": 211976,
+              "rows_rejected": 0
+            },
+            "control_case": {
+              "rows_read": 4,
+              "rows_accepted": 4,
+              "rows_rejected": 0
+            },
+            "erp_goods_receipts": {
+              "rows_read": 26889,
+              "rows_accepted": 26888,
+              "rows_rejected": 1
+            },
+            "erp_item_units": {
+              "rows_read": 134820,
+              "rows_accepted": 134820,
+              "rows_rejected": 0
+            },
+            "erp_shipment_lines": {
+              "rows_read": 233068,
+              "rows_accepted": 233068,
+              "rows_rejected": 0
+            },
+            "erp_shipments": {
+              "rows_read": 106438,
+              "rows_accepted": 106438,
+              "rows_rejected": 0
+            },
+            "erp_stock": {
+              "rows_read": 6164861,
+              "rows_accepted": 6164861,
+              "rows_rejected": 0
+            },
+            "erp_warehouses": {
+              "rows_read": 3,
+              "rows_accepted": 3,
+              "rows_rejected": 0
+            },
+            "web_carts": {
+              "rows_read": 143540,
+              "rows_accepted": 143540,
+              "rows_rejected": 0
+            },
+            "web_events": {
+              "rows_read": 1004576,
+              "rows_accepted": 1004575,
+              "rows_rejected": 1
+            },
+            "web_sessions": {
+              "rows_read": 209715,
+              "rows_accepted": 209715,
+              "rows_rejected": 0
+            }
+          },
+          "reject_codes": {
+            "T-02": 1,
+            "T-04": 2,
+            "T-05": 1
+          },
+          "rows_read": 8238087,
+          "rows_accepted": 8238083,
+          "rows_rejected": 4,
+          "elapsed_s": 1001.472,
+          "rows_per_s": 8226.0
+        },
+        "rows_per_s": 8225.0
+      }
+    ],
+    "total_elapsed_s": 1081.28,
+    "total_rows_read": 9236081,
+    "generate_s": {
+      "GB-11": 285.0
+    },
+    "scale": {
+      "orders": 110393,
+      "web_events": 1004575,
+      "stock_rows": 6164861,
+      "history_from": "2024-12-01",
+      "history_to": "2026-12-01",
+      "history_months": 24
+    },
+    "repeat_elapsed_s": 27.73,
+    "nfr07": "Nie oceniono w całości: zmierzono generację (jeżeli podano --generate-s) i import do staging. Transformacja core/mart i publikacja nie należą do GB-16 i nie istnieją, więc czas uruchomienia od zera (NFR-07) wymaga pomiaru po GB-18/GB-25.",
+    "verdict": "PASS",
+    "failed": [],
+    "checks": [
+      {
+        "check": "liczności manifestów = odczytane + pominięte identyczne pliki",
+        "status": "PASS",
+        "manifests": 9236036,
+        "read": 9236036,
+        "skipped_identical": 0
+      },
+      {
+        "check": "przyjęte (load_count) = wiersze w PostgreSQL",
+        "status": "PASS",
+        "tables": 36,
+        "mismatched": {}
+      },
+      {
+        "check": "odrzucone (load_count) = reject_log",
+        "status": "PASS",
+        "load_count": 30,
+        "reject_log": 30
+      },
+      {
+        "check": "brak odrzuceń nieobjaśnionych przypadkami kontrolnymi",
+        "status": "PASS",
+        "rejects": 30,
+        "expected_t": 23,
+        "unexplained": [],
+        "unexplained_count": 0
+      },
+      {
+        "check": "odrzucenia rekordów przypadków kontrolnych innym kodem (wada generatora)",
+        "status": "WARN",
+        "count": 7,
+        "sample": [
+          {
+            "code": "T-03",
+            "file": "marketplace/orders.csv"
+          },
+          {
+            "code": "T-03",
+            "file": "marketplace/orders.csv"
+          },
+          {
+            "code": "T-03",
+            "file": "marketplace/orders.csv"
+          },
+          {
+            "code": "T-03",
+            "file": "marketplace/orders.csv"
+          },
+          {
+            "code": "T-03",
+            "file": "marketplace/orders.csv"
+          },
+          {
+            "code": "T-03",
+            "file": "marketplace/orders.csv"
+          },
+          {
+            "code": "T-03",
+            "file": "marketplace/orders.csv"
+          }
+        ]
+      },
+      {
+        "check": "metadane magazynowe (scope_code, warehouse_code, snapshot_date)",
+        "status": "PASS",
+        "files": 2190,
+        "warehouses": 3,
+        "bad_files": 0,
+        "bad_rows": 0
+      },
+      {
+        "check": "brak przebiegów running/failed",
+        "status": "PASS",
+        "runs": {
+          "succeeded": 2931
+        }
+      },
+      {
+        "check": "wszystkie dostawy succeeded",
+        "status": "PASS",
+        "failed": []
+      },
+      {
+        "check": "skala: zamówienia ≥ 100000",
+        "status": "PASS",
+        "value": 110393
+      },
+      {
+        "check": "skala: zdarzenia WWW ≥ 1000000",
+        "status": "PASS",
+        "value": 1004575
+      },
+      {
+        "check": "skala: miesiące historii ≥ 24",
+        "status": "PASS",
+        "value": 24
+      },
+      {
+        "check": "skala: magazyny ≥ 2",
+        "status": "PASS",
+        "value": 3
+      },
+      {
+        "check": "ponowny import: tylko skipped_manifest",
+        "status": "PASS",
+        "statuses": [
+          "skipped_manifest"
+        ]
+      },
+      {
+        "check": "ponowny import: liczności bez zmian (brak duplikacji)",
+        "status": "PASS",
+        "changed": {}
+      }
+    ],
+    "peak_rss_mb": 215.4
+  },
+  "duze_pliki": {
+    "mode": "synthetic",
+    "rows": {
+      "web/events.jsonl": 1000000,
+      "erp/stock_W1.csv": 600000,
+      "erp/stock_W2.csv": 600000,
+      "erp/stock_W3.csv": 600000,
+      "erp/stock_W4.csv": 600000,
+      "erp/stock_W5.csv": 600000
+    },
+    "bytes": 324900275,
+    "generate_s": 29.28,
+    "run": {
+      "root": "<katalog tymczasowy>",
+      "exit_code": 0,
+      "elapsed_s": 302.91,
+      "preflight_s": 5.07,
+      "validate_s": 175.46,
+      "write_s": 120.67,
+      "summary": {
+        "deliveries": {
+          "succeeded": 1
+        },
+        "deliveries_total": 1,
+        "files": {
+          "loaded": 6
+        },
+        "files_total": 6,
+        "tables": {
+          "erp_stock": {
+            "rows_read": 3000000,
+            "rows_accepted": 3000000,
+            "rows_rejected": 0
+          },
+          "web_events": {
+            "rows_read": 1000000,
+            "rows_accepted": 1000000,
+            "rows_rejected": 0
+          }
+        },
+        "reject_codes": {},
+        "rows_read": 4000000,
+        "rows_accepted": 4000000,
+        "rows_rejected": 0,
+        "elapsed_s": 302.909,
+        "rows_per_s": 13205.3
+      },
+      "rows_per_s": 13205.1
+    },
+    "repeat_elapsed_s": 5.67,
+    "nfr07": "Nie oceniono w całości: zmierzono generację (jeżeli podano --generate-s) i import do staging. Transformacja core/mart i publikacja nie należą do GB-16 i nie istnieją, więc czas uruchomienia od zera (NFR-07) wymaga pomiaru po GB-18/GB-25.",
+    "verdict": "PASS",
+    "failed": [],
+    "checks": [
+      {
+        "check": "wygenerowane = odczytane",
+        "status": "PASS",
+        "generated": {
+          "web_events": 1000000,
+          "erp_stock": 3000000
+        },
+        "read": {
+          "web_events": 1000000,
+          "erp_stock": 3000000
+        }
+      },
+      {
+        "check": "brak odrzuceń poprawnych danych",
+        "status": "PASS",
+        "rejected": {
+          "web_events": 0,
+          "erp_stock": 0
+        }
+      },
+      {
+        "check": "wygenerowane = zapisane w PostgreSQL",
+        "status": "PASS",
+        "stored": {
+          "erp_stock": 3000000,
+          "web_events": 1000000
+        }
+      },
+      {
+        "check": "przyjęte (load_count) = wiersze w PostgreSQL",
+        "status": "PASS",
+        "tables": 2,
+        "mismatched": {}
+      },
+      {
+        "check": "odrzucone (load_count) = reject_log",
+        "status": "PASS",
+        "load_count": 0,
+        "reject_log": 0
+      },
+      {
+        "check": "brak odrzuceń nieobjaśnionych przypadkami kontrolnymi",
+        "status": "PASS",
+        "rejects": 0,
+        "expected_t": 0,
+        "unexplained": [],
+        "unexplained_count": 0
+      },
+      {
+        "check": "metadane magazynowe (scope_code, warehouse_code, snapshot_date)",
+        "status": "PASS",
+        "files": 5,
+        "warehouses": 5,
+        "bad_files": 0,
+        "bad_rows": 0
+      },
+      {
+        "check": "brak przebiegów running/failed",
+        "status": "PASS",
+        "runs": {
+          "succeeded": 2
+        }
+      },
+      {
+        "check": "wszystkie dostawy succeeded",
+        "status": "PASS",
+        "failed": []
+      },
+      {
+        "check": "liczba magazynów",
+        "status": "PASS",
+        "expected": 5,
+        "stored": 5
+      },
+      {
+        "check": "ponowny import: tylko skipped_manifest",
+        "status": "PASS",
+        "statuses": [
+          "skipped_manifest"
+        ]
+      },
+      {
+        "check": "ponowny import: liczności bez zmian (brak duplikacji)",
+        "status": "PASS",
+        "changed": {}
+      }
+    ],
+    "peak_rss_mb": 786.3
+  }
+}

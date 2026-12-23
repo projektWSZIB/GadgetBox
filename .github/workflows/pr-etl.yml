@@ -1,0 +1,82 @@
+name: PR ETL
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: etl-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: ETL / lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ETL dependencies
+        run: python -m pip install -r etl/requirements.txt 'ruff==0.17.8'
+      - name: Lint
+        run: ruff check etl
+      - name: Unit tests GB-14/16 (no database)
+        run: python -m unittest discover -s etl/tests -t . -v
+
+  integration:
+    name: ETL / PostgreSQL 17 integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17
+        env:
+          # Kontener istnieje tylko w czasie joba i nasłuchuje lokalnie na runnerze.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGCLIENTENCODING: UTF8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install ETL dependencies
+        run: python -m pip install -r etl/requirements.txt
+      - name: GB-16 integration tests (GB-10 sample, GB-11/12 contract, failures)
+        env:
+          GB16_INTEGRATION: "1"
+          GB16_EVIDENCE: ci-results/etl-integration.json
+        run: python -m unittest etl.tests.test_integration_gb16 -v
+      - name: GB-14 acceptance regression (empty database, role gb_loader)
+        run: |
+          python -m etl.tests.dbsetup create gadgetbox_gb14_ci
+          PGDATABASE=gadgetbox_gb14_ci PGOPTIONS='-c role=gb_loader' \
+            python -m etl.tests.acceptance --out ci-results/gb14_acceptance
+      - name: Upload ETL evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etl-integration
+          path: ci-results/
+          if-no-files-found: warn

@@ -1,0 +1,99 @@
+name: ETL Volume
+
+# Pełne wolumeny GB-16 (NFR-08): uruchamiane na żądanie i co tydzień, aby nie
+# obciążać każdego PR. Kroki kończą się błędem dla FAIL lub INCOMPLETE (liczności
+# manifest/import/PostgreSQL, odrzucenia, magazyny, ponowny import, progi skali).
+# NFR-07 (uruchomienie od zera) nie jest tu oceniany w całości: brak transformacji.
+on:
+  schedule:
+    - cron: "41 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      events:
+        description: "Liczba zdarzeń w syntetycznym pliku JSONL"
+        default: "1000000"
+      stock_rows:
+        description: "Wierszy stanów na magazyn w syntetycznej dostawie"
+        default: "600000"
+
+permissions:
+  contents: read
+
+jobs:
+  volume:
+    name: ETL / full volume import
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGCLIENTENCODING: UTF8
+      EVENTS: ${{ github.event.inputs.events || '1000000' }}
+      STOCK_ROWS: ${{ github.event.inputs.stock_rows || '600000' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install generator and ETL dependencies
+        id: install_deps
+        run: python -m pip install -r GB-10_generator/kod/requirements.txt -r etl/requirements.txt
+      - name: Generate full GB-10 history (24 months)
+        working-directory: GB-10_generator/kod
+        run: |
+          SECONDS=0
+          python generate_sales.py --preset full --out "$GITHUB_WORKSPACE/data/gb10_full"
+          echo "SALES_GENERATION_SECONDS=$SECONDS" >> "$GITHUB_ENV"
+      - name: Generate full GB-11 history when the generator is merged
+        run: |
+          if [ -f GB-11_generator/kod/generate.py ]; then
+            SECONDS=0
+            python GB-11_generator/kod/generate.py --gb10 data/gb10_full --out data/gb11_full --events 1000000 --seed 20261201
+            echo "EVENTS_GENERATION_SECONDS=$SECONDS" >> "$GITHUB_ENV"
+          else
+            # Brak generatora to SKIPPED w werdykcie (progi zdarzeń i magazynów), nigdy PASS.
+            echo "::warning::GB-11 generator not on this branch; GB-11 volume checks are SKIPPED."
+            echo "EVENTS_GENERATION_SECONDS=" >> "$GITHUB_ENV"
+          fi
+      - name: Import full deliveries with verdict (role gb_loader)
+        run: |
+          python -m etl.tests.dbsetup create gadgetbox_gb16_volume
+          roots=(--root data/gb10_full/dostawy --root data/gb11_full/dostawy)
+          # Zmienne z $GITHUB_ENV poprzednich kroków (czas generacji w sekundach).
+          timing=(--generate-s "GB-10=${SALES_GENERATION_SECONDS}")
+          if [ -n "${EVENTS_GENERATION_SECONDS}" ]; then
+            timing+=(--generate-s "GB-11=${EVENTS_GENERATION_SECONDS}")
+          fi
+          PGDATABASE=gadgetbox_gb16_volume PGOPTIONS='-c role=gb_loader' \
+            python -m etl.tests.performance deliveries "${roots[@]}" "${timing[@]}" --repeat \
+            --min-orders 100000 --min-events 1000000 --min-months 24 --min-warehouses 2 \
+            --from 2024-12-01 --to 2026-12-01 --out ci-results/volume/full.json
+      - name: Import synthetic large JSONL and multi-warehouse stock with verdict
+        if: ${{ !cancelled() && steps.install_deps.outcome == 'success' }}
+        run: |
+          python -m etl.tests.dbsetup create gadgetbox_gb16_synthetic
+          PGDATABASE=gadgetbox_gb16_synthetic PGOPTIONS='-c role=gb_loader' \
+            python -m etl.tests.performance synthetic --events "$EVENTS" \
+            --stock-rows "$STOCK_ROWS" --warehouses 5 --repeat --out ci-results/volume/synthetic.json
+      - name: Upload volume results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: etl-volume
+          path: ci-results/
+          if-no-files-found: warn

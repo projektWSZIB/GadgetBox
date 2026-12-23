@@ -1,0 +1,12 @@
+test_id,scenario,expected,observed,status
+AC1-PROV,Provenance real GB-10 delivery 2026-11-30,Manifest and CSV hashes match; selected CSV rows agree with staging,delivery_id=4; shop run_id=8; manifest and three CSV hashes match; selected rows agree with staging,PASS
+AC2-AGG,Overall sales reconciliation,Source and calculated net equal; no orders differ,1673 orders; 3632 lines; 1368171.66 PLN; delta 0.00 PLN; 0 orders differ,PASS
+REF-02-180,Reference pair and multi-line test,2 orders; 3 lines; 180.00 PLN; one sales date,2 orders; 3 lines; 180.00 PLN; one date; values correct,PASS
+REAL-PAIR,Two actual orders on same payment date,Match actual CSV and database values,SKL-101379 57.80 PLN plus SKL-101455 122.17 PLN = 179.97 PLN on 2026-11-17,PASS
+CANCEL-BEFORE,Cancelled before first confirmed payment,Exclude from sales,SKL-100023 excluded; no confirmed payment,PASS
+CANCEL-AFTER,Cancelled after first confirmed payment,Keep original sale in original period,SKL-100010 kept with sales date 2026-08-01,PASS
+MULTI-LINE,Two-line order with basket discount,Allocated line totals reconcile to order header,SKL-000123; 90.00 PLN + 90.00 PLN = 180.00 PLN,PASS
+RLS-CAT21,Category RLS for category 21,Only category 21 visible,2 products and 2 sale lines in category 21; foreign products and sales both 0,PASS
+BI-STAGING,No staging/core access,No USAGE and no SELECT,USAGE=false for both schemas; SELECT=false for all 84 checked tables,PASS
+SQL-EXEC,"Wykonanie zapisanego SQL prototypu dla run_id 5,8",1 673 orders; 3 632 lines; 1 368 171.66 PLN; delta 0.00; no exceptions,"SELECT 3632; monthly results 382/387/376/528 orders; total 1 673 orders, 3 632 lines, 1 368 171.66 PLN; delta 0.00; 0 discrepant orders",PASS
+RLS-CLEANUP,Usunięcie testowego przypisania i roli RLS,No gb15_rls_test role and no security_user_category assignment remain,DELETE 1; DROP ROLE; COMMIT; both verification queries returned 0 rows,PASS
