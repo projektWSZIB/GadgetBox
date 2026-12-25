@@ -307,6 +307,64 @@ def t_fr01(base):
     return same and ex, f"20 000 losowych przypadków zgodnych={same}, przykład kontrolny={ex}"
 
 
+def t_def13(base):
+    """DEF-GB10-13 (M01, M03 z raportu QA i dodatkowe): mutacje pliku kosztów dla GB-11 muszą oblać walidację."""
+    out = gen(base, "def13")
+    p = os.path.join(out, "przekazanie", "GB-11_koszty_sku.csv")
+    first_true = lambda r: r["has_receipts"] == "true" and not r["sku_code"].startswith("SKU-")
+    missing = lambda r: r["has_receipts"] == "false"
+
+    def drop_sku(h, data):
+        sku = next(r for r in data if first_true(r))["sku_code"]
+        data[:] = [r for r in data if r["sku_code"] != sku]
+
+    def dup_row(h, data):
+        data.append(dict(next(r for r in data if first_true(r))))
+
+    def unknown_sku(h, data):
+        data.append(dict(next(r for r in data if first_true(r)), sku_code="QA-UNKNOWN-SKU"))
+
+    def drop_missing_flag(h, data):
+        sku = next(r for r in data if missing(r))["sku_code"]
+        data[:] = [r for r in data if r["sku_code"] != sku]
+
+    cases = [
+        ("M01 koszt ujemny", lambda h, d: _change_first(d, first_true, unit_cost_net_pln="-99.99"), "koszty SKU: flaga"),
+        ("koszt zerowy", lambda h, d: _change_first(d, first_true, unit_cost_net_pln="0.00"), "koszty SKU: flaga"),
+        ("koszt zmieniony na 0,01", lambda h, d: _change_first(d, first_true, unit_cost_net_pln="0.01"), "koszty SKU względem historii"),
+        ("M03 usunięta historia SKU", drop_sku, "koszty SKU względem historii"),
+        ("duplikat klucza", dup_row, "koszty SKU: klucz"),
+        ("nieznane SKU", unknown_sku, "koszty SKU: klucz"),
+        ("zła flaga", lambda h, d: _change_first(d, first_true, has_receipts="yes"), "koszty SKU: flaga"),
+        ("zła data", lambda h, d: _change_first(d, first_true, valid_from="2025-13-40"), "koszty SKU: flaga"),
+        ("koszt przy braku przyjęć", lambda h, d: _change_first(d, missing, unit_cost_net_pln="10.00"), "koszty SKU: flaga"),
+        ("usunięte SKU MISSING_COST", drop_missing_flag, "koszty SKU względem historii"),
+    ]
+    results = [(name, _mutate_handoff(out, p, mutate, fragment)) for name, mutate, fragment in cases]
+    return all(ok for _, ok in results), "; ".join(f"{name}={ok}" for name, ok in results)
+
+
+def t_def14(base):
+    """DEF-GB10-14 (M02 z raportu QA): ziarno w manifeście dostawy null, tekst, inna liczba, bool albo brak klucza."""
+    out = gen(base, "def14")
+    d0 = os.path.join(out, "dostawy", sorted(os.listdir(os.path.join(out, "dostawy")))[0])
+    mp = os.path.join(d0, "manifest.json")
+    original = open(mp, "rb").read()
+    results = []
+    for name, val in (("null", None), ("tekst", "20261201"), ("inna liczba", 20261202), ("bool", True), ("brak klucza", KeyError)):
+        try:
+            m = json.loads(original)
+            if val is KeyError:
+                del m["seed"]
+            else:
+                m["seed"] = val
+            json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+            results.append((name, _fails(out, "manifest z \"synthetic\"")))
+        finally:
+            open(mp, "wb").write(original)
+    return all(ok for _, ok in results), "; ".join(f"{name}={ok}" for name, ok in results)
+
+
 TESTS = [("dane czyste: wszystkie kontrole zaliczone", t_clean),
          ("DEF-01/02: korekty płatności GB-12 (FR-01, kwoty dodatnie)", t_def01_02),
          ("DEF-03: RZ-07 na stanie skumulowanym po dostawie przyrostowej", t_def03),
@@ -319,6 +377,8 @@ TESTS = [("dane czyste: wszystkie kontrole zaliczone", t_clean),
          ("DEF-10: typy spraw i pola zależne GB-12", t_def10),
          ("DEF-11: zgodność zamówień i pól logistycznych GB-11", t_def11),
          ("DEF-12: obowiązkowość, format i unikalność RMA", t_def12),
+         ("DEF-GB10-13: walidacja pliku kosztów dla GB-11 (M01, M03 i pokrewne)", t_def13),
+         ("DEF-GB10-14: ziarno w manifeście dostawy (M02 i pokrewne)", t_def14),
          ("FR-01: alokacja rabatu koszyka (generator = walidator)", t_fr01),
          ("T-06: zmieniony plik bez przeliczenia manifestu", t_t06)]
 

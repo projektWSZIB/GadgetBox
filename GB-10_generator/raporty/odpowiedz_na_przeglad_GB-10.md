@@ -1,5 +1,22 @@
 # GB-10: odpowiedzi na przeglądy Ownera projektu
 
+## Runda 4 (raport QA z 18.12.2026): DEF-GB10-13..DEF-GB10-14
+
+Obie niezgodności walidatora są poprawione. Generator i dane się nie zmieniły (wersja 1.3.0, pliki identyczne z testowanym commitem); zmieniły się tylko walidator, testy regresyjne i raporty. Mutacje M01–M03 z raportu QA są w `test_regression.py`.
+
+| Zgłoszenie | Status | Co zmieniono | Dowód |
+|---|---|---|---|
+| DEF-GB10-13 brak walidacji pliku kosztów GB-11 | ✅ poprawione | `verify_contract.py`, nowa funkcja `_cost_checks`: wymagane kolumny; flaga `true`/`false`; przy `true` data RRRR-MM-DD i koszt dodatni w formacie kwoty; przy `false` puste data i koszt; unikalny klucz (SKU, `valid_from`); SKU nie może mieć jednocześnie kosztu i flagi braku przyjęć; SKU z katalogu ERP; komplet i wartości 1:1 względem `erp_cost_history` modelu wewnętrznego, SKU `MISSING_COST` i jawnie wyliczonych kosztów SKU-A/B/C | test DEF-GB10-13: 10/10 mutacji wykrytych (M01 koszt −99,99; koszt 0,00; koszt zmieniony; M03 usunięta historia SKU; duplikat klucza; nieznane SKU; zła flaga; zła data; koszt przy `false`; usunięte SKU `MISSING_COST`) |
+| DEF-GB10-14 seed w manifeście sprawdzany tylko obecnością klucza | ✅ poprawione | ziarno musi być liczbą całkowitą (nie `null`, tekst ani `bool`) równą `parameters.seed` z manifestu modelu wewnętrznego, więc jest też zgodne między dostawami | test DEF-GB10-14: 5/5 mutacji wykrytych (M02 `null`, tekst, inna liczba, `true`, brak klucza) |
+
+### Retest rundy 4
+
+- Walidacja kontraktu: **87/87** dla full i sample (było 83; doszły 4 kontrole pliku kosztów)
+- Testy regresyjne: **16/16** (było 14; doszły DEF-GB10-13 i DEF-GB10-14)
+- Dane: bez zmian względem commitu 4df5191 (102/102 plików próbki identycznych; `sample_ids.csv` powstaje dopiero przy `verify_output.py`)
+
+TC-28 (rzeczywisty import do PostgreSQL i integracja GB-11/12/14) pozostaje poza zakresem GB-10, zgodnie z raportem QA.
+
 ## Runda 3 (18.12.2026): DEF-10..DEF-12
 
 Rozszerzono walidator i testy regresyjne bez zmiany formatu ani zawartości danych generatora v1.3.0.

@@ -17,7 +17,7 @@ python generate_sales.py --preset sample --out out/sample   # próbka 2026-08-01
 python verify_contract.py out/full --full                   # symulacja importu: typy, klucze, T/B/RZ, przypadki kontrolne
 python verify_output.py out/full/model_wewnetrzny           # kryteria wolumenowe karty GB-10 + raport liczności
 python test_reproducibility.py --preset sample              # dwa uruchomienia = identyczne SHA-256 wszystkich plików
-python test_regression.py                                   # testy regresyjne DEF-01..DEF-12 i negatywne walidatora
+python test_regression.py                                   # testy regresyjne DEF-01..DEF-12, DEF-GB10-13..14 i negatywne walidatora
 ```
 
 ## Układ wyniku
@@ -55,6 +55,8 @@ Ten sam seed i parametry dają bajt w bajt te same pliki.
 - Korekty płatności dla anulowań po opłaceniu (`GB-12_sprawy_do_wygenerowania.csv`): rabat koszyka rozdzielony na pozycje metodą największych reszt (FR-01), suma korekt = `order_net_pln`. Pozycje bezpłatne (gratis) nie dostają korekty; ich **komplet** jest w `przekazanie/GB-12_pozycje_bez_korekty.csv`. Plik `przypadki_brzegowe.csv` zawiera tylko po jednym przykładzie każdego typu przypadku.
 - Horyzont danych: pliki przekazania obejmują tylko zdarzenia widoczne w dostawach (do dnia ostatniej dostawy). Anulowanie, które nastąpi po ostatniej dostawie, nie jest przekazywane; takie zamówienie jest dla GB-11 opłacone i jeszcze niewysłane, a korektę dostanie GB-12 w dostawie, w której pojawi się status `cancelled`.
 - Walidator wyznacza oczekiwany komplet rekordów dla GB-11 i GB-12 bezpośrednio z dostaw (alokacja FR-01 liczona niezależnie) i porównuje go z plikami 1:1: braki, nadmiar, duplikaty, kwoty, ilości, SKU, daty.
+- Plik kosztów `GB-11_koszty_sku.csv` jest sprawdzany względem historii kosztu modelu wewnętrznego: flaga `has_receipts`, data i koszt dodatni przy `true`, puste pola przy `false`, unikalny klucz (SKU, `valid_from`), SKU z katalogu ERP, komplet rekordów. Jedyne wiersze spoza modelu to jawnie wyliczone koszty przykładów SKU-A/B/C z etapu 4.
+- Manifest dostawy musi mieć ziarno będące liczbą całkowitą równą ziarnu z manifestu modelu wewnętrznego (`parameters.seed`).
 - Przekazanie GB-12: dopuszczalne kombinacje to `payment_correction / refund / bank_transfer` (bez numeru wymiany) i `complaint / replacement / exchange_order` (bez kwoty korekty). Numer RMA jest obowiązkowy, w formacie `RMA-000001`, unikalny dla sprawy w obu kanałach i typach; może powtarzać się na jej pozycjach. Data reklamacji dla wymiany to dzień poprzedzający złożenie zamówienia wymiany.
 - Przekazanie GB-11: typ i data zamówienia, płatność, wysyłka i doręczenie są porównywane z dostawami. Sposób dostawy, województwo/TERYT i planowana data dostawy nie występują w źródłowych zamówieniach; walidator sprawdza ich domeny, wzajemną spójność i zgodność między pozycjami zamówienia. Planowana data może wykraczać poza horyzont zdarzeń.
 - Dowolny okres (`--start`, `--end`) daje co najmniej dwie dostawy i co najmniej jedną zmianę segmentu klienta (SCD2).
