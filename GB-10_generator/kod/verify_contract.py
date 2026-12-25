@@ -188,11 +188,11 @@ def run(root, full=False):
     for k, day in enumerate(days):
         d = os.path.join(ddir, day)
         codes, m = file_level(d, rep, "Dostawa")
-        rep.add("Dostawa", f"{day}: manifest z \"synthetic\": true, generatorem GB-10, wersją zgodną z modelem wewnętrznym, ziarnem, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07)",
-                not codes and m is not None and m.get("generator") == "GB-10" and m.get("data_day") == day and "seed" in m
+        rep.add("Dostawa", f"{day}: manifest z \"synthetic\": true, generatorem GB-10, wersją i ziarnem (liczba całkowita) zgodnymi z modelem wewnętrznym, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07)",
+                not codes and m is not None and m.get("generator") == "GB-10" and m.get("data_day") == day and _seed_ok(m.get("seed"), root)
                 and m.get("generator_version") == _model_version(root),
                 sorted(codes) if codes else (f"plików w manifeście: {len(m['files'])}, wersja {m.get('generator_version')} "
-                f"(model wewnętrzny: {_model_version(root)})") if m else "brak manifestu")
+                f"(model wewnętrzny: {_model_version(root)}), ziarno {m.get('seed')!r} (model: {_model_params(root).get('seed')!r})") if m else "brak manifestu")
         day_end = dt.date.fromisoformat(day)
         lo = dt.date.fromisoformat(prev_day) if prev_day else None
         new = {}
@@ -528,6 +528,7 @@ def run(root, full=False):
         ok_scd &= grp["segment_since"].is_monotonic_increasing and grp["updated_at"].str[:10].is_monotonic_increasing
     rep.add("SCD2 segmentu", "klienci zmieniający segment mają w kolejnych dostawach późniejszą datę segment_since i updated_at", ok_scd and (chg["customer_ref"].nunique() > 0 or len(days) < 2), f"klientów ze zmianą segmentu: {chg['customer_ref'].nunique()}, dostaw: {len(days)}")
     _handoff_checks(root, cum, rep)
+    _cost_checks(root, cum, rep)
     if "K-501" in set(A["customer_ref"]):
         k5 = A[A["customer_ref"] == "K-501"].sort_values("__day")
         rep.add("SCD2 segmentu", "klient K-501: B2C do 31.10, B2B od 1.11 (przykład z etapu 4)", list(zip(k5["segment"], k5["segment_since"])) == [("B2C", "2026-01-10"), ("B2B", "2026-11-01")], list(zip(k5["segment"], k5["segment_since"])))
@@ -562,6 +563,20 @@ def run(root, full=False):
     stats = dict(scale=scale, days=days, rows=n_rows_total, observed=len(observed), expected=len(expected),
                  observed_set=observed, expected_set=expected)
     return rep, stats
+
+
+def _model_params(root):
+    """Parametry uruchomienia z manifestu modelu wewnętrznego (seed, okres, wolumen)."""
+    p = os.path.join(root, "model_wewnetrzny", "manifest.json")
+    if not os.path.exists(p):
+        return {}
+    return json.load(open(p, encoding="utf-8")).get("parameters", {}) or {}
+
+
+def _seed_ok(seed, root):
+    """DEF-GB10-14: ziarno musi być liczbą całkowitą (nie bool, null ani tekstem) i równać się ziarnu modelu."""
+    ref = _model_params(root).get("seed")
+    return type(seed) is int and type(ref) is int and seed == ref
 
 
 def _model_version(root):
@@ -608,6 +623,59 @@ def _read_handoff(pk, filename, columns, rep):
     missing = sorted(set(columns) - set(df.columns))
     rep.add("Przekazanie", f"{filename}: plik i wymagane kolumny", not missing, f"brakujące: {missing}")
     return df if not missing else None
+
+
+# Koszty przykładów z etapu 4 (SKU-A/B/C): dodawane przez eksport poza modelem wewnętrznym, jawnie wyliczone.
+DEMO_COSTS = {("SKU-A", "2026-09-01"): "30.00", ("SKU-A", "2026-10-15"): "32.00",
+              ("SKU-B", "2026-08-01"): "60.00", ("SKU-C", "2026-08-01"): "12.00"}
+COST_COLS = ["sku_code", "valid_from", "unit_cost_net_pln", "has_receipts", "uwaga"]
+
+
+def _cost_checks(root, cum, rep):
+    """DEF-GB10-13: plik kosztów dla GB-11 – domeny, klucz, referencje i komplet względem modelu wewnętrznego."""
+    grp = "Przekazanie GB-11"
+    kc = _read_handoff(os.path.join(root, "przekazanie"), "GB-11_koszty_sku.csv", COST_COLS, rep)
+    if kc is None:
+        return
+    rows = [r for _, r in kc.iterrows()]
+    t = [r for r in rows if r["has_receipts"] == "true"]
+    f = [r for r in rows if r["has_receipts"] == "false"]
+    bad_flag = [r["sku_code"] for r in rows if r["has_receipts"] not in ("true", "false")]
+    bad_t = [(r["sku_code"], r["valid_from"], r["unit_cost_net_pln"]) for r in t
+             if not (re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["valid_from"]) and _date_ok(r["valid_from"])
+                     and re.fullmatch(r"\d+\.\d{2}", r["unit_cost_net_pln"]) and int(r["unit_cost_net_pln"].replace(".", "")) > 0)]
+    bad_f = [r["sku_code"] for r in f if r["valid_from"] != "" or r["unit_cost_net_pln"] != ""]
+    rep.add(grp, "koszty SKU: flaga has_receipts true/false; przy true data RRRR-MM-DD i koszt dodatni w formacie kwoty; przy false puste data i koszt",
+            not (bad_flag or bad_t or bad_f), f"wierszy: {len(rows)} (true {len(t)}, false {len(f)}); zła flaga: {bad_flag[:3]}, złe true: {bad_t[:3]}, złe false: {bad_f[:3]}")
+    keys = [(r["sku_code"], r["valid_from"]) for r in rows]
+    from collections import Counter
+    dup = sorted(k for k, n in Counter(keys).items() if n > 1)
+    both = sorted({r["sku_code"] for r in t} & {r["sku_code"] for r in f})
+    erp = set(cum["erp"]["skus.csv"]["sku_code"]) if "skus.csv" in cum["erp"] else set()
+    unknown = sorted({r["sku_code"] for r in rows} - erp)
+    rep.add(grp, "koszty SKU: klucz (SKU, valid_from) unikalny, SKU nie ma jednocześnie kosztu i flagi braku przyjęć, każde SKU istnieje w katalogu ERP",
+            not (dup or both or unknown), f"duplikaty: {dup[:3]}, sprzeczne flagi: {both[:3]}, SKU spoza katalogu: {unknown[:3]}")
+    mdir = os.path.join(root, "model_wewnetrzny")
+    sk = read_csv(os.path.join(mdir, "skus.csv"))
+    code_of = dict(zip(sk["sku_id"], sk["sku_code"]))
+    ch = read_csv(os.path.join(mdir, "erp_cost_history.csv"))
+    exp = {(code_of[i], vf): dict(unit_cost_net_pln=f"{float(c):.2f}", has_receipts="true")
+           for i, vf, c in zip(ch["sku_id"], ch["valid_from"], ch["unit_cost_net"])}
+    for c in sk.loc[sk["edge_case"] == "MISSING_COST", "sku_code"]:
+        exp[(c, "")] = dict(unit_cost_net_pln="", has_receipts="false")
+    if {"SKU-A", "SKU-B", "SKU-C"} <= erp:
+        for k, v in DEMO_COSTS.items():
+            exp[k] = dict(unit_cost_net_pln=v, has_receipts="true")
+    _cmp_sets(rep, grp, "koszty SKU względem historii kosztu modelu wewnętrznego, SKU MISSING_COST i przykładów SKU-A/B/C (DEF-GB10-13)",
+              exp, rows, lambda r: (r["sku_code"], r["valid_from"]), ["unit_cost_net_pln", "has_receipts"])
+
+
+def _date_ok(x):
+    try:
+        dt.date.fromisoformat(x)
+        return True
+    except ValueError:
+        return False
 
 
 def _handoff_checks(root, cum, rep):

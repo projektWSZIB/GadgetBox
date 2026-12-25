@@ -1,9 +1,8 @@
-Retest 18.12.2026 (DEF-01..DEF-12) – Python 3.12.16, NumPy 2.3.5, pandas 2.2.3
-  OK   dane czyste: wszystkie kontrole zaliczone  → 83/83
+  OK   dane czyste: wszystkie kontrole zaliczone  → 87/87
   OK   DEF-01/02: korekty płatności GB-12 (FR-01, kwoty dodatnie)  → czyste dane OK=True, zepsuta korekta wykryta=True (korekt: 33)
   OK   DEF-03: RZ-07 na stanie skumulowanym po dostawie przyrostowej  → SKL-100001: RZ-07 wykryty=True, walidacja niezaliczona=True
   OK   DEF-04: RZ-02 bez przypadków kontrolnych = niezaliczone  → kontrola RZ-02 niezaliczona=True
-  OK   DEF-05: niestandardowy okres 2026-09-01..2026-09-30  → 81/81
+  OK   DEF-05: niestandardowy okres 2026-09-01..2026-09-30  → 85/85
   OK   DEF-06: kwoty i ilości korekt sprawdzane na poziomie pozycji  → SKL-100010: przesunięcie kwot wykryte=True; zmiana ilości SKL-100010 wykryta=True
   OK   DEF-07: braki w plikach dla GB-11 i GB-12 wykrywane  → brak korekt SKL-100010 wykryty=True; brak SKL-100001|1 dla GB-11 wykryty=True
   OK   DEF-08: komplet pozycji bezpłatnych bez korekty  → nadmiarowy wpis wykryty
@@ -11,6 +10,8 @@ Retest 18.12.2026 (DEF-01..DEF-12) – Python 3.12.16, NumPy 2.3.5, pandas 2.2.3
   OK   DEF-10: typy spraw i pola zależne GB-12  → nieznany typ=True; brak kolumny=True; rozstrzygnięcie korekty=True; metoda korekty=True; zbędny numer wymiany=True; rozstrzygnięcie reklamacji=True; metoda reklamacji=True; kwota reklamacji=True; nieistniejąca wymiana=True; data reklamacji z przyszłości=True
   OK   DEF-11: zgodność zamówień i pól logistycznych GB-11  → paid_at z przyszłości=True; brak paid_at=True; ordered_at=True; order_type=True; sposób dostawy=True; województwo/TERYT=True; niepoprawna data obiecana=True; niespójność pozycji=True
   OK   DEF-12: obowiązkowość, format i unikalność RMA  → pusty RMA=True; niepoprawny format=True; kolizja z reklamacją=True
+  OK   DEF-GB10-13: walidacja pliku kosztów dla GB-11 (M01, M03 i pokrewne)  → M01 koszt ujemny=True; koszt zerowy=True; koszt zmieniony na 0,01=True; M03 usunięta historia SKU=True; duplikat klucza=True; nieznane SKU=True; zła flaga=True; zła data=True; koszt przy braku przyjęć=True; usunięte SKU MISSING_COST=True
+  OK   DEF-GB10-14: ziarno w manifeście dostawy (M02 i pokrewne)  → null=True; tekst=True; inna liczba=True; bool=True; brak klucza=True
   OK   FR-01: alokacja rabatu koszyka (generator = walidator)  → 20 000 losowych przypadków zgodnych=True, przykład kontrolny=True
   OK   T-06: zmieniony plik bez przeliczenia manifestu  → dostawa ze zmienionym plikiem odrzucona
 Wynik: ZALICZONY

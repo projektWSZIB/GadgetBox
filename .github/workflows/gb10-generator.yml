@@ -43,7 +43,7 @@ jobs:
         run: python verify_output.py out/sample/model_wewnetrzny
       - name: Test powtarzalności
         run: python test_reproducibility.py --preset sample --report out/raport_powtarzalnosci.md
-      - name: Testy regresyjne i negatywne walidatora (DEF-01..DEF-12, FR-01, T-06)
+      - name: Testy regresyjne i negatywne walidatora (DEF-01..DEF-12, DEF-GB10-13..14, FR-01, T-06)
         run: python test_regression.py
       - uses: actions/upload-artifact@v4
         if: always()

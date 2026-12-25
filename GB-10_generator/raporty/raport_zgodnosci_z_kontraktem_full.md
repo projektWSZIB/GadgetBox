@@ -1,8 +1,6 @@
 # GB-10: wynik walidacji dostaw z kontraktem (etap 5)
 
-Retest 18.12.2026, walidator po DEF-10..DEF-12, dane generatora v1.3.0. Środowisko: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3.
-
-Katalog: `full`. Dostawy: 2026-10-31, 2026-11-30, 2026-12-01. Kontrole zaliczone: **83/83**.
+Katalog: `qf`. Dostawy: 2026-10-31, 2026-11-30, 2026-12-01. Kontrole zaliczone: **87/87**.
 
 Skala: zamówień: 110387 (sprzedaż 110007, wymiany 380), pozycji: 241582, produktów: 2003, SKU: 3410, kategorii głównych: 8, marek: 30, okres: 2024-12-01 … 2026-11-30 (24 mies.).
 
@@ -11,9 +9,9 @@ Przypadki kontrolne: oczekiwane 39, wykryte 39 (w tym błędy poza listą oczeki
 | Grupa | Kontrola | Wynik | Szczegół |
 |---|---|---|---|
 | Dostawa | katalogi dostaw nazwane dniem danych RRRR-MM-DD, rosnąco | ✔ | ['2026-10-31', '2026-11-30', '2026-12-01'] |
-| Dostawa | 2026-10-31: manifest z "synthetic": true, generatorem GB-10, wersją zgodną z modelem wewnętrznym, ziarnem, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 25, wersja 1.3.0 (model wewnętrzny: 1.3.0) |
-| Dostawa | 2026-11-30: manifest z "synthetic": true, generatorem GB-10, wersją zgodną z modelem wewnętrznym, ziarnem, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 22, wersja 1.3.0 (model wewnętrzny: 1.3.0) |
-| Dostawa | 2026-12-01: manifest z "synthetic": true, generatorem GB-10, wersją zgodną z modelem wewnętrznym, ziarnem, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 22, wersja 1.3.0 (model wewnętrzny: 1.3.0) |
+| Dostawa | 2026-10-31: manifest z "synthetic": true, generatorem GB-10, wersją i ziarnem (liczba całkowita) zgodnymi z modelem wewnętrznym, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 25, wersja 1.3.0 (model wewnętrzny: 1.3.0), ziarno 20261201 (model: 20261201) |
+| Dostawa | 2026-11-30: manifest z "synthetic": true, generatorem GB-10, wersją i ziarnem (liczba całkowita) zgodnymi z modelem wewnętrznym, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 22, wersja 1.3.0 (model wewnętrzny: 1.3.0), ziarno 20261201 (model: 20261201) |
+| Dostawa | 2026-12-01: manifest z "synthetic": true, generatorem GB-10, wersją i ziarnem (liczba całkowita) zgodnymi z modelem wewnętrznym, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 22, wersja 1.3.0 (model wewnętrzny: 1.3.0), ziarno 20261201 (model: 20261201) |
 | Przypadki kontrolne | shop/control_cases.csv ma kolumny ['source_system', 'file', 'record_key', 'expected_code', 'description'] | ✔ | ['source_system', 'file', 'record_key', 'expected_code', 'description'] |
 | Przypadki kontrolne | marketplace/control_cases.csv ma kolumny ['source_system', 'file', 'record_key', 'expected_code', 'description'] | ✔ | ['source_system', 'file', 'record_key', 'expected_code', 'description'] |
 | Przypadki kontrolne | erp/control_cases.csv ma kolumny ['source_system', 'file', 'record_key', 'expected_code', 'description'] | ✔ | ['source_system', 'file', 'record_key', 'expected_code', 'description'] |
@@ -86,6 +84,10 @@ Przypadki kontrolne: oczekiwane 39, wykryte 39 (w tym błędy poza listą oczeki
 | Przekazanie GB-11 | daty zdarzeń nie wybiegają poza horyzont dostaw (DEF-11) | ✔ | [] |
 | Przekazanie GB-11 | domena sposobu dostawy, zgodność województwa z TERYT i data obiecana (DEF-11) | ✔ | [] |
 | Przekazanie GB-11 | dane logistyczne spójne między pozycjami zamówienia (DEF-11) | ✔ | [] |
+| Przekazanie | GB-11_koszty_sku.csv: plik i wymagane kolumny | ✔ | brakujące: [] |
+| Przekazanie GB-11 | koszty SKU: flaga has_receipts true/false; przy true data RRRR-MM-DD i koszt dodatni w formacie kwoty; przy false puste data i koszt | ✔ | wierszy: 10018 (true 10012, false 6); zła flaga: [], złe true: [], złe false: [] |
+| Przekazanie GB-11 | koszty SKU: klucz (SKU, valid_from) unikalny, SKU nie ma jednocześnie kosztu i flagi braku przyjęć, każde SKU istnieje w katalogu ERP | ✔ | duplikaty: [], sprzeczne flagi: [], SKU spoza katalogu: [] |
+| Przekazanie GB-11 | koszty SKU względem historii kosztu modelu wewnętrznego, SKU MISSING_COST i przykładów SKU-A/B/C (DEF-GB10-13): komplet rekordów (brakujące, nadmiarowe, zduplikowane) i zgodność pól ['unit_cost_net_pln', 'has_receipts'] | ✔ | oczekiwanych: 10018, w pliku: 10018, brak: 0 [], nadmiar: 0 [], duplikaty: 0 [], różne pola: 0 [] |
 | SCD2 segmentu | klient K-501: B2C do 31.10, B2B od 1.11 (przykład z etapu 4) | ✔ | [('B2C', '2026-01-10'), ('B2B', '2026-11-01')] |
 | Katalog | kategorie: nadrzędna występuje wcześniej, próg zalegania slow_moving_days > 0 | ✔ | kategorii głównych: 8, podkategorii: 41 |
 | Katalog | każdy produkt ma co najmniej jeden wariant, kody SKU i produktu unikalne | ✔ | produktów: 2003, SKU: 3410 |
