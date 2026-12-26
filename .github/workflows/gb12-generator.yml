@@ -1,0 +1,45 @@
+name: GB-12 Generator
+
+on:
+  pull_request:
+    paths:
+      - "GB-12_generator/**"
+      - "GB-10_generator/**"
+      - ".github/workflows/gb12-generator.yml"
+  push:
+    branches: [main]
+    paths:
+      - "GB-12_generator/**"
+  workflow_dispatch:
+
+jobs:
+  sample:
+    name: Generator RMA i planu / kontrakt / testy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: GB-12_generator/kod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: GB-12_generator/kod/.python-version
+          cache: pip
+          cache-dependency-path: |
+            GB-12_generator/kod/requirements.txt
+            GB-10_generator/kod/requirements.txt
+      - run: pip install -r requirements.txt -r ../../GB-10_generator/kod/requirements.txt
+      - name: Generowanie RMA i planu z próbki GB-10
+        run: python generate_rma.py --gb10 ../../GB-10_generator/dane_sample --out out/sample
+      - name: Walidacja kontraktu rma i plan (GB-09)
+        run: python verify_gb12.py --gb10 ../../GB-10_generator/dane_sample --out out/sample --raport out/raport_walidacji_sample.md
+      - name: Próbka w repozytorium jest aktualna (identyczna z wygenerowaną)
+        run: diff -r out/sample ../dane_sample
+      - name: Testy (powtarzalność, niezależność planu, mutacje)
+        run: python test_gb12.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gb12-raporty
+          path: GB-12_generator/kod/out/*.md

@@ -1,0 +1,2 @@
+case_number,channel_code,order_number,case_type,source_type_code,reported_at,contact_name,contact_email,contact_phone,description
+RMA-000138,SHOP,SKL-101564,complaint,REKLAMACJA,2026-12-01T13:27:36+01:00,Paweł Wiśniewski,pawel.wisniewski3013@example.test,+48 000 130 000,"Proszę o kontakt: Paweł Wiśniewski, tel. +48 000 130 000, e-mail pawel.wisniewski3013@example.test."

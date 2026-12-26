@@ -1,0 +1,107 @@
+case_number,channel_code,order_number,case_type,source_type_code,reported_at,contact_name,contact_email,contact_phone,description
+RMA-000004,SHOP,SKL-100010,payment_correction,KOREKTA-PLATNOSCI,2026-08-02T15:31:03+02:00,,,,
+RMA-000005,SHOP,SKL-100032,payment_correction,KOREKTA-PLATNOSCI,2026-08-05T02:42:03+02:00,,,,
+RMA-000006,MARKETPLACE,MP-001066,payment_correction,PAYMENT-ADJUSTMENT,2026-08-06T20:46:10+02:00,,,,
+RMA-000007,SHOP,SKL-100255,payment_correction,KOREKTA-PLATNOSCI,2026-08-21T00:09:15+02:00,,,,
+RMA-000008,MARKETPLACE,MP-001340,payment_correction,PAYMENT-ADJUSTMENT,2026-09-09T23:06:41+02:00,,,,
+RMA-000009,SHOP,SKL-100612,payment_correction,KOREKTA-PLATNOSCI,2026-09-17T05:56:34+02:00,,,,
+RMA-000010,SHOP,SKL-100626,payment_correction,KOREKTA-PLATNOSCI,2026-09-17T15:55:11+02:00,,,,
+RMA-000001,MARKETPLACE,MP-001106,complaint,COMPLAINT,2026-09-22T10:00:00+02:00,Paulina Kamińska,,+48 000 551 325,
+RMA-000011,SHOP,SKL-100710,payment_correction,KOREKTA-PLATNOSCI,2026-09-24T18:49:45+02:00,,,,
+RMA-000012,MARKETPLACE,MP-001562,payment_correction,PAYMENT-ADJUSTMENT,2026-10-03T20:17:06+02:00,,,,
+RMA-000013,SHOP,SKL-100819,payment_correction,KOREKTA-PLATNOSCI,2026-10-04T06:02:52+02:00,,,,
+RMA-000014,MARKETPLACE,MP-001625,payment_correction,PAYMENT-ADJUSTMENT,2026-10-09T01:23:28+02:00,,,,
+RMA-000002,SHOP,SKL-100050,complaint,REKLAMACJA,2026-10-11T10:00:00+02:00,Weronika Stępień,weronika.stepien8450@example.test,+48 000 600 377,
+RMA-000015,MARKETPLACE,MP-001750,payment_correction,PAYMENT-ADJUSTMENT,2026-10-20T02:59:39+02:00,,,,
+RMA-000016,SHOP,SKL-101093,payment_correction,KOREKTA-PLATNOSCI,2026-10-24T01:23:42+02:00,,,,
+RMA-000017,SHOP,SKL-101096,payment_correction,KOREKTA-PLATNOSCI,2026-10-26T19:29:52+01:00,,,,
+RMA-000018,MARKETPLACE,MP-001824,payment_correction,PAYMENT-ADJUSTMENT,2026-10-27T06:51:01+01:00,,,,
+3001,SHOP,SKL-000123,withdrawal,ODSTAPIENIE,2026-10-20T10:00:00+02:00,,,,
+3002,SHOP,SKL-000125,withdrawal,ODSTAPIENIE,2026-10-26T10:00:00+01:00,,,,
+RMA-000021,MARKETPLACE,MP-001015,complaint,COMPLAINT,2026-09-14T14:48:11+02:00,Krzysztof Jabłoński,krzysztof.jablonski6746@example.test,+48 000 535 418,
+RMA-000022,MARKETPLACE,MP-001065,withdrawal,RETURN,2026-08-13T19:16:25+02:00,Natalia Jabłońska,,+48 000 701 988,Rezygnuję z zakupu.
+RMA-000023,MARKETPLACE,MP-001075,withdrawal,RETURN,2026-08-15T12:14:44+02:00,Michał Michalski,,+48 000 198 953,Paczka przyszła uszkodzona.
+RMA-000024,MARKETPLACE,MP-001081,withdrawal,RETURN,2026-08-18T18:39:09+02:00,Marcin Jaworski,marcin.jaworski6911@example.test,+48 000 568 522,
+RMA-000025,MARKETPLACE,MP-001088,complaint,COMPLAINT,2026-08-28T12:39:52+02:00,Prima Solutions sp. z o.o.,krzysztof.malinowski1407@example.test,+48 000 002 473,Trzeszczy przy pracy.
+RMA-000026,MARKETPLACE,MP-001095,withdrawal,RETURN,2026-08-13T16:23:47+02:00,Justyna Kowalska,,+48 000 725 354,Paczka przyszła uszkodzona.
+RMA-000027,MARKETPLACE,MP-001098,withdrawal,RETURN,2026-08-16T20:34:05+02:00,Adam Stępień,adam.stepien7040@example.test,+48 000 854 257,
+RMA-000028,MARKETPLACE,MP-001155,withdrawal,RETURN,2026-08-28T20:00:11+02:00,Sebastian Jabłoński,,+48 000 319 224,Produkt nie spełnia moich oczekiwań.
+RMA-000029,MARKETPLACE,MP-001174,withdrawal,RETURN,2026-08-28T17:48:03+02:00,Anna Zając,anna.zajac7820@example.test,+48 000 230 623,Zamówiłem omyłkowo.
+RMA-000030,MARKETPLACE,MP-001181,withdrawal,RETURN,2026-09-02T10:59:35+02:00,Karolina Stępień,karolina.stepien7050@example.test,+48 000 243 837,
+RMA-000032,MARKETPLACE,MP-001255,withdrawal,RETURN,2026-09-16T17:34:40+02:00,Rafał Król,rafal.krol5708@example.test,+48 000 266 815,
+RMA-000033,MARKETPLACE,MP-001273,complaint,COMPLAINT,2026-09-12T14:38:55+02:00,Kamil Grabowski,kamil.grabowski9033@example.test,+48 000 683 406,Nie ładuje się.
+RMA-000034,MARKETPLACE,MP-001297,withdrawal,RETURN,2026-09-12T14:36:37+02:00,Agnieszka Malinowska,agnieszka.malinowska3838@example.test,+48 000 009 575,
+RMA-000035,MARKETPLACE,MP-001299,withdrawal,RETURN,2026-09-11T18:45:16+02:00,Maciej Malinowski,maciej.malinowski4058@example.test,+48 000 441 549,Produkt nie spełnia moich oczekiwań.
+RMA-000036,MARKETPLACE,MP-001325,withdrawal,RETURN,2026-09-18T09:23:27+02:00,Grzegorz Olszewski,grzegorz.olszewski6154@example.test,+48 000 852 709,"Proszę o kontakt: Grzegorz Olszewski, tel. +48 000 852 709, e-mail grzegorz.olszewski6154@example.test."
+RMA-000037,MARKETPLACE,MP-001394,withdrawal,RETURN,2026-09-23T18:58:23+02:00,Zofia Mazur,,+48 000 594 272,Rezygnuję z zakupu.
+RMA-000038,MARKETPLACE,MP-001406,withdrawal,RETURN,2026-09-27T14:17:27+02:00,Natalia Jaworska,,+48 000 527 254,Kolor inny niż na zdjęciu.
+RMA-000039,MARKETPLACE,MP-001433,withdrawal,RETURN,2026-09-28T14:37:00+02:00,Filip Wieczorek,,+48 000 337 635,
+RMA-000040,MARKETPLACE,MP-001469,withdrawal,RETURN,2026-09-30T19:08:33+02:00,Joanna Stępień,,+48 000 337 222,
+RMA-000041,MARKETPLACE,MP-001496,withdrawal,RETURN,2026-10-09T08:16:02+02:00,Paulina Dąbrowska,,+48 000 910 297,
+RMA-000042,MARKETPLACE,MP-001499,withdrawal,RETURN,2026-10-04T17:40:22+02:00,Magdalena Jaworska,magdalena.jaworska8086@example.test,+48 000 194 859,Kolor inny niż na zdjęciu.
+RMA-000043,MARKETPLACE,MP-001509,complaint,COMPLAINT,2026-10-25T13:52:41+01:00,Marta Wójcik,,+48 000 961 029,
+RMA-000044,MARKETPLACE,MP-001516,withdrawal,RETURN,2026-10-14T16:12:47+02:00,Joanna Kamińska,,+48 000 278 204,
+RMA-000045,MARKETPLACE,MP-001529,withdrawal,RETURN,2026-10-11T08:15:19+02:00,Michał Majewski,michal.majewski775@example.test,+48 000 644 679,
+RMA-000046,MARKETPLACE,MP-001559,withdrawal,RETURN,2026-10-16T20:55:16+02:00,Monika Wiśniewska,,+48 000 699 288,
+RMA-000047,MARKETPLACE,MP-001568,withdrawal,RETURN,2026-10-15T14:47:28+02:00,Ewa Krawczyk,ewa.krawczyk7131@example.test,+48 000 416 061,"Proszę o kontakt: Ewa Krawczyk, tel. +48 000 416 061, e-mail ewa.krawczyk7131@example.test."
+RMA-000048,MARKETPLACE,MP-001583,withdrawal,RETURN,2026-10-09T11:04:07+02:00,Małgorzata Dąbrowska,,+48 000 202 187,
+RMA-000049,MARKETPLACE,MP-001584,withdrawal,RETURN,2026-10-11T11:57:55+02:00,Filip Wójcik,,+48 000 996 430,
+RMA-000050,MARKETPLACE,MP-001604,withdrawal,RETURN,2026-10-13T14:37:44+02:00,Piotr Michalski,piotr.michalski2659@example.test,+48 000 137 882,"Proszę o kontakt: Piotr Michalski, tel. +48 000 137 882, e-mail piotr.michalski2659@example.test."
+RMA-000051,MARKETPLACE,MP-001613,withdrawal,RETURN,2026-10-09T12:58:43+02:00,Ewa Król,ewa.krol4058@example.test,+48 000 650 752,
+RMA-000053,MARKETPLACE,MP-001701,withdrawal,RETURN,2026-10-30T09:09:53+01:00,Adam Jankowski,adam.jankowski5006@example.test,+48 000 547 696,Kolor inny niż na zdjęciu.
+RMA-000054,MARKETPLACE,MP-001716,withdrawal,RETURN,2026-10-29T16:06:19+01:00,Paweł Dąbrowski,,+48 000 308 797,"Proszę o kontakt: Paweł Dąbrowski, tel. +48 000 308 797, e-mail ."
+RMA-000071,SHOP,SKL-100058,withdrawal,ODSTAPIENIE,2026-08-16T18:04:14+02:00,Maria Jankowska,maria.jankowska7914@example.test,+48 000 896 803,
+RMA-000072,SHOP,SKL-100061,withdrawal,ODSTAPIENIE,2026-08-20T17:48:34+02:00,Adam Kamiński,adam.kaminski4242@example.test,+48 000 789 086,
+RMA-000073,SHOP,SKL-100062,withdrawal,ODSTAPIENIE,2026-08-19T08:32:26+02:00,Natalia Malinowska,natalia.malinowska541@example.test,+48 000 651 340,
+RMA-000074,SHOP,SKL-100069,withdrawal,ODSTAPIENIE,2026-08-17T15:29:24+02:00,Paweł Kamiński,pawel.kaminski2752@example.test,+48 000 192 507,"Proszę o kontakt: Paweł Kamiński, tel. +48 000 192 507, e-mail pawel.kaminski2752@example.test."
+RMA-000075,SHOP,SKL-100091,withdrawal,ODSTAPIENIE,2026-08-20T14:42:00+02:00,Paulina Wieczorek,paulina.wieczorek9294@example.test,+48 000 102 661,Produkt nie spełnia moich oczekiwań.
+RMA-000076,SHOP,SKL-100109,withdrawal,ODSTAPIENIE,2026-08-22T17:22:00+02:00,Zofia Szymańska,zofia.szymanska7870@example.test,+48 000 705 344,Kolor inny niż na zdjęciu.
+RMA-000077,SHOP,SKL-100141,complaint,REKLAMACJA,2026-09-20T10:51:56+02:00,Grzegorz Krawczyk,grzegorz.krawczyk9957@example.test,+48 000 665 058,Ekran nie reaguje.
+RMA-000078,SHOP,SKL-100159,complaint,REKLAMACJA,2026-09-21T18:39:52+02:00,Katarzyna Wieczorek,katarzyna.wieczorek9120@example.test,+48 000 765 917,Urządzenie przestało działać.
+RMA-000079,SHOP,SKL-100164,complaint,REKLAMACJA,2026-09-04T18:39:19+02:00,Barbara Michalska,barbara.michalska241@example.test,+48 000 586 028,
+RMA-000080,SHOP,SKL-100166,withdrawal,ODSTAPIENIE,2026-08-22T09:08:31+02:00,Anna Zając,anna.zajac1839@example.test,+48 000 121 556,
+RMA-000082,SHOP,SKL-100170,withdrawal,ODSTAPIENIE,2026-08-31T17:07:01+02:00,Piotr Pawłowski,piotr.pawlowski2361@example.test,+48 000 226 662,
+RMA-000083,SHOP,SKL-100171,withdrawal,ODSTAPIENIE,2026-08-23T20:06:59+02:00,Kamil Wieczorek,kamil.wieczorek8040@example.test,+48 000 012 726,Produkt nie spełnia moich oczekiwań.
+RMA-000084,SHOP,SKL-100176,withdrawal,ODSTAPIENIE,2026-08-28T13:18:12+02:00,Rafał Stępień,rafal.stepien1954@example.test,+48 000 613 943,
+RMA-000085,SHOP,SKL-100178,withdrawal,ODSTAPIENIE,2026-09-02T18:58:58+02:00,Szymon Zając,szymon.zajac1339@example.test,+48 000 381 542,Zamówiłem omyłkowo.
+RMA-000086,SHOP,SKL-100200,withdrawal,ODSTAPIENIE,2026-08-29T18:56:24+02:00,Łukasz Dąbrowski,lukasz.dabrowski1695@example.test,+48 000 091 191,Produkt nie spełnia moich oczekiwań.
+RMA-000087,SHOP,SKL-100257,withdrawal,ODSTAPIENIE,2026-08-26T10:50:32+02:00,Krzysztof Mazur,krzysztof.mazur2754@example.test,+48 000 257 199,
+RMA-000088,SHOP,SKL-100274,withdrawal,ODSTAPIENIE,2026-09-07T19:28:39+02:00,Paulina Jaworska,paulina.jaworska7402@example.test,+48 000 324 520,
+RMA-000090,SHOP,SKL-100317,withdrawal,ODSTAPIENIE,2026-09-06T16:57:00+02:00,Paulina Michalska,paulina.michalska5083@example.test,+48 000 391 411,
+RMA-000091,SHOP,SKL-100329,withdrawal,ODSTAPIENIE,2026-09-04T14:30:18+02:00,Aleksandra Pawłowska,aleksandra.pawlowska8900@example.test,+48 000 841 639,Rezygnuję z zakupu.
+RMA-000092,SHOP,SKL-100336,withdrawal,ODSTAPIENIE,2026-09-05T21:37:46+02:00,Ewa Kowalczyk,ewa.kowalczyk2627@example.test,+48 000 907 292,
+RMA-000093,SHOP,SKL-100400,withdrawal,ODSTAPIENIE,2026-09-07T21:35:06+02:00,Justyna Dąbrowska,justyna.dabrowska7704@example.test,+48 000 758 918,"Proszę o kontakt: Justyna Dąbrowska, tel. +48 000 758 918, e-mail justyna.dabrowska7704@example.test."
+RMA-000094,SHOP,SKL-100485,complaint,REKLAMACJA,2026-09-25T16:56:31+02:00,Małgorzata Dąbrowska,malgorzata.dabrowska6891@example.test,+48 000 804 596,Nie ładuje się.
+RMA-000095,SHOP,SKL-100504,withdrawal,ODSTAPIENIE,2026-09-20T21:08:38+02:00,Filip Król,filip.krol8396@example.test,+48 000 061 215,Zamówiłem omyłkowo.
+RMA-000096,SHOP,SKL-100525,withdrawal,ODSTAPIENIE,2026-09-19T16:29:08+02:00,Małgorzata Majewska,malgorzata.majewska6595@example.test,+48 000 103 592,Zamówiłem omyłkowo.
+RMA-000097,SHOP,SKL-100527,withdrawal,ODSTAPIENIE,2026-09-19T10:23:44+02:00,Paulina Piotrowska,paulina.piotrowska6278@example.test,+48 000 526 533,
+RMA-000098,SHOP,SKL-100530,withdrawal,ODSTAPIENIE,2026-09-19T21:36:12+02:00,Marcin Wójcik,marcin.wojcik4452@example.test,+48 000 793 323,Kolor inny niż na zdjęciu.
+RMA-000099,SHOP,SKL-100535,withdrawal,ODSTAPIENIE,2026-09-17T08:08:44+02:00,Justyna Król,justyna.krol1975@example.test,+48 000 150 165,Paczka przyszła uszkodzona.
+RMA-000100,SHOP,SKL-100536,complaint,REKLAMACJA,2026-10-23T08:44:47+02:00,Adam Wiśniewski,adam.wisniewski1933@example.test,+48 000 027 721,Nie ładuje się.
+RMA-000101,SHOP,SKL-100553,withdrawal,ODSTAPIENIE,2026-09-19T15:42:38+02:00,Aleksandra Stępień,aleksandra.stepien1666@example.test,+48 000 281 605,Paczka przyszła uszkodzona.
+RMA-000103,SHOP,SKL-100579,withdrawal,ODSTAPIENIE,2026-09-17T08:20:45+02:00,Katarzyna Malinowska,katarzyna.malinowska7091@example.test,+48 000 224 862,
+RMA-000105,SHOP,SKL-100608,withdrawal,ODSTAPIENIE,2026-09-27T15:11:49+02:00,Marta Lewandowska,marta.lewandowska4371@example.test,+48 000 508 076,Rezygnuję z zakupu.
+RMA-000106,SHOP,SKL-100613,withdrawal,ODSTAPIENIE,2026-10-02T16:01:20+02:00,Andrzej Stępień,andrzej.stepien6464@example.test,+48 000 380 015,Paczka przyszła uszkodzona.
+RMA-000107,SHOP,SKL-100627,withdrawal,ODSTAPIENIE,2026-09-22T14:15:54+02:00,Optima Biuro sp. z o.o.,biuro.optimabiuro293@example.test,+48 000 307 158,
+RMA-000108,SHOP,SKL-100628,withdrawal,ODSTAPIENIE,2026-10-02T13:11:26+02:00,Barbara Pawłowska,barbara.pawlowska6751@example.test,+48 000 136 670,
+RMA-000109,SHOP,SKL-100631,withdrawal,ODSTAPIENIE,2026-09-24T09:16:22+02:00,Natalia Majewska,natalia.majewska8274@example.test,+48 000 035 591,Produkt nie spełnia moich oczekiwań.
+RMA-000110,SHOP,SKL-100639,withdrawal,ODSTAPIENIE,2026-09-23T20:29:33+02:00,Natalia Jaworska,natalia.jaworska6141@example.test,+48 000 793 442,Produkt nie spełnia moich oczekiwań.
+RMA-000111,SHOP,SKL-100676,complaint,REKLAMACJA,2026-10-22T09:48:22+02:00,Sebastian Olszewski,sebastian.olszewski676@example.test,+48 000 733 860,
+RMA-000112,SHOP,SKL-100681,withdrawal,ODSTAPIENIE,2026-10-06T14:27:13+02:00,Monika Mazur,monika.mazur6331@example.test,+48 000 142 062,Rezygnuję z zakupu.
+RMA-000113,SHOP,SKL-100713,withdrawal,ODSTAPIENIE,2026-10-09T21:13:09+02:00,Zofia Michalska,zofia.michalska3507@example.test,+48 000 149 274,Kolor inny niż na zdjęciu.
+RMA-000114,SHOP,SKL-100762,withdrawal,ODSTAPIENIE,2026-10-05T19:18:49+02:00,Marcin Kozłowski,marcin.kozlowski8178@example.test,+48 000 509 452,
+RMA-000115,SHOP,SKL-100798,withdrawal,ODSTAPIENIE,2026-10-14T15:20:54+02:00,Karolina Wiśniewska,karolina.wisniewska9590@example.test,+48 000 389 401,Paczka przyszła uszkodzona.
+RMA-000116,SHOP,SKL-100810,withdrawal,ODSTAPIENIE,2026-10-09T15:21:22+02:00,Maciej Mazur,maciej.mazur6323@example.test,+48 000 945 954,
+RMA-000117,SHOP,SKL-100820,complaint,REKLAMACJA,2026-10-26T20:41:47+01:00,Prima Solutions sp.j.,biuro.primasolutions146@example.test,+48 000 646 294,Brak dźwięku w jednej słuchawce.
+RMA-000118,SHOP,SKL-100978,withdrawal,ODSTAPIENIE,2026-10-28T11:06:26+01:00,Marcin Kamiński,marcin.kaminski79@example.test,+48 000 999 438,"Proszę o kontakt: Marcin Kamiński, tel. +48 000 999 438, e-mail marcin.kaminski79@example.test."
+RMA-000119,SHOP,SKL-101019,withdrawal,ODSTAPIENIE,2026-10-21T11:41:38+02:00,Krzysztof Jankowski,krzysztof.jankowski1979@example.test,+48 000 941 191,Rezygnuję z zakupu.
+RMA-000121,SHOP,SKL-101056,complaint,REKLAMACJA,2026-10-26T15:02:44+01:00,Dorota Michalska,dorota.michalska7616@example.test,+48 000 712 913,Ekran nie reaguje.
+ERR-RMA-B10-ORD,MARKETPLACE,MP-999999,withdrawal,RETURN,2026-10-31T09:00:00+01:00,,,,Kontrola
+ERR-RMA-B10-LINE,MARKETPLACE,MP-001002,withdrawal,RETURN,2026-10-31T09:00:00+01:00,,,,Kontrola
+ERR-RMA-B03,MARKETPLACE,MP-001003,withdrawal,RETURN,2026-10-31T09:00:00+01:00,,,,Kontrola
+ERR-RMA-MIX,MARKETPLACE,MP-001004,complaint,COMPLAINT,2026-10-31T09:00:00+01:00,,,,Kontrola
+ERR-RMA-T03,MARKETPLACE,,withdrawal,RETURN,2026-10-31T09:00:00+01:00,,,,Kontrola
+ERR-RMA-T04,MARKETPLACE,MP-001005,withdrawal,RETURN,2026-10-31T09:00:00+01:00,,,,Wersja 1
+ERR-RMA-T04,MARKETPLACE,MP-001005,withdrawal,RETURN,2026-10-31T09:00:00+01:00,,,,Wersja 2
+ERR-RMA-T05,MARKETPLACE,MP-001005,exchange_request,INNY,2026-10-31T09:00:00+01:00,,,,Kontrola
+ERR-RMA-STAT,MARKETPLACE,MP-001006,withdrawal,RETURN,2026-10-31T09:00:00+01:00,,,,Kontrola

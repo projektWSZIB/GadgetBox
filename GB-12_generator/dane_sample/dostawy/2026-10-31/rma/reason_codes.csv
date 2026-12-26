@@ -1,0 +1,17 @@
+source_system,source_code,reason_code,reason_name,is_quality
+shop,ZMIANA-ZDANIA,ZMIANA_ZDANIA,Zmiana decyzji klienta,false
+shop,NIE-PASUJE,NIEDOPASOWANIE,Produkt nie pasuje,false
+shop,NIEZGODNY-OPIS,NIEZGODNOSC_Z_OPISEM,Niezgodność z opisem,true
+shop,WADA,WADA_PRODUKTU,Wada produktu,true
+shop,USZKODZENIE-TRANSPORT,USZKODZENIE_W_TRANSPORCIE,Uszkodzenie w transporcie,true
+shop,BRAK-WADY,BRAK_WADY,Nie stwierdzono wady,false
+shop,USZKODZENIE-KLIENT,USZKODZENIE_PRZEZ_KLIENTA,Uszkodzenie przez klienta,false
+shop,ANULOWANIE,ANULOWANIE_ZAMOWIENIA,Anulowanie zamówienia,false
+marketplace,CHANGED_MIND,ZMIANA_ZDANIA,Zmiana decyzji klienta,false
+marketplace,NOT_FIT,NIEDOPASOWANIE,Produkt nie pasuje,false
+marketplace,NOT_AS_DESCRIBED,NIEZGODNOSC_Z_OPISEM,Niezgodność z opisem,true
+marketplace,DEFECTIVE,WADA_PRODUKTU,Wada produktu,true
+marketplace,DAMAGED_IN_TRANSIT,USZKODZENIE_W_TRANSPORCIE,Uszkodzenie w transporcie,true
+marketplace,NO_DEFECT_FOUND,BRAK_WADY,Nie stwierdzono wady,false
+marketplace,CUSTOMER_DAMAGE,USZKODZENIE_PRZEZ_KLIENTA,Uszkodzenie przez klienta,false
+marketplace,ORDER_CANCELLED,ANULOWANIE_ZAMOWIENIA,Anulowanie zamówienia,false

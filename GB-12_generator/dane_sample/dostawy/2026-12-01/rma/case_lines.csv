@@ -1,0 +1,5 @@
+channel_code,case_number,line_no,order_line_no,quantity,serial_number,reported_reason_code,verified_reason_code,resolution_code,fulfilment_method,reported_on,verified_on,decided_on,returned_to_sale_on,correction_net_pln
+MARKETPLACE,RMA-000055,1,3,1,,DEFECTIVE,DEFECTIVE,,none,2026-11-18,2026-12-01,,,
+SHOP,RMA-000136,1,1,1,,NIE-PASUJE,NIE-PASUJE,refund,bank_transfer,2026-11-22,2026-12-01,2026-12-01,2026-12-01,
+SHOP,RMA-000137,1,1,1,,ZMIANA-ZDANIA,ZMIANA-ZDANIA,refund,bank_transfer,2026-11-26,2026-11-30,2026-12-01,2026-11-30,
+SHOP,RMA-000138,1,1,1,SN-P-2026-11-24-45-1-1,WADA,,,none,2026-12-01,,,,

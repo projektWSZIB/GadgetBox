@@ -1,0 +1,122 @@
+{
+  "_opis": "Parametry planu sprzedaży netto ustalone przez dział finansów (dane syntetyczne). Plan nie jest liczony z wykonania: generator czyta tylko ten plik i ziarno. Cele roczne w PLN netto; FIRMA = plan całej firmy (pusty kanał, K-17), nie suma planów kanałów.",
+  "sezonowosc": [
+    0.08,
+    0.066,
+    0.07,
+    0.074,
+    0.077,
+    0.08,
+    0.073,
+    0.08,
+    0.086,
+    0.088,
+    0.117,
+    0.109
+  ],
+  "wersje": [
+    {
+      "wersja": "budzet-2024",
+      "dostawa": "2026-10-31",
+      "miesiace": [
+        "2024-12"
+      ],
+      "cele_roczne_pln": {
+        "SHOP": 23500000,
+        "MARKETPLACE": 11000000,
+        "FIRMA": 35000000
+      }
+    },
+    {
+      "wersja": "budzet-2025",
+      "dostawa": "2026-10-31",
+      "miesiace": [
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "cele_roczne_pln": {
+        "SHOP": 26000000,
+        "MARKETPLACE": 12000000,
+        "FIRMA": 39000000
+      }
+    },
+    {
+      "wersja": "budzet-2026",
+      "dostawa": "2026-10-31",
+      "miesiace": [
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "cele_roczne_pln": {
+        "SHOP": 28500000,
+        "MARKETPLACE": 13500000,
+        "FIRMA": 43000000
+      }
+    },
+    {
+      "wersja": "korekta-2026-Q3",
+      "dostawa": "2026-10-31",
+      "miesiace": [
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "cele_roczne_pln": {
+        "SHOP": 28500000,
+        "MARKETPLACE": 13500000,
+        "FIRMA": 43000000
+      },
+      "korekta": {
+        "SHOP": -0.03,
+        "MARKETPLACE": -0.06,
+        "FIRMA": -0.04
+      }
+    },
+    {
+      "wersja": "budzet-2027",
+      "dostawa": "2026-11-30",
+      "miesiace": [
+        "2027-01",
+        "2027-02",
+        "2027-03",
+        "2027-04",
+        "2027-05",
+        "2027-06",
+        "2027-07",
+        "2027-08",
+        "2027-09",
+        "2027-10",
+        "2027-11",
+        "2027-12"
+      ],
+      "cele_roczne_pln": {
+        "SHOP": 30000000,
+        "MARKETPLACE": 14500000,
+        "FIRMA": 45500000
+      }
+    }
+  ]
+}
