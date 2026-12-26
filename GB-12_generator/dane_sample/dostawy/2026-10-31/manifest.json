@@ -1,0 +1,44 @@
+{
+  "synthetic": true,
+  "generator": "GB-12",
+  "generator_version": "1.0.0",
+  "seed": 20261201,
+  "data_day": "2026-10-31",
+  "files": [
+    {
+      "path": "plan/control_cases.csv",
+      "rows": 5,
+      "sha256": "6ad618e209775583993e9b4d67c4dcece08d48b01a3074a61c716dd2a7ebac2d"
+    },
+    {
+      "path": "plan/sales_plan.csv",
+      "rows": 99,
+      "sha256": "6f003b7516813258cb977f00aef341b209506b3be3d77ecaec5c99ad7f637b8a"
+    },
+    {
+      "path": "rma/case_lines.csv",
+      "rows": 130,
+      "sha256": "3b3555fb4311b0f199d3d6723e6aed22739c82a18225c890d95cdabe448786bd"
+    },
+    {
+      "path": "rma/case_status_history.csv",
+      "rows": 437,
+      "sha256": "8aaa1ea0d38847c69d41f98bd72f25f0080f60929fcf8fdff1f8b8da002348ed"
+    },
+    {
+      "path": "rma/cases.csv",
+      "rows": 106,
+      "sha256": "25a529f8deff8ba998ba7aec554e35e7c031287ce3a5a4a9ee5261303a1ccc49"
+    },
+    {
+      "path": "rma/control_cases.csv",
+      "rows": 13,
+      "sha256": "df5a6a64a770688d54b0d54d610d10220b2fbc21faa4844fde2a1e240ffd42a5"
+    },
+    {
+      "path": "rma/reason_codes.csv",
+      "rows": 16,
+      "sha256": "3a037e38ab43a46632cc2ded7ed75f01bf148ee8f36d10dd883ed9bbe6f9271a"
+    }
+  ]
+}

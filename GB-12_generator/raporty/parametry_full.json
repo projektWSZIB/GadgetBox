@@ -1,0 +1,46 @@
+{
+  "counts": {
+    "by_type": {
+      "complaint": 1766,
+      "payment_correction": 1194,
+      "withdrawal": 4120
+    },
+    "cases": 7080,
+    "control_plan": 5,
+    "control_rma": 13,
+    "lines": 10924,
+    "partial_lines": 2299,
+    "plan_rows": 129,
+    "serial_lines": 2856
+  },
+  "deliveries": [
+    "2026-10-31",
+    "2026-11-30",
+    "2026-12-01"
+  ],
+  "gb10": {
+    "fingerprints": {
+      "dostawy/2026-10-31/manifest.json": "33c01622ec98e92d0e03eff6ececa553c49484f1e577234bf333722fc999462e",
+      "dostawy/2026-11-30/manifest.json": "10d9be16f3cb0266da70faa37c22da00de68894aef27c1dd0d3e04288956e99e",
+      "dostawy/2026-12-01/manifest.json": "f4704d9012b0ba8c9c14fe4e806e0000e11f7b68bf826ae000f926df51d26cc2",
+      "przekazanie/GB-11_zamowienia_do_paczek.csv": "ad13ffe1fcd1fa6ad452c9746d08d3440af01c928562293918ceeac7356ca657",
+      "przekazanie/GB-12_pozycje_bez_korekty.csv": "a3be10296537aa9762984b5825dd552c682e75ecfcbe6e10ed9b7809978ccdf3",
+      "przekazanie/GB-12_sprawy_do_wygenerowania.csv": "6b22afcd80b54c04ac2fc381e1e10c2a2296d51de575d30f141fe4f6121932c6"
+    },
+    "generator_version": "1.3.0",
+    "parameters": {
+      "brands": 30,
+      "end": "2026-11-30",
+      "orders": 110000,
+      "preset": "full",
+      "products": 2000,
+      "seed": 20261201,
+      "start": "2024-12-01"
+    },
+    "path": "qf"
+  },
+  "generator": "GB-12",
+  "generator_version": "1.0.0",
+  "plan_config_sha256": "16762d8ef3fd27665172ee61c41682c4ce6c7bc306c6fab085f83f008f98fb29",
+  "seed": 20261201
+}

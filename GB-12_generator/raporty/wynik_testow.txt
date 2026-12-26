@@ -1,0 +1,5 @@
+  OK   dane czyste: wszystkie kontrole zaliczone  → 37/37; spraw 140, pozycji 180
+  OK   powtarzalność: ten sam seed = identyczne pliki, inny seed = inne dane  → identyczne pliki: 24/24; inny seed zmienia 13 plików CSV
+  OK   plan niezależny od sprzedaży i krótki okres GB-10 (2026-09)  → plan identyczny przy innych danych sprzedaży=True; walidacja okresu 2026-09: 34/34
+  OK   mutacje: walidator wykrywa celowe uszkodzenia  → 16/16 wykrytych; błędne powiązanie (pozycja 99)=True; ilość ponad sprzedaną=True; nieznany kod rozstrzygnięcia=True; numer seryjny innej sztuki=True; kwota korekty płatności=True; kwota przy zwrocie sztuk=True; decyzja przed zgłoszeniem=True; zły sposób realizacji=True; brak reklamacji dla wymiany (B-07)=True; brak statusu decided=True; usunięty przypadek B-03 z control_cases=True; zmieniona kwota planu=True; brak miesiąca w wersji planu=True; ziarno null w manifeście=True; zła kwota w pliku śledzenia=True; brak danych osobowych w opisie (NFR-OBS-01)=True
+Wynik: ZALICZONY

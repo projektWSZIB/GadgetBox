@@ -1,0 +1,6 @@
+source_system,file,record_key,expected_code,description
+plan,sales_plan.csv,2026-10-15|SHOP|ERR-B11-MIESIAC,B-11,miesiąc planu inny niż pierwszy dzień miesiąca
+plan,sales_plan.csv,2026-10-01|ALLEGRO|ERR-B11-KANAL,B-11,nieznany kanał planu
+plan,sales_plan.csv,2026-10-01|SHOP|,T-03,plan bez wersji
+plan,sales_plan.csv,2026-10-01|SHOP|ERR-T04,T-04,powtórzony klucz miesiąc × kanał × wersja z inną kwotą
+plan,sales_plan.csv,2026-10-01|SHOP|ERR-T02,T-02,kwota z przecinkiem i spacją

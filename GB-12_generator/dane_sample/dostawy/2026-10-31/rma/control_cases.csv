@@ -1,0 +1,14 @@
+source_system,file,record_key,expected_code,description
+rma,cases.csv,MARKETPLACE|ERR-RMA-B10-ORD,B-10,sprawa do nieistniejącego zamówienia (błędne powiązanie ze sprzedażą)
+rma,case_lines.csv,MARKETPLACE|ERR-RMA-B10-ORD|1,B-10,pozycja sprawy do nieistniejącego zamówienia
+rma,case_lines.csv,MARKETPLACE|ERR-RMA-B10-LINE|1,B-10,pozycja 99 nie istnieje w zamówieniu MP-001002
+rma,case_lines.csv,MARKETPLACE|ERR-RMA-B03|1,B-03,zwrot 2 szt. przy sprzedanych 1
+rma,case_lines.csv,MARKETPLACE|ERR-RMA-MIX|1,B-06,kod rozstrzygnięcia spoza słownika (voucher)
+rma,case_lines.csv,MARKETPLACE|ERR-RMA-MIX|2,RZ-04,kod przyczyny WRONG_COLOR_X bez mapowania na wspólny słownik
+rma,case_lines.csv,MARKETPLACE|ERR-RMA-MIX|3,T-02,data zgłoszenia 2026-13-01 (zły typ)
+rma,case_lines.csv,MARKETPLACE|ERR-RMA-MIX|4,T-05,sposób realizacji spoza listy (voucher)
+rma,cases.csv,MARKETPLACE|ERR-RMA-T03,T-03,puste wymagane pole order_number
+rma,cases.csv,MARKETPLACE|ERR-RMA-T04,T-04,ten sam klucz sprawy dwa razy z inną treścią
+rma,cases.csv,MARKETPLACE|ERR-RMA-T05,T-05,rodzaj sprawy spoza listy (exchange_request)
+rma,case_status_history.csv,MARKETPLACE|ERR-RMA-STAT|lost_in_mail|2026-10-31T10:00:00+01:00,B-02,status sprawy spoza słownika
+rma,case_status_history.csv,MARKETPLACE|ERR-RMA-STAT|received|2026-10-31T11:00:00+01:00,RZ-08,identyczny wiersz statusu powtórzony

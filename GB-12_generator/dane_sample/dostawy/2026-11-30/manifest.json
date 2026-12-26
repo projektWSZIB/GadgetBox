@@ -1,0 +1,34 @@
+{
+  "synthetic": true,
+  "generator": "GB-12",
+  "generator_version": "1.0.0",
+  "seed": 20261201,
+  "data_day": "2026-11-30",
+  "files": [
+    {
+      "path": "plan/sales_plan.csv",
+      "rows": 36,
+      "sha256": "7089d9123423911ca6e0403c0963503e3e4ef6f231fb829af0b87c080846106c"
+    },
+    {
+      "path": "rma/case_lines.csv",
+      "rows": 65,
+      "sha256": "806182ddb2051d761cdb15e0110db618277d773cf2e42b670b2141d554c3cede"
+    },
+    {
+      "path": "rma/case_status_history.csv",
+      "rows": 184,
+      "sha256": "99ddd2a049552d1045efb545bf1f429b68dfa3954a8f26a8cb2e6212031eef58"
+    },
+    {
+      "path": "rma/cases.csv",
+      "rows": 42,
+      "sha256": "48837930df588dc499fa099b5dfc84fef1393e55161b60c78e6ea4c6be033829"
+    },
+    {
+      "path": "rma/reason_codes.csv",
+      "rows": 0,
+      "sha256": "19fce6b19c61ef18126dfb43549c12c94c56874e9b3012a3ac859ce009b52cf0"
+    }
+  ]
+}
