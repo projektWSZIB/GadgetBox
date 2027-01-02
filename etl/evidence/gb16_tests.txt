@@ -1,0 +1,170 @@
+== Lint i testy jednostkowe
+commit: e03623c713c9c12e1482fe26d7633defd7d9d428
+== ruff
+All checks passed!
+== actionlint
+actionlint: OK
+== unittest (GB16_GB11_SAMPLE = próbka GB-11 z PR #10 fceecb9)
+test_contract_block_matches_registry (etl.tests.test_gb16.ControlSqlTests.test_contract_block_matches_registry) ... ok
+test_sections_are_single_statements (etl.tests.test_gb16.ControlSqlTests.test_sections_are_single_statements) ... ok
+test_broken_row_with_same_key_rejects_both (etl.tests.test_gb16.CsvRuleTests.test_broken_row_with_same_key_rejects_both) ... ok
+test_conflict_independent_of_order (etl.tests.test_gb16.CsvRuleTests.test_conflict_independent_of_order) ... ok
+test_identical_duplicates_accepted (etl.tests.test_gb16.CsvRuleTests.test_identical_duplicates_accepted) ... ok
+test_plan_empty_channel_is_key (etl.tests.test_gb16.CsvRuleTests.test_plan_empty_channel_is_key) ... ok
+test_polish_and_quotes_roundtrip (etl.tests.test_gb16.CsvRuleTests.test_polish_and_quotes_roundtrip) ... ok
+test_rma_rules (etl.tests.test_gb16.CsvRuleTests.test_rma_rules) ... ok
+test_stock_scope_and_day (etl.tests.test_gb16.CsvRuleTests.test_stock_scope_and_day) ... ok
+test_typed_composite_key_conflict (etl.tests.test_gb16.CsvRuleTests.test_typed_composite_key_conflict) ... ok
+test_sample_control_cases (etl.tests.test_gb16.Gb11SampleTests.test_sample_control_cases) ... ok
+test_empty_file_and_trailing_newline (etl.tests.test_gb16.JsonlTests.test_empty_file_and_trailing_newline) ... ok
+test_errors_per_record (etl.tests.test_gb16.JsonlTests.test_errors_per_record) ... ok
+test_invalid_utf8_line_only (etl.tests.test_gb16.JsonlTests.test_invalid_utf8_line_only) ... ok
+test_money_as_number_rejected_and_decimal_kept (etl.tests.test_gb16.JsonlTests.test_money_as_number_rejected_and_decimal_kept) ... ok
+test_typed_key_conflict_jsonl (etl.tests.test_gb16.JsonlTests.test_typed_key_conflict_jsonl) ... ok
+test_types_and_nulls (etl.tests.test_gb16.JsonlTests.test_types_and_nulls) ... ok
+test_big_fixture_stock_files_keep_their_warehouse (etl.tests.test_gb16.ManifestTests.test_big_fixture_stock_files_keep_their_warehouse) ... ok
+test_csv_bad_encoding_fails_file (etl.tests.test_gb16.ManifestTests.test_csv_bad_encoding_fails_file) ... ok
+test_file_changed_after_preflight (etl.tests.test_gb16.ManifestTests.test_file_changed_after_preflight) ... ok
+test_hash_count_duplicate_path (etl.tests.test_gb16.ManifestTests.test_hash_count_duplicate_path) ... ok
+test_invalid_warehouse_file_name (etl.tests.test_gb16.ManifestTests.test_invalid_warehouse_file_name) ... ok
+test_metadata (etl.tests.test_gb16.ManifestTests.test_metadata) ... ok
+test_missing_declared_file_is_t06 (etl.tests.test_gb16.ManifestTests.test_missing_declared_file_is_t06) ... ok
+test_missing_required_column_t01 (etl.tests.test_gb16.ManifestTests.test_missing_required_column_t01) ... ok
+test_path_escape_and_undeclared (etl.tests.test_gb16.ManifestTests.test_path_escape_and_undeclared) ... ok
+test_records_use_verified_bytes (etl.tests.test_gb16.ManifestTests.test_records_use_verified_bytes) ... ok
+test_synthetic_false_and_missing_manifest (etl.tests.test_gb16.ManifestTests.test_synthetic_false_and_missing_manifest) ... ok
+test_unknown_generator (etl.tests.test_gb16.ManifestTests.test_unknown_generator) ... ok
+test_valid_gb11_and_gb12 (etl.tests.test_gb16.ManifestTests.test_valid_gb11_and_gb12) ... ok
+test_wrong_owner (etl.tests.test_gb16.ManifestTests.test_wrong_owner) ... ok
+test_enums (etl.tests.test_gb16.RegistryTests.test_enums) ... ok
+test_formats_and_owners (etl.tests.test_gb16.RegistryTests.test_formats_and_owners) ... ok
+test_gb16_mapping (etl.tests.test_gb16.RegistryTests.test_gb16_mapping) ... ok
+test_keys (etl.tests.test_gb16.RegistryTests.test_keys) ... ok
+test_stock_pattern_any_number_of_warehouses (etl.tests.test_gb16.RegistryTests.test_stock_pattern_any_number_of_warehouses) ... ok
+test_unknown_files_rejected (etl.tests.test_gb16.RegistryTests.test_unknown_files_rejected) ... ok
+test_conflicting_amount_rejects_all_in_any_order (etl.tests.test_gb16.SemanticDuplicateTests.test_conflicting_amount_rejects_all_in_any_order) ... ok
+test_equivalent_timestamps_and_null_versus_missing (etl.tests.test_gb16.SemanticDuplicateTests.test_equivalent_timestamps_and_null_versus_missing) ... ok
+test_identical_duplicate_is_accepted (etl.tests.test_gb16.SemanticDuplicateTests.test_identical_duplicate_is_accepted) ... ok
+test_integer_with_leading_zero_is_same_key_and_content (etl.tests.test_gb16.SemanticDuplicateTests.test_integer_with_leading_zero_is_same_key_and_content) ... ok
+test_zero_and_negative_zero_are_identical (etl.tests.test_gb16.SemanticDuplicateTests.test_zero_and_negative_zero_are_identical) ... ok
+test_big_fixture_stock_files_keep_their_warehouse (etl.tests.test_gb16.StrictManifestTests.test_big_fixture_stock_files_keep_their_warehouse) ... ok
+test_csv_bad_encoding_fails_file (etl.tests.test_gb16.StrictManifestTests.test_csv_bad_encoding_fails_file) ... ok
+test_duplicate_file_entry_keys_are_t06 (etl.tests.test_gb16.StrictManifestTests.test_duplicate_file_entry_keys_are_t06) ... ok
+test_duplicate_metadata_keys_are_t06 (etl.tests.test_gb16.StrictManifestTests.test_duplicate_metadata_keys_are_t06) ... ok
+test_duplicate_synthetic_in_any_order_is_t07 (etl.tests.test_gb16.StrictManifestTests.test_duplicate_synthetic_in_any_order_is_t07) ... ok
+test_file_changed_after_preflight (etl.tests.test_gb16.StrictManifestTests.test_file_changed_after_preflight) ... ok
+test_file_error_keeps_declared_files (etl.tests.test_gb16.StrictManifestTests.test_file_error_keeps_declared_files) ... ok
+test_forbidden_constants_in_metadata_are_t06 (etl.tests.test_gb16.StrictManifestTests.test_forbidden_constants_in_metadata_are_t06) ... ok
+test_hash_count_duplicate_path (etl.tests.test_gb16.StrictManifestTests.test_hash_count_duplicate_path) ... ok
+test_invalid_json_and_bom_are_t07 (etl.tests.test_gb16.StrictManifestTests.test_invalid_json_and_bom_are_t07) ... ok
+test_invalid_warehouse_file_name (etl.tests.test_gb16.StrictManifestTests.test_invalid_warehouse_file_name) ... ok
+test_metadata (etl.tests.test_gb16.StrictManifestTests.test_metadata) ... ok
+test_missing_declared_file_is_t06 (etl.tests.test_gb16.StrictManifestTests.test_missing_declared_file_is_t06) ... ok
+test_missing_required_column_t01 (etl.tests.test_gb16.StrictManifestTests.test_missing_required_column_t01) ... ok
+test_path_escape_and_undeclared (etl.tests.test_gb16.StrictManifestTests.test_path_escape_and_undeclared) ... ok
+test_records_use_verified_bytes (etl.tests.test_gb16.StrictManifestTests.test_records_use_verified_bytes) ... ok
+test_synthetic_false_and_missing_manifest (etl.tests.test_gb16.StrictManifestTests.test_synthetic_false_and_missing_manifest) ... ok
+test_synthetic_must_be_boolean_true (etl.tests.test_gb16.StrictManifestTests.test_synthetic_must_be_boolean_true) ... ok
+test_unknown_generator (etl.tests.test_gb16.StrictManifestTests.test_unknown_generator) ... ok
+test_unknown_or_missing_keys_and_types_are_t06 (etl.tests.test_gb16.StrictManifestTests.test_unknown_or_missing_keys_and_types_are_t06) ... ok
+test_valid_gb11_and_gb12 (etl.tests.test_gb16.StrictManifestTests.test_valid_gb11_and_gb12) ... ok
+test_wrong_owner (etl.tests.test_gb16.StrictManifestTests.test_wrong_owner) ... ok
+test_extreme_timestamp_rejects_only_its_record (etl.tests.test_gb16.TimestampRobustnessTests.test_extreme_timestamp_rejects_only_its_record) ... ok
+test_invalid_values_are_t02_not_exceptions (etl.tests.test_gb16.TimestampRobustnessTests.test_invalid_values_are_t02_not_exceptions) ... ok
+test_utc_normalization_crosses_day_year_and_leap_day (etl.tests.test_gb16.TimestampRobustnessTests.test_utc_normalization_crosses_day_year_and_leap_day) ... ok
+test_valid_values_never_raise (etl.tests.test_gb16.TimestampRobustnessTests.test_valid_values_never_raise) ... ok
+test_money_precision (etl.tests.test_gb16.TypeTests.test_money_precision) ... ok
+test_offsets (etl.tests.test_gb16.TypeTests.test_offsets) ... ok
+test_typed_equivalence (etl.tests.test_gb16.TypeTests.test_typed_equivalence) ... ok
+test_failed_delivery_lists_declared_files (etl.tests.test_gb16.ValidateSummaryTests.test_failed_delivery_lists_declared_files) ... ok
+test_fixture_with_rejects_is_not_a_delivery_failure (etl.tests.test_gb16.ValidateSummaryTests.test_fixture_with_rejects_is_not_a_delivery_failure) ... ok
+test_real_gb11_sample (etl.tests.test_gb16.ValidateSummaryTests.test_real_gb11_sample) ... ok
+test_missing_source_is_skipped (etl.tests.test_gb16.VolumeVerdictTests.test_missing_source_is_skipped) ... ok
+test_changed_after_preflight (etl.tests.test_import.ManifestTests.test_changed_after_preflight) ... ok
+test_fixture (etl.tests.test_import.ManifestTests.test_fixture) ... ok
+test_manifest_count (etl.tests.test_import.ManifestTests.test_manifest_count) ... ok
+test_negatives (etl.tests.test_import.ManifestTests.test_negatives) ... ok
+test_path_escape (etl.tests.test_import.ManifestTests.test_path_escape) ... ok
+test_sample (etl.tests.test_import.ManifestTests.test_sample) ... ok
+test_business_not_technical (etl.tests.test_import.ValidationTests.test_business_not_technical) ... ok
+test_conflict (etl.tests.test_import.ValidationTests.test_conflict) ... ok
+test_contract_ddl (etl.tests.test_import.ValidationTests.test_contract_ddl) ... ok
+test_empty (etl.tests.test_import.ValidationTests.test_empty) ... ok
+test_enum (etl.tests.test_import.ValidationTests.test_enum) ... ok
+test_good_and_repeat (etl.tests.test_import.ValidationTests.test_good_and_repeat) ... ok
+test_marketplace_customer_required (etl.tests.test_import.ValidationTests.test_marketplace_customer_required) ... ok
+test_type (etl.tests.test_import.ValidationTests.test_type) ... ok
+test_types (etl.tests.test_import.ValidationTests.test_types) ... ok
+test_wrong_width (etl.tests.test_import.ValidationTests.test_wrong_width) ... ok
+C: import trzech dostaw GB-10 v1.3.0 (regresja GB-14) z rozliczeniem. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+B/G: rzeczywiste dostawy przykładowe GB-11: scope_code, liczności, przypadki kontrolne. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+B: wszystkie 18 tabel GB-16, metadane pochodzenia, NULL kontra zero. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+A/D/G: kody T-02–T-05 w reject_log z kluczem, numerem wiersza i plikiem. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+E: manifest, plik, różne dni, puste pliki, wiele plików stanów. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+E: kontrolowana awaria po zapisie części plików wieloźródłowego manifestu. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+D: T-01/T-06/T-07 i błędy bez kodu: failed, diagnostyka, bez fikcyjnej dostawy. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+E: zerwanie połączenia w transakcji danych; przebieg running zamknięty przy ponowieniu. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+E: fizyczne przerwanie procesu importu w trakcie COPY i ponowienie. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+E: dwa równoległe importy tej samej dostawy: jeden zapis, jeden no-op. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+B: gb_loader zapisuje tylko staging; nie zmienia ani nie usuwa wczytanych wierszy. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+DEF-GB16-02: niejednoznaczny lub uszkodzony manifest nie tworzy delivery, load_file ani danych. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+DEF-GB16-03 i 05: 0.00/-0.00 przyjęte, konflikt T-04 w każdej kolejności, skrajne czasy bez awarii. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+DEF-GB16-06: preflight, przed plikami, przed COPY, w trakcie COPY i ponowienie. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+DEF-GB16-07: przypadek kontrolny pasuje tylko do pliku, magazynu, przebiegu i dostawy. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+DEF-GB16-07: S1/S2 wykrywają osierocone pozycje, brak paczki i zły kanał zamówienia. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+Pkt 10: identyczne pliki w innym dniu, innym magazynie i innym pliku tego samego źródła. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+AC1: import nie zasila core ani mart. ... skipped 'Ustaw GB16_INTEGRATION=1 i konfigurację libpq bazy testowej.'
+Ran 109 tests in 6.841s
+OK (skipped=18)
+
+== Testy integracyjne PostgreSQL 17.12 (wszystkie migracje 001-011)
+commit: e03623c713c9c12e1482fe26d7633defd7d9d428 (zmiany robocze: tylko etl/README.md)
+C: import trzech dostaw GB-10 v1.3.0 (regresja GB-14) z rozliczeniem. ... ok
+B/G: rzeczywiste dostawy przykładowe GB-11: scope_code, liczności, przypadki kontrolne. ... ok
+B: wszystkie 18 tabel GB-16, metadane pochodzenia, NULL kontra zero. ... ok
+A/D/G: kody T-02–T-05 w reject_log z kluczem, numerem wiersza i plikiem. ... ok
+E: manifest, plik, różne dni, puste pliki, wiele plików stanów. ... ok
+E: kontrolowana awaria po zapisie części plików wieloźródłowego manifestu. ... ok
+D: T-01/T-06/T-07 i błędy bez kodu: failed, diagnostyka, bez fikcyjnej dostawy. ... ok
+E: zerwanie połączenia w transakcji danych; przebieg running zamknięty przy ponowieniu. ... ok
+E: fizyczne przerwanie procesu importu w trakcie COPY i ponowienie. ... ok
+E: dwa równoległe importy tej samej dostawy: jeden zapis, jeden no-op. ... ok
+B: gb_loader zapisuje tylko staging; nie zmienia ani nie usuwa wczytanych wierszy. ... ok
+DEF-GB16-02: niejednoznaczny lub uszkodzony manifest nie tworzy delivery, load_file ani danych. ... ok
+DEF-GB16-03 i 05: 0.00/-0.00 przyjęte, konflikt T-04 w każdej kolejności, skrajne czasy bez awarii. ... ok
+DEF-GB16-06: preflight, przed plikami, przed COPY, w trakcie COPY i ponowienie. ... ok
+DEF-GB16-07: przypadek kontrolny pasuje tylko do pliku, magazynu, przebiegu i dostawy. ... ok
+DEF-GB16-07: S1/S2 wykrywają osierocone pozycje, brak paczki i zły kanał zamówienia. ... ok
+Pkt 10: identyczne pliki w innym dniu, innym magazynie i innym pliku tego samego źródła. ... ok
+AC1: import nie zasila core ani mart. ... ok
+Ran 18 tests in 57.470s
+OK
+
+== Test odbiorowy GB-14 (nowa baza gadgetbox_gb14_retest)
+commit: e03623c713c9c12e1482fe26d7633defd7d9d428
+OK: Osobna baza testowa GB-14
+OK: Pusta strefa docelowa (brak przebiegów)
+OK: Puste tabele zamówień i pozycji
+OK: gb_loader bez dostępu core/mart
+OK: gb_reader bez dostępu staging
+OK: Kontrolowana awaria importu
+OK: Rollback manifestu, plików i danych
+OK: Zachowano failed po rollback
+OK: Ponowienie po awarii zakończone sukcesem
+OK: Zamówienia: 2 = 2 + 0
+OK: Pozycje: 4 = 3 + 1
+OK: Wszystkie liczności są zgodne
+OK: Odrzucona pozycja ma klucz, run_id i powód T-02
+OK: W staging są 3 poprawne pozycje
+OK: Wczytano przypadek kontrolny
+OK: Identyczne klucze i wartości źródło/staging
+OK: Ten sam manifest jest no-op
+OK: Odrzucenie dostawy T-01
+OK: Brak częściowego zapisu T-01
+OK: Odrzucenie dostawy T-06
+OK: Brak częściowego zapisu T-06
+OK: Odrzucenie dostawy T-07
+OK: Brak częściowego zapisu T-07
+OK: Rola demonstracji gb_transform
+OK: Demo GB-15: 2 zamówienia, 180,00 PLN
+PASS. run_id: 2 Raport: data\retest\gb14_acceptance\acceptance.json

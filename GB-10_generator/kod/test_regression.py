@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Testy regresyjne GB-10 (defekty DEF-01..DEF-12 z przeglądu Ownera projektu).
+Testy regresyjne GB-10 (DEF-01..DEF-12 oraz DEF-GB10-13..17).
 
 Każdy test generuje próbkę do katalogu tymczasowego, w razie potrzeby celowo psuje dostawę
 (i przelicza manifest, żeby błąd nie był maskowany przez T-06), a potem sprawdza, czy walidator
 reaguje tak, jak powinien. Użycie: python test_regression.py   (kod wyjścia 0 = wszystkie zaliczone)
 """
 import csv
+import contextlib
+import io
 import hashlib
 import json
 import os
@@ -365,6 +367,190 @@ def t_def14(base):
     return all(ok for _, ok in results), "; ".join(f"{name}={ok}" for name, ok in results)
 
 
+def _with_mutation(paths, mutate, check_fn):
+    """Przywróć dokładne bajty wszystkich plików po każdej mutacji."""
+    originals = {}
+    for path in paths:
+        with open(path, "rb") as f:
+            originals[path] = f.read()
+    try:
+        mutate()
+        return check_fn()
+    finally:
+        for path, content in originals.items():
+            with open(path, "wb") as f:
+                f.write(content)
+
+
+def _cost_path(out):
+    return os.path.join(out, "przekazanie", "GB-11_koszty_sku.csv")
+
+
+def _fail_detail(out, fragment, detail):
+    rep, _ = verify_contract.run(out)
+    return any(not ok and fragment in desc and detail in msg for _, desc, ok, msg in rep.rows)
+
+
+def t_def15(base):
+    """Zduplikowany nagłówek i nadmiarowe pole odrzucane przed parsowaniem pandas."""
+    out = gen(base, "def15")
+    p = _cost_path(out)
+    h, data = rows(p)
+
+    def duplicate_header():
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(h + ["unit_cost_net_pln"])
+            w.writerows([[r[k] for k in h] + ["-99.99"] for r in data])
+
+    def extra_field():
+        with open(p, "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(h)
+            w.writerow([data[0][k] for k in h] + ["-99.99"])
+            w.writerows([[r[k] for k in h] for r in data[1:]])
+
+    results = []
+    for name, mutate, detail in [("duplikat kolumny", duplicate_header, "zduplikowane kolumny"),
+                                 ("nadmiarowe pole", extra_field, "pól zamiast")]:
+        results.append((name, _with_mutation([p], mutate,
+                        lambda: _fail_detail(out, "GB-11_koszty_sku.csv: plik", detail))))
+    return all(ok for _, ok in results), "; ".join(f"{n}={ok}" for n, ok in results)
+
+
+def t_def16(base):
+    """Integralność obu wzorców i walidacja kluczy nawet po przeliczeniu manifestu."""
+    out = gen(base, "def16")
+    model_dir = os.path.join(out, "model_wewnetrzny")
+    hist = os.path.join(model_dir, "erp_cost_history.csv")
+    skus = os.path.join(model_dir, "skus.csv")
+    manifest = os.path.join(model_dir, "manifest.json")
+    handoff = _cost_path(out)
+
+    def change_manifest(change):
+        with open(manifest, encoding="utf-8") as f:
+            m = json.load(f)
+        change(m)
+        with open(manifest, "w", encoding="utf-8") as f:
+            json.dump(m, f, ensure_ascii=False, indent=2)
+
+    def update_hash_and_count(path):
+        with open(path, "rb") as f:
+            raw = f.read()
+        name = os.path.basename(path)
+
+        def change(m):
+            m["sha256"][name] = hashlib.sha256(raw).hexdigest()
+            m["row_counts"][name] = len(rows(path)[1])
+
+        change_manifest(change)
+
+    def duplicate_history(rehash=False):
+        h, data = rows(hist)
+        write(hist, h, data + [data[0]])
+        if rehash:
+            update_hash_and_count(hist)
+
+    def coordinated_change():
+        h, data = rows(hist)
+        row = data[0]
+        code = next(r["sku_code"] for r in rows(skus)[1] if r["sku_id"] == row["sku_id"])
+        hh, hand = rows(handoff)
+        target = next(r for r in hand if r["sku_code"] == code and r["valid_from"] == row["valid_from"])
+        changed = "0.01" if row["unit_cost_net"] != "0.01" else "0.02"
+        row["unit_cost_net"] = target["unit_cost_net_pln"] = changed
+        write(hist, h, data)
+        write(handoff, hh, hand)
+
+    def changed_sku():
+        h, data = rows(skus)
+        data[0]["variant_name"] += "-QA"
+        write(skus, h, data)
+
+    def unknown_reference():
+        h, data = rows(hist)
+        data[0]["sku_id"] = "QA-UNKNOWN-ID"
+        write(hist, h, data)
+        update_hash_and_count(hist)
+
+    def duplicate_sku_id():
+        h, data = rows(skus)
+        data[1]["sku_id"] = data[0]["sku_id"]
+        write(skus, h, data)
+        update_hash_and_count(skus)
+
+    cases = [
+        ("duplikat historii, stary SHA", duplicate_history, "erp_cost_history.csv: integralność", "SHA-256"),
+        ("zmiana historii i przekazania", coordinated_change, "erp_cost_history.csv: integralność", "SHA-256"),
+        ("zmiana katalogu SKU", changed_sku, "skus.csv: integralność", "SHA-256"),
+        ("błędna liczność historii", lambda: change_manifest(
+            lambda m: m["row_counts"].__setitem__("erp_cost_history.csv", 0)),
+         "erp_cost_history.csv: integralność", "liczność z manifestu"),
+        ("duplikat historii, nowy SHA", lambda: duplicate_history(True), "klucze wzorca kosztów", "duplikaty kosztów: 2"),
+        ("nieznany sku_id, nowy SHA", unknown_reference, "klucze wzorca kosztów", "QA-UNKNOWN-ID"),
+        ("duplikat sku_id, nowy SHA", duplicate_sku_id, "klucze wzorca kosztów", "błędne klucze SKU: True"),
+    ]
+    results = []
+    for name, mutate, fragment, detail in cases:
+        results.append((name, _with_mutation([hist, skus, manifest, handoff], mutate,
+                        lambda: _fail_detail(out, fragment, detail))))
+    return all(ok for _, ok in results), "; ".join(f"{n}={ok}" for n, ok in results)
+
+
+def t_def17(base):
+    """Uszkodzone wejście kończy się kodem 1 i raportem, a nie tracebackiem."""
+    out = gen(base, "def17")
+    p = _cost_path(out)
+    model = os.path.join(out, "model_wewnetrzny")
+    hist = os.path.join(model, "erp_cost_history.csv")
+    manifest = os.path.join(model, "manifest.json")
+    day = sorted(os.listdir(os.path.join(out, "dostawy")))[0]
+    delivery = os.path.join(out, "dostawy", day, "manifest.json")
+    report = os.path.join(base, "def17_report.md")
+
+    def remove_column(col):
+        h, data = rows(p)
+        h.remove(col)
+        write(p, h, [{k: r[k] for k in h} for r in data])
+
+    def broken_parameters():
+        with open(manifest, encoding="utf-8") as f:
+            m = json.load(f)
+        m["parameters"] = ["invalid"]
+        with open(manifest, "w", encoding="utf-8") as f:
+            json.dump(m, f)
+
+    def broken_json(path):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("{invalid json")
+
+    def cli_fails(fragment):
+        if os.path.exists(report):
+            os.remove(report)
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = verify_contract.main([out, "--raport", report])
+        if rc != 1 or not os.path.isfile(report):
+            return False
+        with open(report, encoding="utf-8") as f:
+            return any(fragment in line and "✘" in line for line in f)
+
+    cases = [
+        ("brak has_receipts", lambda: remove_column("has_receipts"), "GB-11_koszty_sku.csv: plik"),
+        ("brak sku_code", lambda: remove_column("sku_code"), "GB-11_koszty_sku.csv: plik"),
+        ("brak pliku przekazania", lambda: os.remove(p), "GB-11_koszty_sku.csv: plik"),
+        ("brak historii", lambda: os.remove(hist), "erp_cost_history.csv: integralność"),
+        ("brak manifestu modelu", lambda: os.remove(manifest), "manifest modelu wewnętrznego"),
+        ("parametry nie są obiektem", broken_parameters, "manifest modelu wewnętrznego"),
+        ("błędny JSON modelu", lambda: broken_json(manifest), "manifest modelu wewnętrznego"),
+        ("błędny JSON dostawy", lambda: broken_json(delivery), 'manifest z "synthetic"'),
+    ]
+    results = []
+    for name, mutate, fragment in cases:
+        results.append((name, _with_mutation([p, hist, manifest, delivery], mutate,
+                        lambda: cli_fails(fragment))))
+    return all(ok for _, ok in results), "; ".join(f"{n}={ok}" for n, ok in results)
+
+
 def t_customer_ref(base):
     out = gen(base, "gb14_marketplace")
     day = os.path.join(out, "dostawy", min(os.listdir(os.path.join(out, "dostawy"))))
@@ -397,6 +583,9 @@ TESTS = [("dane czyste: wszystkie kontrole zaliczone", t_clean),
          ("DEF-12: obowiązkowość, format i unikalność RMA", t_def12),
          ("DEF-GB10-13: walidacja pliku kosztów dla GB-11 (M01, M03 i pokrewne)", t_def13),
          ("DEF-GB10-14: ziarno w manifeście dostawy (M02 i pokrewne)", t_def14),
+         ("DEF-GB10-15: niejednoznaczny nagłówek i rekord CSV", t_def15),
+         ("DEF-GB10-16: integralność i klucze wzorca kosztów", t_def16),
+         ("DEF-GB10-17: kontrolowane odrzucanie uszkodzonego wejścia", t_def17),
          ("FR-01: alokacja rabatu koszyka (generator = walidator)", t_fr01),
          ("T-06: zmieniony plik bez przeliczenia manifestu", t_t06)]
 

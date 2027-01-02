@@ -23,11 +23,15 @@ Projekt logiczny zapisałem od razu jako migracje SQL dla PostgreSQL 17: schemat
 | [`db/migrations/005_core_kalendarz.sql`](../../db/migrations/005_core_kalendarz.sql) | `core.calendar_day` na lata 2024–2027 ze świętami w Polsce oraz funkcja `core.easter_sunday` |
 | [`db/migrations/006_mart.sql`](../../db/migrations/006_mart.sql) | 9 wymiarów z rekordami specjalnymi, 14 faktów, `security_user_category`, widok `source_completeness`, indeksy |
 | [`db/migrations/007_uprawnienia_i_rls.sql`](../../db/migrations/007_uprawnienia_i_rls.sql) | uprawnienia ról w strefach, kolumny bez kosztów dla marketingu, polityki RLS dla kategorii |
+| [`db/migrations/012_gb14_occurrence.sql`](../../db/migrations/012_gb14_occurrence.sql) | GB-14: trwały rejestr wystąpień plików (`load_file_occurrence`), także pominiętych kopii, liczniki pominięć oraz właściciel przebiegu |
+| [`db/migrations/013_integralnosc_sztuk_seryjnych_gb09.sql`](../../db/migrations/013_integralnosc_sztuk_seryjnych_gb09.sql) | GB-09: reguły jakości J-39 i J-40 w `core.quality_check()`, bez zmiany struktury tabel |
 | [`db/checks/t_gb13_schemat.sql`](../../db/checks/t_gb13_schemat.sql) | test schematu z 45 sprawdzeniami; działa w transakcji zakończonej `ROLLBACK` |
 
 Stary plik `001_model_startowy.sql` z GB-06 usunąłem, bo nowe migracje go zastępują. Jest dostępny w historii Git.
 
-Po wykonaniu migracji baza ma 46 tabel w staging (402 kolumny), 38 w core, 24 tabele i 1 widok w mart, 16 polityk RLS i 155 indeksów w core i mart (154 do migracji 010, w migracji 011 doszedł indeks pozycji sprzedaży po zamówieniu).
+Po wykonaniu migracji 001–013 baza ma 47 tabel w staging (46 tabel i 402 kolumny do migracji 011), 38 w core, 24 tabele i 1 widok w mart, 16 polityk RLS i 155 indeksów w core i mart (154 do migracji 010, w migracji 011 doszedł indeks pozycji sprzedaży po zamówieniu).
+
+Migracja 012 nie zmienia modelu core ani mart. Zachowuje unikatowość fizycznej treści pliku po źródle i SHA-256, a każde zadeklarowane wystąpienie rejestruje przez `delivery_id`, `file_name`, `run_id` i `load_file_id`. Bilans importu pozostaje `rows_read = rows_accepted + rows_rejected`; liczność manifestu to `rows_read + rows_skipped`. Pominięta kopia (również pusta) wymaga potwierdzenia kompletności przed publikacją. Szczegóły: [GB-14](../../etl/QA-GB-14.md).
 
 ## Decyzje projektu fizycznego
 

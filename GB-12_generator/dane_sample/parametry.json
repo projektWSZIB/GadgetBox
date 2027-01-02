@@ -42,5 +42,6 @@
   "generator": "GB-12",
   "generator_version": "1.0.1",
   "plan_config_sha256": "16762d8ef3fd27665172ee61c41682c4ce6c7bc306c6fab085f83f008f98fb29",
-  "seed": 20261201
+  "seed": 20261201,
+  "serial_source": "GB-11 PR10 cb60afd layout"
 }

@@ -32,5 +32,12 @@ z parametrem run_id i rolą gb_transform.
 - [Zapytania kontrolne](tests/verify_gb14.sql)
 - [SQL demonstracyjny](tests/demo_gb15.sql)
 
-Demonstracja dotyczy próbki kontrolnej ze staging.
-Nie jest docelowym raportem z mart.
+Demonstracja dotyczy wyłącznie próbki kontrolnej ze staging
+(`demo_gb15.sql`). Nie jest docelowym raportem z mart ani demonstracją
+rzeczywistych dostaw generatora GB-10.
+
+Dla niezależnego retestu GB-15 na dostawach GB-10 korzystaj z
+[prototypu GB-15 oraz instrukcji QA](tests/README.md).
+Wymagany jest odrębny zakres `RunIds` oraz `StatusRunIds` odczytany
+z faktycznego raportu importu. Wynik 2/180 PLN z próbki nie zastępuje
+uzgodnienia rzeczywistej pary zamówień 179,97 PLN i pełnej populacji.

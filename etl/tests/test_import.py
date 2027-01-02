@@ -1,15 +1,14 @@
 """Testy niezależne od bazy, standardowy unittest."""
-import csv
 import json
 import re
 import tempfile
 import unittest
 from pathlib import Path
 
-from etl.config.contracts import CONTRACTS
-from etl.extract.delivery import DeliveryError, inspect_delivery, read_csv, sha256
-from etl.tests.fixture import make_fixture, ORDER_A
-from etl.validation.technical import validate, valid
+from etl.config.contracts import CONTRACTS, all_contracts
+from etl.extract.delivery import DeliveryError, inspect_delivery, read_csv
+from etl.tests.fixture import ORDER_A, make_fixture
+from etl.validation.technical import valid, validate
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE = ROOT / "GB-10_generator/dane_sample"
@@ -79,8 +78,11 @@ class ValidationTests(unittest.TestCase):
     def test_contract_ddl(self):
         ddl = (ROOT / "db/migrations/003_staging_zrodla.sql").read_text(encoding="utf-8")
         ddl += (ROOT / "db/migrations/002_staging_rejestr.sql").read_text(encoding="utf-8")
-        self.assertEqual(sum(not p.endswith("control_cases.csv") for p in CONTRACTS), 22)
-        for path, spec in CONTRACTS.items():
+        # GB-14: 22 typy plików GB-10; GB-16 dodaje 18 typów (stany jako wzorzec).
+        self.assertEqual(sum(not p.endswith("control_cases.csv") and s.generators == ("GB-10",)
+                             for p, s in CONTRACTS.items()), 22)
+        self.assertEqual(sum(not p.endswith("control_cases.csv") for p in all_contracts()), 40)
+        for path, spec in all_contracts().items():
             with self.subTest(path=path):
                 match = re.search(r"CREATE TABLE IF NOT EXISTS staging\." + spec.table + r" \((.*?)\n\);",
                                   ddl, flags=re.S)

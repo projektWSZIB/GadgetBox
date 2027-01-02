@@ -190,7 +190,7 @@ UNION ALL
 SELECT 99802, sku_id, 'T8-SN-2', 90011 FROM core.sales_order_line WHERE order_line_id = 90011;
 
 \echo '--- Dane demo'
-SELECT pg_temp.expect(count(*) = 43 AND sum(violations) = 0, 'dane demo: 43 kontrole, 0 naruszeń') FROM core.quality_check();
+SELECT pg_temp.expect(count(*) = 45 AND sum(violations) = 0, 'dane demo: 45 kontroli, 0 naruszeń') FROM core.quality_check();
 
 \echo '--- DEF-RT05: korekta płatności (TC-51)'
 SELECT pg_temp.publishes($$SELECT pg_temp.korekta_platnosci_3001(10.00, -10.00)$$,

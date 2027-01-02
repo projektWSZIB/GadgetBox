@@ -1,8 +1,16 @@
-  OK   dane czyste: wszystkie kontrole zaliczone  → 87/87
+Data: 27.12.2026. Commit bazowy PR #16: 04cd78d27e97ee7c7cde8f6f0680144e54560b01.
+Wariant testowany: commit bazowy z lokalnymi poprawkami QA (jeszcze bez nowego SHA commitu).
+Środowisko testowe: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3.
+Walidator SHA-256: 72f06dfd30e2f43dff5913312d473c7d1b6078e87b2283f45202470749259a8f.
+Testy regresyjne SHA-256: 124a648da00f01a8d13cbeac091606759cba0834148a71002f4da71c3f6ce03e.
+Polecenie: python test_regression.py
+Liczba grup testowych: 19/19.
+
+  OK   dane czyste: wszystkie kontrole zaliczone  → 91/91
   OK   DEF-01/02: korekty płatności GB-12 (FR-01, kwoty dodatnie)  → czyste dane OK=True, zepsuta korekta wykryta=True (korekt: 33)
   OK   DEF-03: RZ-07 na stanie skumulowanym po dostawie przyrostowej  → SKL-100001: RZ-07 wykryty=True, walidacja niezaliczona=True
   OK   DEF-04: RZ-02 bez przypadków kontrolnych = niezaliczone  → kontrola RZ-02 niezaliczona=True
-  OK   DEF-05: niestandardowy okres 2026-09-01..2026-09-30  → 85/85
+  OK   DEF-05: niestandardowy okres 2026-09-01..2026-09-30  → 89/89
   OK   DEF-06: kwoty i ilości korekt sprawdzane na poziomie pozycji  → SKL-100010: przesunięcie kwot wykryte=True; zmiana ilości SKL-100010 wykryta=True
   OK   DEF-07: braki w plikach dla GB-11 i GB-12 wykrywane  → brak korekt SKL-100010 wykryty=True; brak SKL-100001|1 dla GB-11 wykryty=True
   OK   DEF-08: komplet pozycji bezpłatnych bez korekty  → nadmiarowy wpis wykryty
@@ -12,6 +20,9 @@
   OK   DEF-12: obowiązkowość, format i unikalność RMA  → pusty RMA=True; niepoprawny format=True; kolizja z reklamacją=True
   OK   DEF-GB10-13: walidacja pliku kosztów dla GB-11 (M01, M03 i pokrewne)  → M01 koszt ujemny=True; koszt zerowy=True; koszt zmieniony na 0,01=True; M03 usunięta historia SKU=True; duplikat klucza=True; nieznane SKU=True; zła flaga=True; zła data=True; koszt przy braku przyjęć=True; usunięte SKU MISSING_COST=True
   OK   DEF-GB10-14: ziarno w manifeście dostawy (M02 i pokrewne)  → null=True; tekst=True; inna liczba=True; bool=True; brak klucza=True
+  OK   DEF-GB10-15: niejednoznaczny nagłówek i rekord CSV  → duplikat kolumny=True; nadmiarowe pole=True
+  OK   DEF-GB10-16: integralność i klucze wzorca kosztów  → duplikat historii, stary SHA=True; zmiana historii i przekazania=True; zmiana katalogu SKU=True; błędna liczność historii=True; duplikat historii, nowy SHA=True; nieznany sku_id, nowy SHA=True; duplikat sku_id, nowy SHA=True
+  OK   DEF-GB10-17: kontrolowane odrzucanie uszkodzonego wejścia  → brak has_receipts=True; brak sku_code=True; brak pliku przekazania=True; brak historii=True; brak manifestu modelu=True; parametry nie są obiektem=True; błędny JSON modelu=True; błędny JSON dostawy=True
   OK   FR-01: alokacja rabatu koszyka (generator = walidator)  → 20 000 losowych przypadków zgodnych=True, przykład kontrolny=True
   OK   T-06: zmieniony plik bez przeliczenia manifestu  → dostawa ze zmienionym plikiem odrzucona
 Wynik: ZALICZONY

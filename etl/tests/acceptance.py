@@ -12,7 +12,7 @@ from pathlib import Path
 
 from etl.extract.delivery import inspect_delivery
 from etl.staging.importer import connect, import_delivery
-from etl.tests.fixture import make_fixture, DAY, ORDER_A, ORDER_B
+from etl.tests.fixture import DAY, ORDER_A, ORDER_B, make_fixture
 
 
 def check(condition, message):

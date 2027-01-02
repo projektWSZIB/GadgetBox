@@ -1,0 +1,800 @@
+{
+  "database": "gadgetbox_gb16_it_7de1ff4bd1",
+  "migrations": [
+    "001_strefy_i_role.sql",
+    "002_staging_rejestr.sql",
+    "003_staging_zrodla.sql",
+    "004_core.sql",
+    "005_core_kalendarz.sql",
+    "006_mart.sql",
+    "007_uprawnienia_i_rls.sql",
+    "008_reguly_i_kontrole_jakosci.sql",
+    "009_poprawki_po_tescie_gb09.sql",
+    "010_poprawki_po_retescie_gb09.sql",
+    "011_zgodnosc_mart_i_limity_zwrotow_gb09.sql"
+  ],
+  "server": "PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit",
+  "gb10_sample": {
+    "rows_read_accepted_rejected": [
+      30005,
+      29979,
+      26
+    ],
+    "skipped_identical_files_2026_12_01": 8,
+    "control_cases_k11": {
+      "cases": 41,
+      "ok": 37,
+      "niezgodne_wada_gb10": [
+        [
+          "B-07",
+          "ERR-MP-B07-001"
+        ],
+        [
+          "RZ-07",
+          "ERR-MP-RZ07-001"
+        ],
+        [
+          "RZ-08",
+          "ERR-MP-RZ08-001"
+        ],
+        [
+          "RZ-10",
+          "ERR-MP-RZ10-001"
+        ]
+      ]
+    },
+    "run_ids": [
+      {
+        "erp": 1,
+        "marketplace": 2,
+        "shop": 3
+      },
+      {
+        "erp": 4,
+        "marketplace": 5,
+        "shop": 6
+      },
+      {
+        "erp": 7,
+        "marketplace": 8,
+        "shop": 9
+      }
+    ]
+  },
+  "gb11_sample": {
+    "run_ids": [
+      {
+        "ads": 10,
+        "carrier": 11,
+        "erp": 12,
+        "web": 13
+      },
+      {
+        "ads": 14,
+        "carrier": 15,
+        "erp": 16,
+        "web": 17
+      }
+    ],
+    "counts": [
+      [
+        {
+          "run_id": 10,
+          "table": "ads_campaign_costs",
+          "rows_read": 4,
+          "rows_accepted": 2,
+          "rows_rejected": 2
+        },
+        {
+          "run_id": 10,
+          "table": "ads_campaigns",
+          "rows_read": 3,
+          "rows_accepted": 3,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 10,
+          "table": "control_case",
+          "rows_read": 1,
+          "rows_accepted": 1,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 11,
+          "table": "carrier_carriers",
+          "rows_read": 3,
+          "rows_accepted": 3,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 11,
+          "table": "carrier_shipment_status",
+          "rows_read": 0,
+          "rows_accepted": 0,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 12,
+          "table": "control_case",
+          "rows_read": 2,
+          "rows_accepted": 2,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 12,
+          "table": "erp_goods_receipts",
+          "rows_read": 272,
+          "rows_accepted": 271,
+          "rows_rejected": 1
+        },
+        {
+          "run_id": 12,
+          "table": "erp_stock",
+          "rows_read": 842,
+          "rows_accepted": 842,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 12,
+          "table": "erp_warehouses",
+          "rows_read": 3,
+          "rows_accepted": 3,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 13,
+          "table": "control_case",
+          "rows_read": 1,
+          "rows_accepted": 1,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 13,
+          "table": "web_carts",
+          "rows_read": 23,
+          "rows_accepted": 23,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 13,
+          "table": "web_events",
+          "rows_read": 165,
+          "rows_accepted": 164,
+          "rows_rejected": 1
+        },
+        {
+          "run_id": 13,
+          "table": "web_sessions",
+          "rows_read": 31,
+          "rows_accepted": 31,
+          "rows_rejected": 0
+        }
+      ],
+      [
+        {
+          "run_id": 14,
+          "table": "ads_campaign_costs",
+          "rows_read": 3,
+          "rows_accepted": 3,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 15,
+          "table": "carrier_shipment_status",
+          "rows_read": 64,
+          "rows_accepted": 64,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 16,
+          "table": "erp_goods_receipts",
+          "rows_read": 14,
+          "rows_accepted": 14,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 16,
+          "table": "erp_item_units",
+          "rows_read": 97,
+          "rows_accepted": 97,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 16,
+          "table": "erp_shipment_lines",
+          "rows_read": 74,
+          "rows_accepted": 74,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 16,
+          "table": "erp_shipments",
+          "rows_read": 30,
+          "rows_accepted": 30,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 16,
+          "table": "erp_stock",
+          "rows_read": 1254,
+          "rows_accepted": 1254,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 17,
+          "table": "web_carts",
+          "rows_read": 21,
+          "rows_accepted": 21,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 17,
+          "table": "web_events",
+          "rows_read": 166,
+          "rows_accepted": 166,
+          "rows_rejected": 0
+        },
+        {
+          "run_id": 17,
+          "table": "web_sessions",
+          "rows_read": 24,
+          "rows_accepted": 24,
+          "rows_rejected": 0
+        }
+      ]
+    ],
+    "control_cases_k11": [
+      [
+        "T-04",
+        "campaign_costs.csv",
+        "OK"
+      ],
+      [
+        "T-02",
+        "goods_receipts.csv",
+        "OK"
+      ],
+      [
+        "B-05",
+        "stock_W1.csv",
+        "OK"
+      ],
+      [
+        "T-05",
+        "events.jsonl",
+        "OK"
+      ]
+    ]
+  },
+  "all_sources_fixture": {
+    "gb11": [
+      {
+        "run_id": 18,
+        "table": "ads_campaign_costs",
+        "rows_read": 1,
+        "rows_accepted": 1,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 18,
+        "table": "ads_campaigns",
+        "rows_read": 1,
+        "rows_accepted": 1,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 19,
+        "table": "carrier_carriers",
+        "rows_read": 1,
+        "rows_accepted": 1,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 19,
+        "table": "carrier_shipment_status",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 20,
+        "table": "erp_goods_receipts",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 20,
+        "table": "erp_item_units",
+        "rows_read": 1,
+        "rows_accepted": 1,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 20,
+        "table": "erp_shipment_lines",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 20,
+        "table": "erp_shipments",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 20,
+        "table": "erp_stock",
+        "rows_read": 6,
+        "rows_accepted": 6,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 20,
+        "table": "erp_warehouses",
+        "rows_read": 3,
+        "rows_accepted": 3,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 21,
+        "table": "web_carts",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 21,
+        "table": "web_events",
+        "rows_read": 3,
+        "rows_accepted": 3,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 21,
+        "table": "web_sessions",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      }
+    ],
+    "gb12": [
+      {
+        "run_id": 22,
+        "table": "plan_sales_plan",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 23,
+        "table": "rma_case_lines",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 23,
+        "table": "rma_case_status_history",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 23,
+        "table": "rma_cases",
+        "rows_read": 2,
+        "rows_accepted": 2,
+        "rows_rejected": 0
+      },
+      {
+        "run_id": 23,
+        "table": "rma_reason_codes",
+        "rows_read": 1,
+        "rows_accepted": 1,
+        "rows_rejected": 0
+      }
+    ]
+  },
+  "technical_rejects": [
+    [
+      "carrier_shipment_status",
+      "P-REJ-1|2026-10-15T20:00:00+02:60",
+      "T-02"
+    ],
+    [
+      "erp_shipment_lines",
+      "P-REJ-1|01",
+      "T-04"
+    ],
+    [
+      "erp_shipment_lines",
+      "P-REJ-1|1",
+      "T-04"
+    ],
+    [
+      "erp_stock",
+      "2026-10-15|W9|SKU-REJ-C",
+      "T-05"
+    ],
+    [
+      "web_events",
+      "E-REJ-5",
+      "T-03"
+    ],
+    [
+      "web_events",
+      "E-REJ-6",
+      "T-05"
+    ],
+    [
+      "web_events",
+      "E-REJ-7",
+      "T-02"
+    ],
+    [
+      "web_events",
+      "row:4",
+      "T-02"
+    ]
+  ],
+  "idempotence": {
+    "repeat_manifest": "skipped_manifest",
+    "stock_files": [
+      "W1",
+      "W2",
+      "W3"
+    ],
+    "skipped_other_day": {
+      "ads/campaigns.csv": {
+        "previous_day": "2026-10-15",
+        "previous_file_id": 125
+      },
+      "erp/warehouses.csv": {
+        "previous_day": "2026-10-15",
+        "previous_file_id": 135
+      }
+    },
+    "empty_identical_hash_skipped": "skipped_file",
+    "limitation_occurrence_rows_for_skipped_file": 0,
+    "limitation_unlinked_run": {
+      "run_id": 41,
+      "load_files": 0,
+      "delivery_rows": 0
+    }
+  },
+  "rollback": {
+    "failed_runs": [
+      42,
+      43,
+      44,
+      45
+    ],
+    "retry_runs": {
+      "ads": 46,
+      "carrier": 47,
+      "erp": 48,
+      "web": 49
+    }
+  },
+  "critical_errors": {
+    "T-01": {
+      "code": "T-01",
+      "runs": [
+        50,
+        51,
+        52,
+        53
+      ],
+      "logged": [
+        [
+          "T-01",
+          null,
+          "erp/warehouses.csv"
+        ]
+      ]
+    },
+    "T-06 brak pliku": {
+      "code": "T-06",
+      "runs": [
+        54,
+        55,
+        56,
+        57
+      ],
+      "logged": [
+        [
+          "T-06",
+          null,
+          "web/carts.jsonl"
+        ]
+      ]
+    },
+    "T-06 hash": {
+      "code": "T-06",
+      "runs": [
+        58,
+        59,
+        60,
+        61
+      ],
+      "logged": [
+        [
+          "T-06",
+          null,
+          "ads/campaign_costs.csv"
+        ]
+      ]
+    },
+    "T-06 liczność": {
+      "code": "T-06",
+      "runs": [
+        62,
+        63,
+        64,
+        65
+      ],
+      "logged": [
+        [
+          "T-06",
+          null,
+          "ads/campaign_costs.csv"
+        ]
+      ]
+    },
+    "T-07": {
+      "code": "T-07",
+      "runs": [
+        66,
+        67,
+        68,
+        69
+      ],
+      "logged": [
+        [
+          "T-07",
+          null,
+          "manifest.json"
+        ]
+      ]
+    },
+    "T-07 brak manifestu": {
+      "code": "T-07",
+      "runs": [
+        70,
+        71,
+        72,
+        73
+      ],
+      "logged": [
+        [
+          "T-07",
+          null,
+          "manifest.json"
+        ]
+      ]
+    },
+    "bez kodu: generator": {
+      "code": null,
+      "runs": [
+        74,
+        75,
+        76,
+        77
+      ],
+      "logged": []
+    },
+    "bez kodu: ścieżka": {
+      "code": null,
+      "runs": [
+        78,
+        79,
+        80,
+        81
+      ],
+      "logged": []
+    },
+    "GB-10 T-01": {
+      "code": "T-01",
+      "runs": [
+        82
+      ],
+      "logged": [
+        [
+          "T-01",
+          null,
+          "shop/orders.csv"
+        ]
+      ]
+    },
+    "GB-10 T-06": {
+      "code": "T-06",
+      "runs": [
+        83
+      ],
+      "logged": [
+        [
+          "T-06",
+          null,
+          "shop/orders.csv"
+        ]
+      ]
+    },
+    "GB-10 T-07": {
+      "code": "T-07",
+      "runs": [
+        84
+      ],
+      "logged": [
+        [
+          "T-07",
+          null,
+          "manifest.json"
+        ]
+      ]
+    }
+  },
+  "connection_loss": {
+    "orphan_runs": [
+      85,
+      86,
+      87,
+      88
+    ],
+    "retry": {
+      "ads": 89,
+      "carrier": 90,
+      "erp": 91,
+      "web": 92
+    }
+  },
+  "process_kill": {
+    "orphan_runs": [
+      93,
+      94
+    ],
+    "rows": {
+      "web/events.jsonl": 150000,
+      "erp/stock_W1.csv": 60000,
+      "erp/stock_W2.csv": 60000,
+      "erp/stock_W3.csv": 60000
+    }
+  },
+  "parallel": [
+    "succeeded",
+    "skipped_manifest"
+  ],
+  "permissions": {
+    "UPDATE staging": "InsufficientPrivilege",
+    "DELETE staging": "InsufficientPrivilege",
+    "TRUNCATE staging": "InsufficientPrivilege",
+    "INSERT core": "InsufficientPrivilege",
+    "SELECT core": "InsufficientPrivilege",
+    "SELECT mart": "InsufficientPrivilege",
+    "UPDATE load_file": "InsufficientPrivilege",
+    "DDL staging": "InsufficientPrivilege",
+    "gb_reader SELECT staging": "InsufficientPrivilege"
+  },
+  "strict_manifest": {
+    "cases": {
+      "T-07 synthetic false,true": "T-07",
+      "T-07 synthetic true,false": "T-07",
+      "T-07 synthetic NaN": "T-07",
+      "T-06 rows Infinity": "T-06",
+      "T-06 powtórzony seed": "T-06",
+      "T-06 powtórzony sha256": "T-06",
+      "T-06 nieznany klucz": "T-06"
+    },
+    "delivery_load_file_before_after": [
+      [
+        16,
+        215
+      ],
+      [
+        16,
+        215
+      ]
+    ]
+  },
+  "semantic_duplicates": {
+    "accepted_zero_pair": [
+      [
+        "K-SEM",
+        "0.00"
+      ],
+      [
+        "K-SEM",
+        "-0.00"
+      ]
+    ],
+    "rejects": [
+      [
+        "ads_campaign_costs",
+        "2026-10-15|K-SEM-C",
+        "T-04"
+      ],
+      [
+        "ads_campaign_costs",
+        "2026-10-15|K-SEM-C",
+        "T-04"
+      ],
+      [
+        "web_events",
+        "E-SEM-BAD",
+        "T-02"
+      ]
+    ]
+  },
+  "failure_reports": {
+    "preflight": {
+      "failed": 1,
+      "not_processed": 14
+    },
+    "transaction": {
+      "not_processed": 15
+    },
+    "before_copy": {
+      "failed": 1,
+      "not_processed": 12,
+      "rolled_back": 2
+    },
+    "copy": {
+      "failed": 1,
+      "not_processed": 12,
+      "rolled_back": 2
+    },
+    "retry": {
+      "status": "succeeded",
+      "files": 15
+    }
+  },
+  "control_case_matching": {
+    "k11": {
+      "goods_receipts.csv PZ-CCA-X B-12 (dostawa A)": "NIEZGODNY",
+      "goods_receipts.csv PZ-CCA-X T-02 (dostawa A)": "OK",
+      "item_units.csv PZ-CCA-X T-02 (dostawa A)": "NIEZGODNY",
+      "shipments.csv P-CCA-1 B-01 (dostawa A)": "OK",
+      "stock_W1.csv 2026-10-20|W1|SKU-CCA-A B-05 (dostawa A)": "NIEZGODNY",
+      "stock_W1.csv 2026-10-20|W1|SKU-CCA-MISSING B-05 (dostawa A)": "OK",
+      "stock_W1.csv 2026-10-20|W1|SKU-CCA-Z T-05 (dostawa A)": "NIEZGODNY",
+      "stock_W2.csv 2026-10-20|W1|SKU-CCA-Z T-05 (dostawa A)": "OK",
+      "goods_receipts.csv PZ-CCA-X T-02 (dostawa B)": "NIEZGODNY"
+    },
+    "old_logic_false_positives": [
+      "item_units.csv PZ-CCA-X T-02",
+      "stock_W1.csv ...|W1|SKU-CCA-Z T-05"
+    ]
+  },
+  "s1_s2_negative": {
+    "s2_delta_new": {
+      "pozycje_paczek": 2,
+      "bez_paczki": 1
+    },
+    "s2_delta_old": 1
+  },
+  "audit_identical_occurrences": {
+    "different_warehouse_and_file": {
+      "carrier/shipment_status.jsonl": [
+        "carrier/shipment_status.jsonl",
+        "",
+        "2026-08-01"
+      ],
+      "erp/stock_W2.csv": [
+        "erp/stock_W1.csv",
+        "W1",
+        "2026-10-25"
+      ],
+      "web/sessions.jsonl": [
+        "web/carts.jsonl",
+        "",
+        "2026-10-25"
+      ]
+    },
+    "run_without_delivery_link": [
+      170
+    ]
+  },
+  "core_mart_rows_unchanged": true
+}

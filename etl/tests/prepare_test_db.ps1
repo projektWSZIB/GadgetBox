@@ -2,13 +2,26 @@
 param(
     [ValidatePattern('^gadgetbox_gb14_[a-z0-9_]+$')]
     [string]$Database = 'gadgetbox_gb14_acceptance',
-    [string]$PostgresBin = 'C:\Program Files\PostgreSQL\17\bin'
+    [string]$PostgresBin
 )
 
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+# Match the default PostgreSQL locations used by db/Uruchom-GadgetBox.ps1.
+if (-not $PostgresBin) {
+    $portableBin = Join-Path $env:LOCALAPPDATA 'GadgetBox\PostgreSQL17\runtime\pgsql\bin'
+    $PostgresBin = 'C:\Program Files\PostgreSQL\17\bin'
+    if ((Test-Path -LiteralPath (Join-Path $portableBin 'psql.exe') -PathType Leaf) -and
+        (Test-Path -LiteralPath (Join-Path $portableBin 'createdb.exe') -PathType Leaf)) {
+        $PostgresBin = $portableBin
+    }
+}
 $psql = Join-Path $PostgresBin 'psql.exe'
 $createdb = Join-Path $PostgresBin 'createdb.exe'
+if (-not (Test-Path -LiteralPath $psql -PathType Leaf) -or
+    -not (Test-Path -LiteralPath $createdb -PathType Leaf)) {
+    throw "PostgreSQL 17 client tools not found in '$PostgresBin'. Run GB-13 Start first or pass -PostgresBin."
+}
 $oldPass = $env:PGPASSFILE
 $oldOptions = $env:PGOPTIONS
 $oldEncoding = $env:PGCLIENTENCODING

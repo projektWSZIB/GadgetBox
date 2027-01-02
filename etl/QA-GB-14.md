@@ -1,5 +1,7 @@
 # GB-14 po przeglądzie QA
 
+> Aktualizacja 28.12.2026: opis poniżej dokumentuje historyczny stan przed scaleniem PR #9. Migracja 012 oraz poprawka GB-10 są już na main. Nie trzeba ponownie stosować poprawek zespołu. Aktualny niezależny retest: [raport i dowody](evidence/GB-14-retest-main-2026-12-28.md).
+
 Wersja robocza 0.2.0 dla kodu z c2b0a83. R-01, R-02, ADR-003, ADR-005,
 ADR-006, FR-28 i NFR-03/07/08/10. Wyniki lokalne z 27.12.2026 dotyczą testowej
 integracji trzech zmian. C ocenia schemat, D poprawkę generatora oraz cały

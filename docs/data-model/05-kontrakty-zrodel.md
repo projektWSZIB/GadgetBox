@@ -361,7 +361,7 @@ Klucz naturalny: `sku_code`, `serial_number`.
 | `serial_number` | kod | tak | | `item_unit.serial_number` |
 | `shipment_id`, `line_no` | kod, liczba | tak | paczka i pozycja, w której wyszła sztuka | `item_unit.order_line_id` |
 
-Numer seryjny mają tylko niektóre SKU (K-12), więc jego brak nie jest błędem.
+Numer seryjny mają tylko niektóre SKU (K-12), więc jego brak nie jest błędem. Liczba różnych sztuk przypisanych do tej samej fizycznej pozycji zamówienia (w tym wymiany) nie może przekraczać ilości pozycji; SKU sztuki musi odpowiadać SKU pozycji (J-39, J-40).
 
 ## 4. Analityka WWW (`web`)
 
@@ -492,7 +492,7 @@ Klucz naturalny: `channel_code`, `case_number`, `line_no`.
 | `line_no` | liczba | tak | | `rma_line.line_no` |
 | `order_line_no` | liczba | tak | pozycja zamówienia ze sprawy (`order_number` w `cases.csv`). Nieznana pozycja to błąd B-10, a pozycja innego zamówienia to błąd B-16 | `rma_line.order_line_id` |
 | `quantity` | liczba | tak | większa od 0. Suma odstąpień od umowy (zwrotów) jednej pozycji zamówienia nie może przekroczyć ilości sprzedanej, inaczej błąd B-03. Reklamacje sprawdzam inaczej: ta sama sztuka może mieć reklamację, a potem zwrot, i to nie błąd, bo we wskaźnikach każdą sztukę liczę raz (NFR-OBS-02). Zwrot odrzucony (`rejected`) nie zabiera sztuki, więc nie wlicza się do limitu, a sprawa w toku się wlicza. Niezależnie od rodzaju sprawy pieniądze wracają najwyżej za tyle sztuk, ile sprzedano, i najwyżej do wartości pozycji; sztuka z numerem seryjnym dostaje zwrot najwyżej raz (reguła z etapu 4) | `rma_line.quantity` |
-| `serial_number` | kod | | numer seryjny sztuki (K-12) | `rma_line.unit_id` |
+| `serial_number` | kod | | opcjonalny numer seryjny sztuki (K-12); jeśli podany, sztuka musi należeć do tej samej fizycznej pozycji zamówienia i SKU (J-40). Pozycja wymiany mapuje się na pierwotną w mart (K-07). | `rma_line.unit_id` |
 | `reported_reason_code` | kod | | przyczyna zgłoszona, kod źródłowy | `rma_line.source_reason_code`, `reported_reason_id` |
 | `verified_reason_code` | kod | | przyczyna zweryfikowana, kod źródłowy | `rma_line.verified_reason_id` |
 | `resolution_code` | kod | | `refund`, `replacement`, `repair` albo `rejected`; puste pole oznacza sprawę w toku, inny kod daje błąd B-06 | `rma_line.resolution_code` |

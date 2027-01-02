@@ -12,12 +12,15 @@ Użycie:
 Kod wyjścia 0 = wszystkie kontrole zaliczone.
 """
 import argparse
+import csv
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import re
 import sys
+from collections import Counter
 
 import pandas as pd
 
@@ -146,13 +149,25 @@ def file_level(d, rep, grp, expect_clean=True):
     """T-01, T-06, T-07 dla dostawy. Zwraca zbiór kodów wykrytych na poziomie pliku/dostawy."""
     codes = set()
     mp = os.path.join(d, "manifest.json")
-    if not os.path.exists(mp):
-        codes.add("T-07")
-        return codes, None
-    m = json.load(open(mp, encoding="utf-8"))
+    try:
+        with open(mp, encoding="utf-8") as fh:
+            m = json.load(fh)
+    except (OSError, UnicodeError, ValueError):
+        return {"T-07"}, None
+    if not isinstance(m, dict):
+        return {"T-07"}, None
+    files = m.get("files")
+    if not isinstance(files, list) or any(
+        not isinstance(f, dict) or not isinstance(f.get("path"), str)
+        or not isinstance(f.get("sha256"), str) or type(f.get("rows")) is not int
+        for f in files
+    ):
+        return {"T-07"}, None
     if m.get("synthetic") is not True:
         codes.add("T-07")
-    listed = {f["path"]: f for f in m.get("files", [])}
+    listed = {f["path"]: f for f in files}
+    if len(listed) != len(files):
+        codes.add("T-06")
     actual = []
     for root, _, names in os.walk(d):
         for n in names:
@@ -176,6 +191,9 @@ def file_level(d, rep, grp, expect_clean=True):
 
 def run(root, full=False):
     rep = Report()
+    model = _read_model_manifest(root, rep)
+    model_seed = model["parameters"]["seed"] if model is not None else None
+    model_version = model["generator_version"] if model is not None else None
     ddir = os.path.join(root, "dostawy")
     days = sorted(os.listdir(ddir))
     rep.add("Dostawa", "katalogi dostaw nazwane dniem danych RRRR-MM-DD, rosnąco", all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", x) for x in days), days)
@@ -190,10 +208,10 @@ def run(root, full=False):
         d = os.path.join(ddir, day)
         codes, m = file_level(d, rep, "Dostawa")
         rep.add("Dostawa", f"{day}: manifest z \"synthetic\": true, generatorem GB-10, wersją i ziarnem (liczba całkowita) zgodnymi z modelem wewnętrznym, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07)",
-                not codes and m is not None and m.get("generator") == "GB-10" and m.get("data_day") == day and _seed_ok(m.get("seed"), root)
-                and m.get("generator_version") == _model_version(root),
+                not codes and m is not None and m.get("generator") == "GB-10" and m.get("data_day") == day and type(m.get("seed")) is int and m["seed"] == model_seed
+                and model is not None and m.get("generator_version") == model_version,
                 sorted(codes) if codes else (f"plików w manifeście: {len(m['files'])}, wersja {m.get('generator_version')} "
-                f"(model wewnętrzny: {_model_version(root)}), ziarno {m.get('seed')!r} (model: {_model_params(root).get('seed')!r})") if m else "brak manifestu")
+                f"(model wewnętrzny: {model_version}), ziarno {m.get('seed')!r} (model: {model_seed!r})") if m else "brak manifestu")
         day_end = dt.date.fromisoformat(day)
         lo = dt.date.fromisoformat(prev_day) if prev_day else None
         new = {}
@@ -371,11 +389,9 @@ def run(root, full=False):
     # DEF-04: RZ-02 uznany za pokryty tylko, gdy przypadek istnieje w control_cases.csv i wskazuje
     # pozycję zamówienia z SKU, które w przekazaniu do GB-11 ma has_receipts=false (MISSING_COST)
     rz02_ok = set()
-    kp = os.path.join(root, "przekazanie", "GB-11_koszty_sku.csv")
-    no_cost = set()
-    if os.path.exists(kp):
-        kc_ = read_csv(kp)
-        no_cost = set(kc_.loc[kc_["has_receipts"] == "false", "sku_code"])
+    # Jeden sprawdzony odczyt dla RZ-02 i DEF-GB10-13 (DEF-GB10-15/17).
+    kc = _read_handoff(os.path.join(root, "przekazanie"), "GB-11_koszty_sku.csv", COST_COLS, rep)
+    no_cost = set(kc.loc[kc["has_receipts"] == "false", "sku_code"]) if kc is not None else set()
     rz02_det = []
     for src_, fn_, key_ in rz02:
         if fn_ != "order_lines.csv" or src_ not in ("shop", "marketplace"):
@@ -529,7 +545,7 @@ def run(root, full=False):
         ok_scd &= grp["segment_since"].is_monotonic_increasing and grp["updated_at"].str[:10].is_monotonic_increasing
     rep.add("SCD2 segmentu", "klienci zmieniający segment mają w kolejnych dostawach późniejszą datę segment_since i updated_at", ok_scd and (chg["customer_ref"].nunique() > 0 or len(days) < 2), f"klientów ze zmianą segmentu: {chg['customer_ref'].nunique()}, dostaw: {len(days)}")
     _handoff_checks(root, cum, rep)
-    _cost_checks(root, cum, rep)
+    _cost_checks(root, cum, rep, kc, model)
     if "K-501" in set(A["customer_ref"]):
         k5 = A[A["customer_ref"] == "K-501"].sort_values("__day")
         rep.add("SCD2 segmentu", "klient K-501: B2C do 31.10, B2B od 1.11 (przykład z etapu 4)", list(zip(k5["segment"], k5["segment_since"])) == [("B2C", "2026-01-10"), ("B2B", "2026-11-01")], list(zip(k5["segment"], k5["segment_since"])))
@@ -566,24 +582,28 @@ def run(root, full=False):
     return rep, stats
 
 
-def _model_params(root):
-    """Parametry uruchomienia z manifestu modelu wewnętrznego (seed, okres, wolumen)."""
+def _read_model_manifest(root, rep):
+    """DEF-GB10-14/17: odczyt manifestu raz; błąd struktury to FAIL, nie wyjątek."""
     p = os.path.join(root, "model_wewnetrzny", "manifest.json")
-    if not os.path.exists(p):
-        return {}
-    return json.load(open(p, encoding="utf-8")).get("parameters", {}) or {}
-
-
-def _seed_ok(seed, root):
-    """DEF-GB10-14: ziarno musi być liczbą całkowitą (nie bool, null ani tekstem) i równać się ziarnu modelu."""
-    ref = _model_params(root).get("seed")
-    return type(seed) is int and type(ref) is int and seed == ref
-
-
-def _model_version(root):
-    """Wersja generatora z manifestu modelu wewnętrznego; manifest dostawy musi mieć tę samą."""
-    p = os.path.join(root, "model_wewnetrzny", "manifest.json")
-    return json.load(open(p, encoding="utf-8")).get("generator_version") if os.path.exists(p) else None
+    desc = "manifest modelu wewnętrznego: poprawny JSON, parametry, wersja i seed"
+    try:
+        with open(p, encoding="utf-8") as fh:
+            model = json.load(fh)
+        if not isinstance(model, dict):
+            raise ValueError("manifest nie jest obiektem JSON")
+        params = model.get("parameters")
+        if not isinstance(params, dict) or type(params.get("seed")) is not int:
+            raise ValueError("parameters musi być obiektem z całkowitym seed (nie bool)")
+        version = model.get("generator_version")
+        if not isinstance(version, str) or not version.strip():
+            raise ValueError("brak poprawnego generator_version")
+        if not isinstance(model.get("sha256"), dict) or not isinstance(model.get("row_counts"), dict):
+            raise ValueError("sha256 i row_counts muszą być obiektami JSON")
+    except (OSError, UnicodeError, ValueError) as exc:
+        rep.add("Model wewnętrzny", desc, False, str(exc))
+        return None
+    rep.add("Model wewnętrzny", desc, True, f"wersja {version}, ziarno {params['seed']}")
+    return model
 
 
 def _fr01(total, weights):
@@ -614,16 +634,63 @@ def _cmp_sets(rep, grp, name, expected, actual_rows, keyf, fields):
             f"duplikaty: {len(dup)} {dup[:3]}, różne pola: {len(bad)} {bad[:3]}")
 
 
+def _parse_required_csv(raw, columns):
+    """Sprawdza surowy CSV przed pandas (który sam zmienia zduplikowane nagłówki)."""
+    with io.StringIO(raw.decode("utf-8"), newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        header = next(reader, None)
+        if not header:
+            raise ValueError("brak nagłówka CSV")
+        duplicates = sorted(name for name, count in Counter(header).items() if count > 1)
+        if duplicates:
+            raise ValueError(f"zduplikowane kolumny: {duplicates}")
+        missing = sorted(set(columns) - set(header))
+        if missing:
+            raise ValueError(f"brakujące kolumny: {missing}")
+        for row in reader:
+            if len(row) != len(header):
+                raise ValueError(f"wiersz kończący się w linii {reader.line_num}: "
+                                 f"{len(row)} pól zamiast {len(header)}")
+    df = read_csv(io.BytesIO(raw))
+    # Odrzucamy również rozbieżności interpretacji nagłówka przez parsery.
+    if list(df.columns) != header:
+        raise ValueError("nagłówek CSV odczytany niejednoznacznie")
+    return df
+
+
 def _read_handoff(pk, filename, columns, rep):
-    """Brak pliku lub wymaganej kolumny to niezaliczona kontrola, nie pominięcie pliku."""
+    """Brak pliku, błędny CSV lub nagłówek to niezaliczona kontrola."""
+    desc = f"{filename}: plik i wymagane kolumny"
     try:
-        df = read_csv(os.path.join(pk, filename))
-    except (OSError, UnicodeError, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
-        rep.add("Przekazanie", f"{filename}: plik i wymagane kolumny", False, str(exc))
+        with open(os.path.join(pk, filename), "rb") as fh:
+            df = _parse_required_csv(fh.read(), columns)
+    except (OSError, UnicodeError, ValueError, csv.Error, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+        rep.add("Przekazanie", desc, False, str(exc))
         return None
-    missing = sorted(set(columns) - set(df.columns))
-    rep.add("Przekazanie", f"{filename}: plik i wymagane kolumny", not missing, f"brakujące: {missing}")
-    return df if not missing else None
+    rep.add("Przekazanie", desc, True, f"wierszy: {len(df)}, nagłówek unikalny")
+    return df
+
+
+def _read_model_csv(mdir, filename, columns, model, rep):
+    """DEF-GB10-16/17: sprawdź integralność i schemat przed użyciem wzorca."""
+    desc = f"{filename}: integralność pliku referencyjnego (SHA-256, liczba wierszy, kolumny)"
+    try:
+        with open(os.path.join(mdir, filename), "rb") as fh:
+            raw = fh.read()
+        if model is None:
+            raise ValueError("brak poprawnego manifestu modelu")
+        sha = model["sha256"].get(filename)
+        if not isinstance(sha, str) or hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError("brak lub niezgodność SHA-256 z manifestem modelu")
+        df = _parse_required_csv(raw, columns)
+        count = model["row_counts"].get(filename)
+        if type(count) is not int or count != len(df):
+            raise ValueError(f"liczność z manifestu: {count!r}, rzeczywista: {len(df)}")
+    except (OSError, UnicodeError, ValueError, csv.Error, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+        rep.add("Model wewnętrzny", desc, False, str(exc))
+        return None
+    rep.add("Model wewnętrzny", desc, True, f"wierszy: {len(df)}, SHA-256 zgodny")
+    return df
 
 
 # Koszty przykładów z etapu 4 (SKU-A/B/C): dodawane przez eksport poza modelem wewnętrznym, jawnie wyliczone.
@@ -632,10 +699,13 @@ DEMO_COSTS = {("SKU-A", "2026-09-01"): "30.00", ("SKU-A", "2026-10-15"): "32.00"
 COST_COLS = ["sku_code", "valid_from", "unit_cost_net_pln", "has_receipts", "uwaga"]
 
 
-def _cost_checks(root, cum, rep):
-    """DEF-GB10-13: plik kosztów dla GB-11 – domeny, klucz, referencje i komplet względem modelu wewnętrznego."""
+def _cost_checks(root, cum, rep, kc, model):
+    """DEF-GB10-13/15..17: koszty, klucze i komplet względem zweryfikowanego wzorca."""
     grp = "Przekazanie GB-11"
-    kc = _read_handoff(os.path.join(root, "przekazanie"), "GB-11_koszty_sku.csv", COST_COLS, rep)
+    # Nawet przy uszkodzonym przekazaniu sprawdź oba pliki referencyjne.
+    mdir = os.path.join(root, "model_wewnetrzny")
+    sk = _read_model_csv(mdir, "skus.csv", ["sku_id", "sku_code", "edge_case"], model, rep)
+    ch = _read_model_csv(mdir, "erp_cost_history.csv", ["sku_id", "valid_from", "unit_cost_net"], model, rep)
     if kc is None:
         return
     rows = [r for _, r in kc.iterrows()]
@@ -643,24 +713,39 @@ def _cost_checks(root, cum, rep):
     f = [r for r in rows if r["has_receipts"] == "false"]
     bad_flag = [r["sku_code"] for r in rows if r["has_receipts"] not in ("true", "false")]
     bad_t = [(r["sku_code"], r["valid_from"], r["unit_cost_net_pln"]) for r in t
-             if not (re.fullmatch(r"\d{4}-\d{2}-\d{2}", r["valid_from"]) and _date_ok(r["valid_from"])
-                     and re.fullmatch(r"\d+\.\d{2}", r["unit_cost_net_pln"]) and int(r["unit_cost_net_pln"].replace(".", "")) > 0)]
+             if not (_cost_date_ok(r["valid_from"]) and _positive_cost_ok(r["unit_cost_net_pln"]))]
     bad_f = [r["sku_code"] for r in f if r["valid_from"] != "" or r["unit_cost_net_pln"] != ""]
     rep.add(grp, "koszty SKU: flaga has_receipts true/false; przy true data RRRR-MM-DD i koszt dodatni w formacie kwoty; przy false puste data i koszt",
             not (bad_flag or bad_t or bad_f), f"wierszy: {len(rows)} (true {len(t)}, false {len(f)}); zła flaga: {bad_flag[:3]}, złe true: {bad_t[:3]}, złe false: {bad_f[:3]}")
     keys = [(r["sku_code"], r["valid_from"]) for r in rows]
-    from collections import Counter
     dup = sorted(k for k, n in Counter(keys).items() if n > 1)
     both = sorted({r["sku_code"] for r in t} & {r["sku_code"] for r in f})
     erp = set(cum["erp"]["skus.csv"]["sku_code"]) if "skus.csv" in cum["erp"] else set()
     unknown = sorted({r["sku_code"] for r in rows} - erp)
     rep.add(grp, "koszty SKU: klucz (SKU, valid_from) unikalny, SKU nie ma jednocześnie kosztu i flagi braku przyjęć, każde SKU istnieje w katalogu ERP",
             not (dup or both or unknown), f"duplikaty: {dup[:3]}, sprzeczne flagi: {both[:3]}, SKU spoza katalogu: {unknown[:3]}")
-    mdir = os.path.join(root, "model_wewnetrzny")
-    sk = read_csv(os.path.join(mdir, "skus.csv"))
+    if sk is None or ch is None:
+        return
+    # Słownik oczekiwanych rekordów nie może po cichu zgubić duplikatów.
+    bad_sku = not (sk["sku_id"].is_unique and sk["sku_code"].is_unique) or (
+        (sk["sku_id"] == "") | (sk["sku_code"] == "")).any()
+    dup_cost = ch.duplicated(["sku_id", "valid_from"], keep=False)
+    unknown_id = sorted(set(ch["sku_id"]) - set(sk["sku_id"]))
+    bad_cost = [(i, vf, c) for i, vf, c in zip(ch["sku_id"], ch["valid_from"], ch["unit_cost_net"])
+                if not (_cost_date_ok(vf) and _positive_cost_ok(c))]
+    missing_ids = set(sk.loc[sk["edge_case"] == "MISSING_COST", "sku_id"])
+    both_model = sorted(set(ch["sku_id"]) & missing_ids)
+    ref_ok = not (bad_sku or dup_cost.any() or unknown_id or bad_cost or both_model)
+    rep.add("Model wewnętrzny", "klucze wzorca kosztów: unikalność SKU i (sku_id, valid_from), poprawne referencje, daty i kwoty",
+            ref_ok, f"błędne klucze SKU: {bad_sku}, duplikaty kosztów: {int(dup_cost.sum())}, "
+            f"nieznane sku_id: {unknown_id[:3]}, błędne koszty: {bad_cost[:3]}, "
+            f"historia dla MISSING_COST: {both_model[:3]}")
+    if not ref_ok:
+        return
     code_of = dict(zip(sk["sku_id"], sk["sku_code"]))
-    ch = read_csv(os.path.join(mdir, "erp_cost_history.csv"))
-    exp = {(code_of[i], vf): dict(unit_cost_net_pln=f"{float(c):.2f}", has_receipts="true")
+    # Kwoty są już kanonicznymi tekstami z dwoma miejscami po przecinku;
+    # porównanie bez float nie maskuje błędnego formatu lub zaokrąglenia.
+    exp = {(code_of[i], vf): dict(unit_cost_net_pln=c, has_receipts="true")
            for i, vf, c in zip(ch["sku_id"], ch["valid_from"], ch["unit_cost_net"])}
     for c in sk.loc[sk["edge_case"] == "MISSING_COST", "sku_code"]:
         exp[(c, "")] = dict(unit_cost_net_pln="", has_receipts="false")
@@ -669,6 +754,14 @@ def _cost_checks(root, cum, rep):
             exp[k] = dict(unit_cost_net_pln=v, has_receipts="true")
     _cmp_sets(rep, grp, "koszty SKU względem historii kosztu modelu wewnętrznego, SKU MISSING_COST i przykładów SKU-A/B/C (DEF-GB10-13)",
               exp, rows, lambda r: (r["sku_code"], r["valid_from"]), ["unit_cost_net_pln", "has_receipts"])
+
+
+def _cost_date_ok(value):
+    return bool(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) and _date_ok(value))
+
+
+def _positive_cost_ok(value):
+    return bool(re.fullmatch(r"[0-9]+\.[0-9]{2}", value) and any(c in "123456789" for c in value))
 
 
 def _date_ok(x):

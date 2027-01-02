@@ -1,0 +1,17 @@
+GB-12 1.0.1: spraw 140 (odstąpienia 96, reklamacje 27, korekty płatności 17), pozycji 180, plan 129 wierszy; dostawy: 2026-10-31, 2026-11-30, 2026-12-01
+OK DEF-01: referencyjne paczki P2/P3
+OK DEF-02 quantity=0
+OK DEF-02 quantity=-1
+OK DEF-02 quantity=999
+OK DEF-03 nadpisana stara wersja
+OK DEF-04 osierocony status
+OK DEF-05 śledzenie kluczy i kwot
+OK DEF-05 kwota korekty płatności
+OK DEF-06 brak przyczyny
+OK DEF-07 duplikat manifestu
+OK DEF-08 za krótki wiersz
+OK Plan w niewłaściwej dostawie
+OK DEF-07 SHA-256 GB-10 offers.csv (generator i walidator)
+Wynik: 13/13 testów QA próby; czyste dane: 43/43
+GB-12 1.0.1: spraw 140 (odstąpienia 96, reklamacje 27, korekty płatności 17), pozycji 180, plan 129 wierszy; dostawy: 2026-10-31, 2026-11-30, 2026-12-01
+OK GB-11 rzeczywisty: domyślne 30/30, --gb11 30/30, walidacja 44/44; brak źródła i sztuki odrzucony

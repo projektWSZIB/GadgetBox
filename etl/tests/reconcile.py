@@ -23,7 +23,9 @@ def check_scope(days):
     require([d.name for d in days] == ['2026-10-31', '2026-11-30', '2026-12-01'],
             "Brak dnia lub dodatkowy dzień poza zakresem retestu GB-10.")
     for day in days:
-        expected = {p for p in CONTRACTS if day == days[0] or not p.endswith('/control_cases.csv')}
+        # GB-16 rejestruje też kontrakty GB-11/GB-12; scenariusz obejmuje wyłącznie pliki GB-10.
+        expected = {p for p, spec in CONTRACTS.items() if 'GB-10' in spec.generators
+                    and (day == days[0] or not p.endswith('/control_cases.csv'))}
         files = json.loads((day / 'manifest.json').read_text(encoding='utf-8'))['files']
         declared = {f['path'] for f in files}
         require(declared == expected and len(files) == len(expected),

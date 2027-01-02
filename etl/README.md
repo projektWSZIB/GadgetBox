@@ -1,8 +1,8 @@
 ﻿# GB-14 — import zamówień do staging
 
 Pakiet ETL GadgetBox 0.2.0 importuje dostawy CSV zgodnie z GB-09.
-Wersja do przeglądu wymaga migracji 012 i korekty kontroli GB-10.
-Instrukcja dotyczy lokalnej bazy testowej i próbki do przeglądu QA.
+Na gałęzi main po PR #9 są dostępne migracja 012 i poprawiony generator
+GB-10 wraz ze zgodną próbką. Instrukcja dotyczy lokalnej bazy testowej.
 
 ## Zakres
 
@@ -18,7 +18,7 @@ Instrukcja dotyczy lokalnej bazy testowej i próbki do przeglądu QA.
   filtrem wejścia.
 - Staging zachowuje klucze źródła oraz `run_id`, `load_file_id`, `row_no`.
   Liczności potwierdzane zapytaniami do staging i reject_log przed commit.
-- Rola gb_loader. Wymagana proponowana migracja 012 uzgadniana z C.
+- Rola gb_loader. Wymagana migracja 012 (dostępna na main).
   Rejestrujemy wystąpienie każdego pliku, także pustego lub pominiętego.
   Treść o tej samej parze źródło + SHA-256 zapisujemy tylko raz.
   Ponowienie manifestu odtwarza stan kompletności bez kolejnego zapisu.
@@ -26,8 +26,9 @@ Instrukcja dotyczy lokalnej bazy testowej i próbki do przeglądu QA.
 - Wyjątki bez zdefiniowanego kodu (np. awaria DB, nieobsługiwany format)
   kończą run jako failed, z technicznym raportem bez PII. Nie wymyślamy
   nowych kodów T. Krytyczna awaria wycofuje cały niezatwierdzony manifest.
-- `core/` i `mart/` są pustymi punktami rozszerzeń. GB-16 doda
-  pozostałe adaptery; transform i publish nie są jeszcze implementowane.
+- GB-16 rozszerza import o adaptery GB-11 (w tym JSONL oraz stany wielu
+  magazynów) i GB-12. `core/` i `mart/` są punktami rozszerzeń; transform
+  i publish nie są jeszcze implementowane.
 
 ## Uruchomienie na Windows
 
@@ -43,12 +44,17 @@ python -m venv .venv
 ```
 
 Start GB-13 domyślnie tworzy gadgetbox_dev. Dla tej wersji przygotuj nową
-bazę testową z migracjami 001–012. Wybierz niewykorzystaną nazwę i używaj
+bazę testową z migracjami 001–013. Wybierz niewykorzystaną nazwę i używaj
 jej również w PGDATABASE. Bazy z wersji 0.1.0 pozostaw bez zmian.
 
 ```powershell
 .\etl\tests\prepare_test_db.ps1 -Database gadgetbox_gb14_test_v2
 ```
+
+Skrypt domyślnie wybiera przenośną instalację PostgreSQL 17 z katalogu
+`%LOCALAPPDATA%\GadgetBox\PostgreSQL17\runtime\pgsql\bin`, a w razie
+jej braku standardową instalację w Program Files. Dla innego katalogu
+podaj `-PostgresBin` z pełną ścieżką do katalogu bin.
 
 Konfiguracja libpq korzysta z istniejącego pliku hasła wygenerowanego
 przez skrypt GB-13. Nie zapisuj ani nie przesyłaj pliku `pgpass.conf`.
@@ -119,10 +125,72 @@ bazy przez Reset.
 ### Pełna skala i ponowny przegląd
 
 Zastosuj [procedurę retestu](QA-GB-14.md) na nowym wejściu. Walidacja
-marketplace nadal wymaga customer_ref. Wersja bazowa GB-10 powoduje
-7 nadmiarowych odrzuceń T-03. Wymagana jest poprawka generatora i próbki
-przez D oraz potwierdzenie C. Materiały z 18.12 opisują stan historyczny.
+marketplace nadal wymaga customer_ref. Wersja GB-10 sprzed PR #9
+powodowała 7 nadmiarowych odrzuceń T-03; generator i próbka na main
+zawierają poprawkę. Pamiętaj, by regenerować dane z aktualnego kodu
+i używać odpowiadających im manifestów. Materiały z 18 i 27.12 opisują
+stan historyczny.
+
+- [Niezależny retest main z 28.12.2026](evidence/GB-14-retest-main-2026-12-28.md).
 
 - [Odbiór wersji 0.1.0](evidence/GB-14-odbior.md).
 - [Instrukcja demonstracji dla GB-15](GB-15-handoff.md).
-- [Wynik wersji 0.2.0 i decyzje do uzgodnienia](QA-GB-14.md).
+- [Historyczny przegląd wersji 0.2.0 i procedura retestu](QA-GB-14.md).
+
+## GB-16 — odbiór wszystkich generatorów (AC5)
+
+W PR można uruchomić workflow **ETL Volume** przed scaleniem: dodaj etykietę
+`etl-volume` do PR; nowy commit z tą etykietą uruchomi kontrolę ponownie.
+Job działa na kodzie PR bez uprawnień zapisu do repozytorium. Po scaleniu
+workflow pozostaje dostępny z Actions (Run workflow) i według harmonogramu.
+Za dowód odbioru przyjmij aktualny commit, wynik `PASS` oraz artefakt `etl-volume`,
+a nie sam zielony wynik testu jednostkowego lub próbki.
+
+Lokalnie wygeneruj pełną historię z aktualnego kodu (nowe katalogi; Python
+3.13, osobne środowiska wirtualne dla różniących się wersji bibliotek GB-10
+oraz GB-11). Z katalogu głównego repozytorium, w PowerShell:
+
+```powershell
+py -3.13 -m venv .venv-gb10
+py -3.13 -m venv .venv-gb11
+.\.venv-gb10\Scripts\python.exe -m pip install -r GB-10_generator/kod/requirements.txt -r GB-12_generator/kod/requirements.txt -r etl/requirements.txt
+.\.venv-gb11\Scripts\python.exe -m pip install -r GB-11_generator/kod/requirements.txt
+Push-Location GB-10_generator/kod
+try {
+    & ../../.venv-gb10/Scripts/python.exe generate_sales.py --preset full --out ../../data/gb10_ac5
+    if ($LASTEXITCODE -ne 0) { throw 'GB-10: generacja nieudana' }
+} finally { Pop-Location }
+.\.venv-gb11\Scripts\python.exe GB-11_generator/kod/generate.py --gb10 data/gb10_ac5 --out data/gb11_ac5 --events 1000000 --seed 20261201
+if ($LASTEXITCODE -ne 0) { throw 'GB-11: generacja nieudana' }
+.\.venv-gb10\Scripts\python.exe GB-12_generator/kod/generate_rma.py --gb10 data/gb10_ac5 --gb11 data/gb11_ac5 --out data/gb12_ac5
+if ($LASTEXITCODE -ne 0) { throw 'GB-12: generacja nieudana' }
+.\.venv-gb10\Scripts\python.exe GB-12_generator/kod/verify_gb12.py --gb10 data/gb10_ac5 --gb11 data/gb11_ac5 --out data/gb12_ac5 --raport data/gb12_ac5_validation.md
+if ($LASTEXITCODE -ne 0) { throw 'GB-12: walidacja nieudana' }
+```
+
+Następnie ustaw zmienne libpq zgodnie z wcześniejszą częścią instrukcji.
+Utwórz **nową, pustą** bazę z migracjami 001–013, używając konta
+administracyjnego wyłącznie do przygotowania bazy. Import i kontrola działają
+jako `gb_loader`:
+
+```powershell
+.\.venv-gb10\Scripts\python.exe -m etl.tests.dbsetup create gadgetbox_gb16_ac5
+if ($LASTEXITCODE -ne 0) { throw 'Nie utworzono bazy testowej' }
+$env:PGDATABASE = 'gadgetbox_gb16_ac5'
+$env:PGOPTIONS = '-c role=gb_loader'
+.\.venv-gb10\Scripts\python.exe -m etl.tests.performance deliveries `
+    --root data/gb10_ac5/dostawy --root data/gb11_ac5/dostawy --root data/gb12_ac5/dostawy `
+    --from 2024-12-01 --to 2026-12-01 --repeat --require-full-deliveries `
+    --min-orders 100000 --min-events 1000000 --min-months 24 --min-warehouses 2 `
+    --min-rma-cases 1 --min-plan-rows 1 --out data/gb16_ac5/full.json
+if ($LASTEXITCODE -ne 0) { throw 'AC5: FAIL lub INCOMPLETE' }
+```
+
+Zachowaj raporty szczegółowe i podsumowania JSON obok `full.json`. Sekcja
+`runs[].by_source` zawiera rozliczenie plików, liczności i czas faz walidacji
+oraz zapisu per źródło; `preflight_s` i `elapsed_s` pozostają czasami wspólnymi
+na poziomie importu. Werdykt pełnego przebiegu bada wszystkie tabele i domeny
+GB-10/11/12, faktyczną ciągłość historii sprzedaży, WWW, stanów magazynowych,
+przypadki techniczne, rozliczenia i idempotencję. Nie traktuj obniżonych progów
+lub dostawy testowej jako dowodu AC5. Pełny pomiar NFR-07 wymaga jeszcze
+transformacji i publikacji (GB-18/GB-25).

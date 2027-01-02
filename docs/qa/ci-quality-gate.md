@@ -56,7 +56,7 @@ nie są automatycznie zmieniane przez pliki w repozytorium.
 ## Kontrakty, regresja i pokrycie
 
 `db/tests/schema/columns.tsv` to wersjonowany baseline kolumn modelu GB-09/13
-z migracji 001–011. Test sprawdza typ, istnienie, nullowalność, ziarno klucza głównego i jawne indeksy.
+z migracji 001–011 (migracja 012 nie zmienia kontraktu tabel). Test sprawdza typ, istnienie, nullowalność, ziarno klucza głównego i jawne indeksy.
 Dodatkowe kolumny są dopuszczane, ale zmiana istniejącego kontraktu wymaga
 świadomej aktualizacji baseline i review dokumentacji ERD/kontraktów.
 Nie generować baseline podczas testów. Testy katalogowe nie zastępują eksperckiej
@@ -65,7 +65,7 @@ oceny zgodności dokumentacji z wymaganiami biznesowymi.
 | Obszar | Testy |
 | --- | --- |
 | Sprzedaż netto, marża, korekty, lejek FR-18, marketplace | t_e7_01_raport_skl000123.sql |
-| 43 kontrole jakości (`core.quality_check()`) i negatywne dane | t_e7_02_kontrole_jakosci.sql, t_rule_inventory.sql |
+| 45 kontroli jakości (`core.quality_check()`) i negatywne dane | t_e7_02_kontrole_jakosci.sql, t_rule_inventory.sql |
 | Granice, podział prowizji, rabat i koszty, atrybucja | t_e7_03_granice_i_podzialy.sql |
 | Idempotencja wczytania fixture | t_e7_04_powtorny_import.sql |
 | Dwie pozycje SKU, paczki, zwrot częściowy | t_e7_05_to_samo_sku.sql |
@@ -74,6 +74,7 @@ oceny zgodności dokumentacji z wymaganiami biznesowymi.
 | Korekta płatności, limit zwrotów pieniędzy, sztuka liczona raz, zapis tylko przy READ COMMITTED | t_e7_08_limity_zwrotow.sql |
 | Zgodność każdej tabeli mart z core, terminowość wysyłki | t_e7_09_zgodnosc_mart.sql |
 | Test mutacyjny kolumn mart | t_e7_10_mutacje_mart.sql |
+| Integralność sztuk seryjnych, zgodność fizycznej pozycji i SKU oraz poprawne wymiany | t_e7_11_integralnosc_sztuk_seryjnych.sql |
 | Schemat, klucze, ograniczenia, uprawnienia, RLS | t_gb13_schemat.sql, t_constraints.sql, t_public_access.sql |
 | Zwroty i reklamacje | t_int05_01.sql |
 | Plan sprzedaży i stan demo | t_plan_and_stock.sql |

@@ -1,6 +1,16 @@
 # GB-10: wynik walidacji dostaw z kontraktem (etap 5)
 
-Katalog: `qf`. Dostawy: 2026-10-31, 2026-11-30, 2026-12-01. Kontrole zaliczone: **87/87**.
+Data: 27.12.2026. Commit bazowy PR #16: `04cd78d27e97ee7c7cde8f6f0680144e54560b01`.
+Wariant testowany: commit bazowy z lokalnymi poprawkami QA (jeszcze bez nowego SHA commitu).
+Środowisko testowe: Python 3.12.16, NumPy 2.3.5, pandas 2.2.3.
+Walidator SHA-256: `72f06dfd30e2f43dff5913312d473c7d1b6078e87b2283f45202470749259a8f`.
+Testy regresyjne SHA-256: `124a648da00f01a8d13cbeac091606759cba0834148a71002f4da71c3f6ce03e`.
+
+Preset: full, seed 20261201. Zbiór wygenerowano podczas wcześniejszego retestu tego samego commitu; kod generatora oraz dane pozostają bez zmian. Walidację uruchomiono ponownie poprawionym walidatorem.
+
+Polecenie odtwarzalne: `python -I verify_contract.py out/full --full --raport raport.md`.
+
+Katalog: `gb16-full`. Dostawy: 2026-10-31, 2026-11-30, 2026-12-01. Kontrole zaliczone: **91/91**.
 
 Skala: zamówień: 110387 (sprzedaż 110007, wymiany 380), pozycji: 241582, produktów: 2003, SKU: 3410, kategorii głównych: 8, marek: 30, okres: 2024-12-01 … 2026-11-30 (24 mies.).
 
@@ -8,6 +18,7 @@ Przypadki kontrolne: oczekiwane 39, wykryte 39 (w tym błędy poza listą oczeki
 
 | Grupa | Kontrola | Wynik | Szczegół |
 |---|---|---|---|
+| Model wewnętrzny | manifest modelu wewnętrznego: poprawny JSON, parametry, wersja i seed | ✔ | wersja 1.3.0, ziarno 20261201 |
 | Dostawa | katalogi dostaw nazwane dniem danych RRRR-MM-DD, rosnąco | ✔ | ['2026-10-31', '2026-11-30', '2026-12-01'] |
 | Dostawa | 2026-10-31: manifest z "synthetic": true, generatorem GB-10, wersją i ziarnem (liczba całkowita) zgodnymi z modelem wewnętrznym, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 25, wersja 1.3.0 (model wewnętrzny: 1.3.0), ziarno 20261201 (model: 20261201) |
 | Dostawa | 2026-11-30: manifest z "synthetic": true, generatorem GB-10, wersją i ziarnem (liczba całkowita) zgodnymi z modelem wewnętrznym, dniem danych; liczba wierszy i SHA-256 plików zgodne (T-06/T-07) | ✔ | plików w manifeście: 22, wersja 1.3.0 (model wewnętrzny: 1.3.0), ziarno 20261201 (model: 20261201) |
@@ -17,6 +28,7 @@ Przypadki kontrolne: oczekiwane 39, wykryte 39 (w tym błędy poza listą oczeki
 | Przypadki kontrolne | erp/control_cases.csv ma kolumny ['source_system', 'file', 'record_key', 'expected_code', 'description'] | ✔ | ['source_system', 'file', 'record_key', 'expected_code', 'description'] |
 | Przypadki kontrolne | każdy z 39 oczekiwanych błędów został wykryty z właściwym kodem | ✔ | [] |
 | Przypadki kontrolne | poza przypadkami kontrolnymi dane są czyste (brak nieoczekiwanych błędów T/B/RZ) | ✔ | [] |
+| Przekazanie | GB-11_koszty_sku.csv: plik i wymagane kolumny | ✔ | wierszy: 10018, nagłówek unikalny |
 | Przypadki kontrolne | RZ-02: przypadki istnieją w kanałach shop i marketplace i wskazują pozycje z SKU bez przyjęć (has_receipts=false); faktyczny brak wersji kosztu potwierdza etap 7 po integracji z GB-11 | ✔ | SKU bez kosztu: 6, przypadków RZ-02: 2 |
 | Przypadki kontrolne | shop: co najmniej jeden przypadek na kod ['B-01', 'B-02', 'B-07', 'RZ-01', 'RZ-02', 'RZ-07', 'RZ-08', 'T-02', 'T-03', 'T-04', 'T-05'] | ✔ | [] |
 | Przypadki kontrolne | marketplace: co najmniej jeden przypadek na kod ['B-01', 'B-02', 'B-07', 'RZ-01', 'RZ-02', 'RZ-07', 'RZ-08', 'RZ-10', 'T-02', 'T-03', 'T-04', 'T-05'] | ✔ | [] |
@@ -66,9 +78,9 @@ Przypadki kontrolne: oczekiwane 39, wykryte 39 (w tym błędy poza listą oczeki
 | Wymiany | marketplace: 169 wymian, każda z numerem sprawy RMA i pozycją pierwotną istniejącą w danych, ta sama oferta | ✔ |  |
 | Prowizja (FR-29) | marketplace: prowizja podana na zamówieniu, na pozycjach, w obu miejscach albo wcale | ✔ | zamówienia z prowizją: 32652, pozycje z prowizją: 48009, zamówienia bez prowizji zamówienia: 13885 |
 | SCD2 segmentu | klienci zmieniający segment mają w kolejnych dostawach późniejszą datę segment_since i updated_at | ✔ | klientów ze zmianą segmentu: 302, dostaw: 3 |
-| Przekazanie | GB-11_zamowienia_do_paczek.csv: plik i wymagane kolumny | ✔ | brakujące: [] |
-| Przekazanie | GB-12_sprawy_do_wygenerowania.csv: plik i wymagane kolumny | ✔ | brakujące: [] |
-| Przekazanie | GB-12_pozycje_bez_korekty.csv: plik i wymagane kolumny | ✔ | brakujące: [] |
+| Przekazanie | GB-11_zamowienia_do_paczek.csv: plik i wymagane kolumny | ✔ | wierszy: 233141, nagłówek unikalny |
+| Przekazanie | GB-12_sprawy_do_wygenerowania.csv: plik i wymagane kolumny | ✔ | wierszy: 2925, nagłówek unikalny |
+| Przekazanie | GB-12_pozycje_bez_korekty.csv: plik i wymagane kolumny | ✔ | wierszy: 13, nagłówek unikalny |
 | Przekazanie GB-12 | dopuszczalne typy spraw (DEF-10) | ✔ | [] |
 | Przekazanie GB-12 | korekty płatności: rozstrzygnięcie refund, bank_transfer, brak zamówienia wymiany (DEF-10) | ✔ | [] |
 | Przekazanie GB-12 | reklamacje z wymianą: replacement, exchange_order, numer wymiany, brak kwoty korekty (DEF-10) | ✔ | [] |
@@ -84,9 +96,11 @@ Przypadki kontrolne: oczekiwane 39, wykryte 39 (w tym błędy poza listą oczeki
 | Przekazanie GB-11 | daty zdarzeń nie wybiegają poza horyzont dostaw (DEF-11) | ✔ | [] |
 | Przekazanie GB-11 | domena sposobu dostawy, zgodność województwa z TERYT i data obiecana (DEF-11) | ✔ | [] |
 | Przekazanie GB-11 | dane logistyczne spójne między pozycjami zamówienia (DEF-11) | ✔ | [] |
-| Przekazanie | GB-11_koszty_sku.csv: plik i wymagane kolumny | ✔ | brakujące: [] |
+| Model wewnętrzny | skus.csv: integralność pliku referencyjnego (SHA-256, liczba wierszy, kolumny) | ✔ | wierszy: 3407, SHA-256 zgodny |
+| Model wewnętrzny | erp_cost_history.csv: integralność pliku referencyjnego (SHA-256, liczba wierszy, kolumny) | ✔ | wierszy: 10008, SHA-256 zgodny |
 | Przekazanie GB-11 | koszty SKU: flaga has_receipts true/false; przy true data RRRR-MM-DD i koszt dodatni w formacie kwoty; przy false puste data i koszt | ✔ | wierszy: 10018 (true 10012, false 6); zła flaga: [], złe true: [], złe false: [] |
 | Przekazanie GB-11 | koszty SKU: klucz (SKU, valid_from) unikalny, SKU nie ma jednocześnie kosztu i flagi braku przyjęć, każde SKU istnieje w katalogu ERP | ✔ | duplikaty: [], sprzeczne flagi: [], SKU spoza katalogu: [] |
+| Model wewnętrzny | klucze wzorca kosztów: unikalność SKU i (sku_id, valid_from), poprawne referencje, daty i kwoty | ✔ | błędne klucze SKU: False, duplikaty kosztów: 0, nieznane sku_id: [], błędne koszty: [], historia dla MISSING_COST: [] |
 | Przekazanie GB-11 | koszty SKU względem historii kosztu modelu wewnętrznego, SKU MISSING_COST i przykładów SKU-A/B/C (DEF-GB10-13): komplet rekordów (brakujące, nadmiarowe, zduplikowane) i zgodność pól ['unit_cost_net_pln', 'has_receipts'] | ✔ | oczekiwanych: 10018, w pliku: 10018, brak: 0 [], nadmiar: 0 [], duplikaty: 0 [], różne pola: 0 [] |
 | SCD2 segmentu | klient K-501: B2C do 31.10, B2B od 1.11 (przykład z etapu 4) | ✔ | [('B2C', '2026-01-10'), ('B2B', '2026-11-01')] |
 | Katalog | kategorie: nadrzędna występuje wcześniej, próg zalegania slow_moving_days > 0 | ✔ | kategorii głównych: 8, podkategorii: 41 |

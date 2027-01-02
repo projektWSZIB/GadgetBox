@@ -1,0 +1,49 @@
+Odtworzenie niezgodności: nowe testy jednostkowe (etl/tests/test_gb16.py i sqlcheck.py z commita e03623c)
+uruchomione na kodzie poddanym review d81f8c4 (git worktree), przed poprawkami.
+ImportError (Verdict) i brak sqlcheck oznaczają funkcje dodane w poprawkach DEF-GB16-07/08.
+
+Ran 75 tests in 8.252s
+FAILED (failures=15, errors=16)
+
+ERROR: test_contract_block_matches_registry (ControlSqlTests.test_contract_block_matches_registry)
+ERROR: test_file_error_keeps_declared_files (StrictManifestTests.test_file_error_keeps_declared_files)
+ERROR: test_extreme_timestamp_rejects_only_its_record (TimestampRobustnessTests.test_extreme_timestamp_rejects_only_its_record)
+ERROR: test_utc_normalization_crosses_day_year_and_leap_day (TimestampRobustnessTests.test_utc_normalization_crosses_day_year_and_leap_day)
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='0001-01-01T00:00:00+00:00')
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='0001-01-01T00:30:00+01:00')
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='0001-01-01T15:59:00+15:59')
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='9999-12-31T23:59:59.999999-15:59')
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='9999-12-31T23:30:00-01:00')
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='2024-02-29T23:30:00-02:00')
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='2026-12-31T23:59:59.5+00:00')
+ERROR: test_valid_values_never_raise (TimestampRobustnessTests.test_valid_values_never_raise) (value='2026-03-29T02:30:00+02:00')
+ERROR: test_failed_delivery_lists_declared_files (ValidateSummaryTests.test_failed_delivery_lists_declared_files)
+ERROR: test_fixture_with_rejects_is_not_a_delivery_failure (ValidateSummaryTests.test_fixture_with_rejects_is_not_a_delivery_failure)
+ERROR: test_real_gb11_sample (ValidateSummaryTests.test_real_gb11_sample)
+ERROR: test_missing_source_is_skipped (VolumeVerdictTests.test_missing_source_is_skipped)
+FAIL: test_zero_and_negative_zero_are_identical (SemanticDuplicateTests.test_zero_and_negative_zero_are_identical)
+FAIL: test_duplicate_file_entry_keys_are_t06 (StrictManifestTests.test_duplicate_file_entry_keys_are_t06) (key='path')
+FAIL: test_duplicate_file_entry_keys_are_t06 (StrictManifestTests.test_duplicate_file_entry_keys_are_t06) (key='sha256')
+FAIL: test_duplicate_file_entry_keys_are_t06 (StrictManifestTests.test_duplicate_file_entry_keys_are_t06) (key='rows')
+FAIL: test_duplicate_metadata_keys_are_t06 (StrictManifestTests.test_duplicate_metadata_keys_are_t06) (key='generator')
+FAIL: test_duplicate_metadata_keys_are_t06 (StrictManifestTests.test_duplicate_metadata_keys_are_t06) (key='seed')
+FAIL: test_duplicate_metadata_keys_are_t06 (StrictManifestTests.test_duplicate_metadata_keys_are_t06) (key='data_day')
+FAIL: test_duplicate_metadata_keys_are_t06 (StrictManifestTests.test_duplicate_metadata_keys_are_t06) (key='generator_version')
+FAIL: test_duplicate_synthetic_in_any_order_is_t07 (StrictManifestTests.test_duplicate_synthetic_in_any_order_is_t07) (order='"synthetic": false, "synthetic": true')
+FAIL: test_duplicate_synthetic_in_any_order_is_t07 (StrictManifestTests.test_duplicate_synthetic_in_any_order_is_t07) (order='"synthetic": true, "synthetic": true')
+FAIL: test_unknown_or_missing_keys_and_types_are_t06 (StrictManifestTests.test_unknown_or_missing_keys_and_types_are_t06) (case='extra')
+FAIL: test_unknown_or_missing_keys_and_types_are_t06 (StrictManifestTests.test_unknown_or_missing_keys_and_types_are_t06) (case='no_generator')
+FAIL: test_unknown_or_missing_keys_and_types_are_t06 (StrictManifestTests.test_unknown_or_missing_keys_and_types_are_t06) (case='generator_int')
+FAIL: test_unknown_or_missing_keys_and_types_are_t06 (StrictManifestTests.test_unknown_or_missing_keys_and_types_are_t06) (case='entry_extra')
+FAIL: test_unknown_or_missing_keys_and_types_are_t06 (StrictManifestTests.test_unknown_or_missing_keys_and_types_are_t06) (case='path_int')
+
+Typy wyjątków (bez ścieżek):
+AssertionError: DeliveryError not raised
+AssertionError: None != 'T-06'
+AssertionError: Tuples differ:
+AttributeError: 'DeliveryError' object has no attribute 'declared'
+ImportError: cannot import name 'Verdict' from 'etl.tests.performance'
+KeyError: 'deliveries_total'
+KeyError: 'status'
+OverflowError: date value out of range
+TypeError: 'datetime.datetime' object is not subscriptable

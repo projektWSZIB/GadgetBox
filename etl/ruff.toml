@@ -1,0 +1,11 @@
+# Linting pakietu ETL (GB-14/16). Uruchomienie: ruff check etl
+target-version = "py312"
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "B", "I"]
+# zip() bez strict jest celowy: rekord CSV o innej liczbie pól to T-02, nie wyjątek.
+ignore = ["B905"]
+
+[lint.isort]
+known-first-party = ["etl"]

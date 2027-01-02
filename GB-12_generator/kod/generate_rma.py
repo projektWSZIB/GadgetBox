@@ -28,7 +28,7 @@ import json
 import os
 import random
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from zoneinfo import ZoneInfo
 
 GENERATOR_VERSION = "1.0.1"
@@ -79,7 +79,35 @@ DEMO_ORDERS = {"SKL-000123", "SKL-000125", "MP-000777"}
 # ------------------------------------------------------------------ narzędzia
 def read_csv(path):
     with open(path, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
+        reader = csv.DictReader(f, strict=True)
+        fields = reader.fieldnames or []
+        if not fields or len(fields) != len(set(fields)):
+            raise ValueError(f"{path}: brak lub duplikat kolumny w nagłówku CSV")
+        rows = list(reader)
+        if any(None in r or None in r.values() for r in rows):
+            raise ValueError(f"{path}: liczba pól w rekordzie niezgodna z nagłówkiem CSV")
+        return rows
+
+
+def manifest_entries(manifest):
+    """Jeden jednoznaczny wpis na plik; bez powtórzeń ścieżek."""
+    entries = manifest["files"]
+    if not isinstance(entries, list):
+        raise ValueError("manifest: files nie jest listą")
+    result = {}
+    for entry in entries:
+        name = entry["path"]
+        if not isinstance(name, str) or name in result:
+            raise ValueError(f"manifest: nieprawidłowa lub zduplikowana ścieżka {name!r}")
+        result[name] = entry
+    return result
+
+
+def checked_csv(path, entry):
+    rows = read_csv(path)
+    if sha_file(path) != entry["sha256"] or type(entry["rows"]) is not int or len(rows) != entry["rows"]:
+        raise ValueError(f"SHA-256 lub liczba wierszy niezgodna z manifestem: {path}")
+    return rows
 
 
 def write_csv(path, header, rows):
@@ -133,25 +161,24 @@ def fr01(total, weights):
 class GB10:
     """Skumulowany stan dostaw GB-10 i pliki przekazania. Sprawdza skróty SHA-256 z manifestów."""
 
-    def __init__(self, root):
+    def __init__(self, root, gb11=None):
         self.root = root
         self.days = sorted(d for d in os.listdir(os.path.join(root, "dostawy")) if len(d) == 10)
         self.fingerprints = {}
         self.orders, self.lines, self.status, self.customers = {}, {}, defaultdict(dict), {}
         products, skus = {}, {}
+        self.offer_sku = {}
         for day in self.days:
             d = os.path.join(root, "dostawy", day)
             m = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
             if m.get("synthetic") is not True or m.get("generator") != "GB-10":
-                raise SystemExit(f"{day}: to nie jest syntetyczna dostawa GB-10")
+                raise ValueError(f"{day}: to nie jest syntetyczna dostawa GB-10")
             self.fingerprints[f"dostawy/{day}/manifest.json"] = sha_file(os.path.join(d, "manifest.json"))
-            hashes = {f["path"]: f["sha256"] for f in m["files"]}
+            entries = manifest_entries(m)
 
             def src(name):
                 p = os.path.join(d, name)
-                if sha_file(p) != hashes[name]:
-                    raise SystemExit(f"GB-10 SHA-256 niezgodny: {day}/{name}")
-                return read_csv(p)
+                return checked_csv(p, entries[name])
 
             for r in src("erp/products.csv"):
                 if not r["product_code"].startswith("ERR-"):
@@ -172,10 +199,7 @@ class GB10:
                 for r in src(f"{folder}/customers.csv"):
                     if not r["customer_ref"].startswith("ERR-"):
                         self.customers[ch, r["customer_ref"]] = r
-        self.offer_sku = {}
-        for day in self.days:
-            for ch, folder in (("SHOP", "shop"), ("MARKETPLACE", "marketplace")):
-                for r in read_csv(os.path.join(root, "dostawy", day, folder, "offers.csv")):
+                for r in src(f"{folder}/offers.csv"):
                     self.offer_sku[ch, r["offer_code"]] = r["sku_code"]
         self.serial_skus = {s for s, p in skus.items() if products.get(p) in SERIAL_CATEGORIES}
         pk = os.path.join(root, "przekazanie")
@@ -185,38 +209,99 @@ class GB10:
         self.handoff = read_csv(os.path.join(pk, "GB-12_sprawy_do_wygenerowania.csv"))
         mm = json.load(open(os.path.join(root, "model_wewnetrzny", "manifest.json"), encoding="utf-8"))
         self.version, self.params = mm.get("generator_version"), mm.get("parameters", {})
-        self.serials = self._serials()
+        self.serials = self._serials_from_gb11(gb11) if gb11 else self._serials()
         self.line_net = self._line_net()
 
     def _serials(self):
-        """Numery seryjne według reguły GB-11: paczka P-<dzień wysyłki>-<kolejność zamówienia w dniu>,
-        numer SN-<paczka>-<pozycja>-<sztuka>. Kolejność to pierwsze wystąpienie zamówienia w pliku
-        GB-11_zamowienia_do_paczek.csv (tak samo jak w GB-11, common.Input)."""
+        """Tryb zgodności z PR #10 (cb60afd), gdy GB-11 nie jest jeszcze dostępny.
+        Licznik zajmuje także zamówienie referencyjne; podział P1–P4 pochodzi z
+        GB-11/kod/parcels.py. Po integracji preferuj rzeczywiste pliki --gb11.
+        """
         grouped = {}
         for r in self.parcels:
             key = (r["channel_code"], r["order_number"])
             grouped.setdefault(key, (r, []))[1].append(r)
         per_day = defaultdict(int)
-        out = {}
+        out = defaultdict(list)
         for key, (first, rows) in grouped.items():
             if not first["shipped_at"]:
                 continue
             day = first["shipped_at"][:10]
             per_day[day] += 1
-            pid = f"P-{day}-{per_day[day]}"
-            if key in REFERENCE_PARCELS:       # zamówienie zajmuje miejsce w kolejności dnia, ale ma stałe paczki
+            by_line = {int(r["line_no"]): r for r in rows}
+            qty = {ln: int(r["quantity"]) for ln, r in by_line.items()}
+            if key in REFERENCE_PARCELS:
+                if qty != {1: 2, 2: 1}:
+                    raise ValueError(f"GB-11: zmienione zamówienie referencyjne {key}")
                 parts = REFERENCE_PARCELS[key]
-                for r in rows:
-                    ln = int(r["line_no"])
-                    if sum(q.get(ln, 0) for _, q in parts) != int(r["quantity"]):
-                        raise SystemExit(f"{key[1]}: podział na paczki niezgodny z ilością pozycji {ln}")
-                    if r["sku_code"] in self.serial_skus:
-                        out[(*key, ln)] = [f"SN-{p}-{ln}-{u}" for p, q in parts for u in range(1, q.get(ln, 0) + 1)]
-                continue
-            for r in rows:
-                if r["sku_code"] in self.serial_skus:
-                    out[(*key, int(r["line_no"]))] = [f"SN-{pid}-{r['line_no']}-{u}" for u in range(1, int(r["quantity"]) + 1)]
-        return out
+            else:
+                parts = [(f"P-{day}-{per_day[day]}", qty)]
+            for pid, quantities in parts:
+                for ln, n in quantities.items():
+                    if by_line[ln]["sku_code"] in self.serial_skus:
+                        out[(*key, ln)].extend(f"SN-{pid}-{ln}-{u}" for u in range(1, n + 1))
+        return dict(out)
+
+    def _serials_from_gb11(self, root):
+        """Rzeczywiste sztuki GB-11, bez zgadywania daty w numerze seryjnym.
+        Wymagany kompletny zestaw logistyczny dla tego samego wejścia GB-10.
+        """
+        root = os.fspath(root)
+        delivery = os.path.join(root, "dostawy")
+        source = delivery if os.path.isdir(delivery) else root
+        paths = {name: [] for name in ("shipments.csv", "item_units.csv")}
+        for folder, dirs, names in os.walk(source):
+            dirs[:] = sorted(d for d in dirs if d != "testy_negatywne")
+            for name in paths:
+                if name in names and os.path.basename(folder) == "erp":
+                    paths[name].append(os.path.join(folder, name))
+        if not all(paths.values()):
+            raise ValueError("GB-11: brak shipments.csv lub item_units.csv")
+        def logistics_rows(path):
+            manifest_path = os.path.join(os.path.dirname(os.path.dirname(path)), "manifest.json")
+            if os.path.isfile(manifest_path):
+                with open(manifest_path, encoding="utf-8") as f:
+                    manifest = json.load(f)
+                if manifest.get("generator") != "GB-11" or manifest.get("synthetic") is not True:
+                    raise ValueError(f"GB-11: nieprawidłowy manifest {manifest_path}")
+                return checked_csv(path, manifest_entries(manifest)["erp/" + os.path.basename(path)])
+            # Dopuszczalny jest również sam kompletny eksport logistyczny, bez pozostałych źródeł.
+            return read_csv(path)
+
+        shipments = {}
+        for path in sorted(paths["shipments.csv"]):
+            for r in logistics_rows(path):
+                pid = r["shipment_id"]
+                if pid.startswith("ERR-"):
+                    continue
+                if pid in shipments:
+                    raise ValueError(f"GB-11: zduplikowana paczka {pid}")
+                shipments[pid] = (r["channel_code"], r["order_number"])
+        expected = {}
+        for r in self.parcels:
+            if r["shipped_at"] and r["sku_code"] in self.serial_skus:
+                expected[(r["channel_code"], r["order_number"], int(r["line_no"]))] = (r["sku_code"], int(r["quantity"]))
+        found = defaultdict(list)
+        seen = set()
+        for path in sorted(paths["item_units.csv"]):
+            for r in logistics_rows(path):
+                pid = r["shipment_id"]
+                if pid.startswith("ERR-"):
+                    continue
+                if pid not in shipments:
+                    raise ValueError(f"GB-11: sztuka bez paczki {pid}")
+                key = (*shipments[pid], int(r["line_no"]))
+                serial = r["serial_number"]
+                if key not in expected or r["sku_code"] != expected[key][0] or not serial or serial in seen:
+                    raise ValueError(f"GB-11: niezgodna lub zduplikowana sztuka {key}, {serial}")
+                seen.add(serial)
+                found[key].append(serial)
+        missing = [k for k, (_, n) in expected.items() if len(found.get(k, [])) != n]
+        if missing:
+            raise ValueError(f"GB-11: niekompletny zestaw sztuk dla GB-10, przykłady: {missing[:3]}")
+        # Sortowanie stabilne, niezależne od fizycznej kolejności plików i wierszy.
+        return {k: sorted(v, key=lambda sn: (sn.rsplit("-", 1)[0], int(sn.rsplit("-", 1)[1]))
+                          if sn.rsplit("-", 1)[-1].isdigit() else (sn, 0)) for k, v in found.items()}
 
     def _line_net(self):
         """Wartość netto pozycji po rabacie produktowym i przydzielonym rabacie koszyka (FR-01), w groszach."""
@@ -642,12 +727,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--gb10", required=True, help="katalog wynikowy GB-10 (dostawy, przekazanie, model_wewnetrzny)")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--gb11", help="kompletny katalog logistyczny GB-11 dla tego samego GB-10")
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     ap.add_argument("--plan-config", default=os.path.join(HERE, "plan_config.json"))
     a = ap.parse_args(argv)
     if os.path.exists(a.out) and os.listdir(a.out):
         raise SystemExit(f"Katalog wynikowy {a.out} nie jest pusty")
-    g = GB10(a.gb10)
+    g = GB10(a.gb10, a.gb11)
     days = g.days
     horizon = dt.date.fromisoformat(days[-1])
     cases, demo, reserve, sold, deliv, used, new_number = gen_rma(g, a.seed, horizon)
@@ -767,6 +853,7 @@ def main(argv=None):
                   gb10=dict(path=os.path.basename(os.path.abspath(a.gb10)), generator_version=g.version, parameters=g.params,
                             fingerprints=g.fingerprints),
                   plan_config_sha256=sha_file(a.plan_config),
+                  serial_source="GB-11" if a.gb11 else "GB-11 PR10 cb60afd layout",
                   counts=dict(cases=len(cases), lines=len(clean_lines),
                               by_type={t: sum(1 for c in cases if c.type == t) for t in ("withdrawal", "complaint", "payment_correction")},
                               partial_lines=sum(1 for r in trace if r["partial"] == "true"),
@@ -782,4 +869,8 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as e:
+        print(f"BŁĄD wejścia: {e}", file=sys.stderr)
+        sys.exit(1)

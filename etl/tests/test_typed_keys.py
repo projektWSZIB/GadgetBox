@@ -2,7 +2,7 @@
 from unittest import TestCase
 
 from etl.config.contracts import CONTRACTS
-from etl.validation.technical import validate, valid
+from etl.validation.technical import valid, validate
 
 
 class TypedKeys(TestCase):

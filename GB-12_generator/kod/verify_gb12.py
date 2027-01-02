@@ -77,8 +77,14 @@ def type_ok(v, t):
 
 def read_csv(p):
     with open(p, encoding="utf-8", newline="") as f:
-        r = csv.DictReader(f)
-        return r.fieldnames or [], list(r)
+        r = csv.DictReader(f, strict=True)
+        fields = r.fieldnames or []
+        if not fields or len(fields) != len(set(fields)):
+            raise ValueError(f"{p}: brak lub duplikat kolumny w nagłówku CSV")
+        data = list(r)
+        if any(None in row or None in row.values() for row in data):
+            raise ValueError(f"{p}: liczba pól w rekordzie niezgodna z nagłówkiem CSV")
+        return fields, data
 
 
 class Report:
@@ -97,11 +103,108 @@ def key_of(row, file):
     return "|".join(str(row.get(k, "")) for k in KEYS[file])
 
 
+def check_snapshot(g, cum, status_rows, day, sold, order_lines, observed, qty_bad, reason_bad, orphan_bad, state_bad):
+    """Reguły GB-09 na stanie po KAŻDYM dniu dostawy (R-08)."""
+    cases, lines, reasons, plan = cum["rma/cases.csv"], cum["rma/case_lines.csv"], cum["rma/reason_codes.csv"], cum["plan/sales_plan.csv"]
+    mapped = {(r["source_system"], r["source_code"]) for r in reasons.values()}
+    case_of = {(r["channel_code"], r["case_number"]): r for r in cases.values()}
+    wd_sum = defaultdict(list)
+    clean_refunds = defaultdict(int)
+    clean_serials = Counter()
+    for k, l in lines.items():
+        c = case_of.get((l["channel_code"], l["case_number"]))
+        src = "rma"
+        if c is None:
+            if "ERR-" not in k:
+                orphan_bad.append((day, "case_lines.csv", k))
+            continue
+        ol = (l["channel_code"], c["order_number"], int(l["order_line_no"]))
+        if (c["channel_code"], c["order_number"]) not in g.orders or ol not in order_lines:
+            observed.add((src, "case_lines.csv", k, "B-10"))
+            continue
+        if "ERR-" not in k:
+            q = int(l["quantity"])
+            if l["resolution_code"] == "refund":
+                clean_refunds[ol] += q
+                if l["serial_number"]:
+                    clean_serials[l["serial_number"]] += 1
+            if q <= 0 or q > int(g.lines[ol]["quantity"]):
+                qty_bad.append((day, k, q))
+            if c["case_type"] != "payment_correction" and (l["verified_on"] or l["resolution_code"]) and not l["verified_reason_code"]:
+                reason_bad.append((day, k))
+            # Chronologia i sposób realizacji na każdej wersji, nie tylko końcowej.
+            rep_d = dt.datetime.fromisoformat(c["reported_at"]).astimezone(G.TZ).date().isoformat()
+            res = l["resolution_code"]
+            if (l["reported_on"] != rep_d or bool(res) != bool(l["decided_on"])
+                or (l["decided_on"] and l["decided_on"] < l["reported_on"])
+                or (l["verified_on"] and l["verified_on"] < l["reported_on"])
+                or (l["verified_on"] and l["decided_on"] and l["decided_on"] < l["verified_on"])
+                or EXPECT_FULFIL.get(res) != l["fulfilment_method"]
+                or (c["case_type"] != "payment_correction" and l["correction_net_pln"])
+                or (c["case_type"] == "payment_correction" and
+                    (not l["correction_net_pln"] or G.gr(l["correction_net_pln"]) <= 0 or res != "refund"
+                     or not l["decided_on"] or l["returned_to_sale_on"]))
+                or (l["returned_to_sale_on"] and (res != "refund" or l["returned_to_sale_on"] < l["reported_on"]))):
+                state_bad.append((day, k))
+            ol_serial = g.offer_sku.get((ol[0], g.lines[ol]["offer_code"]))
+            sn = l["serial_number"]
+            if c["case_type"] == "payment_correction":
+                if sn:
+                    state_bad.append((day, k, "korekta z numerem seryjnym"))
+            elif ol_serial in g.serial_skus:
+                if not sn or sn not in g.serials.get(ol, ()) or q != 1:
+                    state_bad.append((day, k, "numer seryjny"))
+            elif sn:
+                state_bad.append((day, k, "numer seryjny"))
+        if l["resolution_code"] not in RESOLUTION:
+            observed.add((src, "case_lines.csv", k, "B-06"))
+        for rc in (l["reported_reason_code"], l["verified_reason_code"]):
+            if rc and (G.SRC_SYSTEM.get(l["channel_code"]), rc) not in mapped:
+                observed.add((src, "case_lines.csv", k, "RZ-04"))
+        if c["case_type"] == "withdrawal" and l["resolution_code"] != "rejected":
+            wd_sum[ol].append((k, int(l["quantity"])))
+    for ol, count in clean_refunds.items():
+        if count > int(g.lines[ol]["quantity"]):
+            qty_bad.append((day, ol, count, "suma refundacji"))
+    for sn, count in clean_serials.items():
+        if count > 1:
+            state_bad.append((day, sn, "powtórzona refundacja seryjna"))
+    for ol, items in wd_sum.items():
+        if sum(q for _, q in items) > sold.get(ol, int(g.lines[ol]["quantity"])):
+            for k, _ in items:
+                observed.add(("rma", "case_lines.csv", k, "B-03"))
+    for k, c in cases.items():
+        if (c["channel_code"], c["order_number"]) not in g.orders:
+            observed.add(("rma", "cases.csv", k, "B-10"))
+    for r in status_rows:
+        if "ERR-" not in r["case_number"] and (r["channel_code"], r["case_number"]) not in case_of:
+            orphan_bad.append((day, "case_status_history.csv", key_of(r, "rma/case_status_history.csv")))
+        if r["status_code"] not in STATUSES:
+            observed.add(("rma", "case_status_history.csv", key_of(r, "rma/case_status_history.csv"), "B-02"))
+    for k, p in plan.items():
+        if not p["plan_month"].endswith("-01") or p["channel_code"] not in CHANNELS | {""}:
+            observed.add(("plan", "sales_plan.csv", k, "B-11"))
+
+
 def run(gb10, out, gb11=None, plan_config=None):
+    """Błąd struktury/wejścia zwraca wynik FAIL i umożliwia zapis raportu."""
     rep = Report()
-    g = G.GB10(gb10)
+    try:
+        return _run(rep, gb10, out, gb11, plan_config)
+    except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError, csv.Error) as e:
+        rep.add("Struktura / wejście", "Nieprawidłowa struktura danych lub metadanych (DEF-GB12-07/08)", False, f"{type(e).__name__}: {e}")
+        return rep, dict(days=[], cases=0, lines=0, types={}, partial=0, serial=0, plan=0,
+                         expected=0, observed=0, expected_set=set(), observed_set=set())
+
+
+def _run(rep, gb10, out, gb11=None, plan_config=None):
+    g = G.GB10(gb10, gb11)
     params = json.load(open(os.path.join(out, "parametry.json"), encoding="utf-8"))
     seed, version = params.get("seed"), params.get("generator_version")
+    rep.add("Wejście", "parametry: generator GB-12, ziarno całkowite, źródło numerów seryjnych",
+            params.get("generator") == "GB-12" and type(seed) is int
+            and (params.get("serial_source") != "GB-11" or gb11 is not None),
+            "Dane utworzone z --gb11 należy walidować również z --gb11")
     rep.add("Wejście", "parametry.json: odciski plików GB-10 zgodne z wejściem użytym do walidacji (te same dostawy i przekazanie)",
             params.get("gb10", {}).get("fingerprints") == g.fingerprints, f"GB-10 {g.version}, plików: {len(g.fingerprints)}")
     days = sorted(os.listdir(os.path.join(out, "dostawy")))
@@ -114,16 +217,20 @@ def run(gb10, out, gb11=None, plan_config=None):
     first_seen = {}                         # (plik, klucz) -> indeks dostawy
     line_versions = defaultdict(list)       # klucz pozycji -> [(dzień, wiersz)]
     window_bad = []
+    plan_deliveries = defaultdict(list)
+    qty_bad, reason_bad, orphan_bad, state_bad = [], [], [], []
+    sold = {(r["channel_code"], r["order_number"], int(r["line_no"])): int(r["quantity"]) for r in g.parcels}
+    order_lines = set(g.lines)
     for i, day in enumerate(days):
         d = os.path.join(out, "dostawy", day)
         m = json.load(open(os.path.join(d, "manifest.json"), encoding="utf-8"))
-        listed = {f["path"]: f for f in m.get("files", [])}
+        listed = G.manifest_entries(m)
         actual = sorted(os.path.relpath(os.path.join(r, n), d).replace(os.sep, "/") for r, _, ns in os.walk(d) for n in ns if n != "manifest.json")
         bad = []
         for p in actual:
             raw = open(os.path.join(d, p), "rb").read()
             f = listed.get(p)
-            if f is None or f["sha256"] != hashlib.sha256(raw).hexdigest() or f["rows"] != max(raw.count(b"\n") - 1, 0):
+            if f is None or f["sha256"] != hashlib.sha256(raw).hexdigest() or type(f["rows"]) is not int or f["rows"] != max(raw.count(b"\n") - 1, 0):
                 bad.append(p)
         bad += sorted(set(listed) - set(actual))
         rep.add("Dostawa", f"{day}: manifest z \"synthetic\": true, generatorem GB-12, wersją i ziarnem (liczba całkowita) zgodnymi z parametry.json, "
@@ -185,6 +292,8 @@ def run(gb10, out, gb11=None, plan_config=None):
                         window_bad.append((day, k))
                 else:
                     cum[file][k] = r
+                if file == "plan/sales_plan.csv" and not r["plan_version"].startswith("ERR-"):
+                    plan_deliveries[k].append(day)
                 if file == "rma/case_lines.csv":
                     line_versions[k].append((day, r))
                     for c in ("reported_on", "verified_on", "decided_on", "returned_to_sale_on"):
@@ -194,6 +303,7 @@ def run(gb10, out, gb11=None, plan_config=None):
                     t = dt.datetime.fromisoformat(r["reported_at"]).astimezone(G.TZ).date()
                     if t > hi or (lo and t <= lo):
                         window_bad.append((day, k))
+        check_snapshot(g, cum, status_rows, day, sold, order_lines, observed, qty_bad, reason_bad, orphan_bad, state_bad)
     rep.add("Przyrost (R-08)", "sprawy i statusy są w dostawie okna, w którym powstały; pozycje nie zawierają dat późniejszych niż dzień dostawy",
             not window_bad, window_bad[:4])
     changed_only = all(a[1] != b[1] for v in line_versions.values() for a, b in zip(v, v[1:]))
@@ -201,44 +311,13 @@ def run(gb10, out, gb11=None, plan_config=None):
     rep.add("Przyrost (R-08)", "pozycja sprawy pojawia się w kolejnej dostawie tylko wtedy, gdy zmienił się jej stan (np. rozstrzygnięcie)",
             changed_only and (n_upd > 0 or len(days) < 2), f"pozycji zaktualizowanych w późniejszych dostawach: {n_upd}")
 
-    # ---------------------------------------------------------- reguły biznesowe na stanie skumulowanym
-    cases, lines, reasons, plan = cum["rma/cases.csv"], cum["rma/case_lines.csv"], cum["rma/reason_codes.csv"], cum["plan/sales_plan.csv"]
-    mapped = {(r["source_system"], r["source_code"]) for r in reasons.values()}
-    sold = {}
-    for r in g.parcels:
-        sold[r["channel_code"], r["order_number"], int(r["line_no"])] = int(r["quantity"])
-    order_lines = set(g.lines)
+    # stan końcowy jest nadal używany do porównania raportów i przekazania.
+    cases, lines, reasons, plan = (cum[f] for f in ("rma/cases.csv", "rma/case_lines.csv", "rma/reason_codes.csv", "plan/sales_plan.csv"))
     case_of = {(r["channel_code"], r["case_number"]): r for r in cases.values()}
-    wd_sum = defaultdict(list)
-    for k, l in lines.items():
-        c = case_of.get((l["channel_code"], l["case_number"]))
-        src = "rma"
-        if c is None:
-            continue
-        ol = (l["channel_code"], c["order_number"], int(l["order_line_no"]))
-        if (c["channel_code"], c["order_number"]) not in g.orders or ol not in order_lines:
-            observed.add((src, "case_lines.csv", k, "B-10"))
-            continue
-        if l["resolution_code"] not in RESOLUTION:
-            observed.add((src, "case_lines.csv", k, "B-06"))
-        for rc in (l["reported_reason_code"], l["verified_reason_code"]):
-            if rc and (G.SRC_SYSTEM.get(l["channel_code"]), rc) not in mapped:
-                observed.add((src, "case_lines.csv", k, "RZ-04"))
-        if c["case_type"] == "withdrawal" and l["resolution_code"] != "rejected":
-            wd_sum[ol].append((k, int(l["quantity"])))
-    for ol, items in wd_sum.items():
-        if sum(q for _, q in items) > sold.get(ol, int(g.lines[ol]["quantity"])):
-            for k, _ in items:
-                observed.add(("rma", "case_lines.csv", k, "B-03"))
-    for k, c in cases.items():
-        if (c["channel_code"], c["order_number"]) not in g.orders:
-            observed.add(("rma", "cases.csv", k, "B-10"))
-    for r in status_rows:
-        if r["status_code"] not in STATUSES:
-            observed.add(("rma", "case_status_history.csv", key_of(r, "rma/case_status_history.csv"), "B-02"))
-    for k, p in plan.items():
-        if not p["plan_month"].endswith("-01") or p["channel_code"] not in CHANNELS | {""}:
-            observed.add(("plan", "sales_plan.csv", k, "B-11"))
+    rep.add("Przyrost (R-08)", "DEF-GB12-02: każda ilość dodatnia, nie większa od ilości pozycji; limit refundacji w każdej dostawie", not qty_bad, qty_bad[:5])
+    rep.add("Przyrost (R-08)", "DEF-GB12-03: każda wersja pozycji ma spójne daty, rozstrzygnięcie, metodę, kwotę i numer seryjny", not state_bad, state_bad[:5])
+    rep.add("Przyrost (R-08)", "DEF-GB12-04: pozycje i historia statusów posiadają sprawę w momencie dostawy", not orphan_bad, orphan_bad[:5])
+    rep.add("Przyczyny (FR-OBS-06)", "DEF-GB12-06: po weryfikacji lub rozstrzygnięciu przyczyna zweryfikowana jest wypełniona (bez obowiązku dla korekty płatności)", not reason_bad, reason_bad[:5])
 
     # ---------------------------------------------------------- przypadki kontrolne
     expected = set()
@@ -275,6 +354,7 @@ def run(gb10, out, gb11=None, plan_config=None):
     rep.add("Sprawy", "każda sprawa ma co najmniej jedną pozycję, każda pozycja ma sprawę; line_no od 1 bez przerw",
             ck == set(lines_by_case) and all(sorted(int(x["line_no"]) for x in v) == list(range(1, len(v) + 1)) for v in lines_by_case.values()),
             f"spraw: {len(C)}, pozycji: {len(L)}")
+    lines_by_case = {k: v for k, v in lines_by_case.items() if k in ck}
     types = Counter(c["case_type"] for c in C.values())
     rep.add("Sprawy", "RMA odróżnia zwrot (withdrawal) i reklamację (complaint); są też korekty płatności z GB-10",
             types["withdrawal"] > 0 and types["complaint"] > 0, dict(types))
@@ -367,24 +447,8 @@ def run(gb10, out, gb11=None, plan_config=None):
                               "zgodny z regułą GB-11 dla tej pozycji zamówienia; kable i akcesoria bez numeru; zwrot pieniędzy za sztukę najwyżej raz",
             not bad_sn and not dup_sn and n_sn > 0, f"pozycji z numerem: {n_sn}, błędne: {bad_sn[:3]}, podwójny zwrot: {dup_sn[:3]}")
     if gb11:
-        ship = {}
-        units = set()
-        for root, _, names in os.walk(gb11):
-            for n in names:
-                if n == "shipments.csv":
-                    for r in read_csv(os.path.join(root, n))[1]:
-                        ship[r["shipment_id"]] = (r["channel_code"], r["order_number"])
-        for root, _, names in os.walk(gb11):
-            for n in names:
-                if n == "item_units.csv":
-                    for r in read_csv(os.path.join(root, n))[1]:
-                        if r["shipment_id"] in ship:
-                            units.add((*ship[r["shipment_id"]], int(r["line_no"]), r["serial_number"]))
-        with_sn = [(ch, num, l) for (ch, num), ls in lines_by_case.items() for l in ls if l["serial_number"]]
-        miss = [(num, l["line_no"], l["serial_number"]) for ch, num, l in with_sn
-                if (ch, case_of[ch, num]["order_number"], int(l["order_line_no"]), l["serial_number"]) not in units]
-        rep.add("Numery seryjne", "każdy numer seryjny z RMA istnieje w erp/item_units.csv GB-11 dla tej samej pozycji zamówienia (komplet dostaw GB-11)",
-                not miss and units, f"sztuk GB-11: {len(units)}, sprawdzonych pozycji RMA: {len(with_sn)}, braki: {len(miss)} {miss[:3]}")
+        rep.add("Numery seryjne", "pełny eksport GB-11: numery seryjne istnieją dla tego samego zamówienia, pozycji i SKU (bez filtrowania po dacie z numeru)",
+                not bad_sn and not dup_sn, f"pozycji RMA z numerem: {n_sn}; sztuk GB-11: {sum(map(len, g.serials.values()))}")
 
     # przekazanie GB-10 -> GB-12 (1:1) i zamówienia wymian
     ho = defaultdict(list)
@@ -412,8 +476,8 @@ def run(gb10, out, gb11=None, plan_config=None):
             if not c or c["case_type"] != "complaint":
                 ex_bad.append(num)
                 continue
-            dec = [l["decided_on"] for l in lines_by_case[ch, o["rma_case_number"]]]
-            if any(not d or d > o["ordered_at"][:10] for d in dec):
+            dec = [l["decided_on"] for l in lines_by_case.get((ch, o["rma_case_number"]), [])]
+            if not dec or any(not d or d > o["ordered_at"][:10] for d in dec):
                 ex_bad.append(num)
     rep.add("Przekazanie z GB-10", "każde zamówienie wymiany z GB-10 ma reklamację o numerze rma_case_number, rozstrzygniętą nie później niż złożenie wymiany (B-07)",
             not ex_bad, f"niezgodne: {ex_bad[:4]}")
@@ -427,7 +491,7 @@ def run(gb10, out, gb11=None, plan_config=None):
         h = sorted(hist.get(key, []), key=lambda r: r["changed_at"])
         codes = [r["status_code"] for r in h]
         times = [dt.datetime.fromisoformat(r["changed_at"]) for r in h]
-        ls = lines_by_case[key]
+        ls = lines_by_case.get(key, [])
         all_decided = all(l["resolution_code"] for l in ls)
         dec_day = max((l["decided_on"] for l in ls), default="")
         ok = bool(h) and codes[0] == "reported" and h[0]["changed_at"] == c["reported_at"] \
@@ -450,7 +514,7 @@ def run(gb10, out, gb11=None, plan_config=None):
             and {r["is_quality"] for r in reasons.values()} == {"true", "false"}, f"kodów: {len(rk)}")
 
     # plik śledzenia: niezależne przeliczenie oczekiwanej kwoty korekty (zaokrąglenie narastające, etap 4)
-    _, trace = read_csv(os.path.join(out, "przeglad", "sledzenie_spraw.csv"))
+    trace_header, trace = read_csv(os.path.join(out, "przeglad", "sledzenie_spraw.csv"))
     refunds = sorted(((l["decided_on"], num, int(l["line_no"]), ch, l) for (ch, num), ls in lines_by_case.items() for l in ls
                       if l["resolution_code"] == "refund" and case_of[ch, num]["case_type"] != "payment_correction"))
     done = defaultdict(int)
@@ -463,11 +527,29 @@ def run(gb10, out, gb11=None, plan_config=None):
         before, after = done[ol], done[ol] + int(l["quantity"])
         exp_tr[ch, num, str(ln)] = G.money((2 * net * after + qty) // (2 * qty) - (2 * net * before + qty) // (2 * qty))
         done[ol] = after
-    tr_bad = [(r["case_number"], r["line_no"]) for r in trace if r["case_type"] != "payment_correction"
-              and r["expected_correction_net_pln"] != exp_tr.get((r["channel_code"], r["case_number"], r["line_no"]), "")]
-    rep.add("Śledzenie (recenzja)", "przeglad/sledzenie_spraw.csv: każda pozycja sprawy ma pozycję sprzedaży, ilość sprzedaną i oczekiwaną kwotę korekty "
-                                    "(wartość netto pozycji × ilość zwrotu / ilość, zaokrąglenie narastające) przeliczoną niezależnie",
-            len(trace) == len(L) and not tr_bad, f"wierszy: {len(trace)}, niezgodne kwoty: {tr_bad[:3]}")
+    expected_trace = {}
+    for (ch, num), ls in lines_by_case.items():
+        c = case_of[ch, num]
+        for l in ls:
+            key = (ch, num, l["line_no"])
+            ol = (ch, c["order_number"], int(l["order_line_no"]))
+            if ol not in g.lines or ol not in g.line_net:
+                continue
+            qty = sold.get(ol) or int(g.lines[ol]["quantity"])
+            sku = g.offer_sku.get((ch, g.lines[ol]["offer_code"]), "")
+            expected_trace[key] = dict(
+                channel_code=ch, case_number=num, case_type=c["case_type"], line_no=l["line_no"],
+                order_number=c["order_number"], order_line_no=l["order_line_no"], sku_code=sku,
+                quantity_sold=str(qty), quantity_rma=l["quantity"], partial="true" if int(l["quantity"]) < qty else "false",
+                serial_number=l["serial_number"], line_net_pln=G.money(g.line_net[ol]), resolution_code=l["resolution_code"],
+                decided_on=l["decided_on"], expected_correction_net_pln=l["correction_net_pln"] if c["case_type"] == "payment_correction"
+                else exp_tr.get(key, ""))
+    actual_trace = {(r["channel_code"], r["case_number"], r["line_no"]): r for r in trace}
+    fields = set(next(iter(expected_trace.values()))) if expected_trace else set()
+    different = [k for k in set(expected_trace) | set(actual_trace) if expected_trace.get(k) != actual_trace.get(k)]
+    rep.add("Śledzenie (recenzja)", "DEF-GB12-05: przeglad/sledzenie_spraw.csv ma dokładnie jeden rekord na pozycję RMA i wszystkie pola zgodne z GB-10/RMA, w tym kwoty korekt płatności i refundacji",
+            len(trace) == len(actual_trace) == len(L) and set(trace_header) == fields and not different,
+            f"wierszy: {len(trace)}, niezgodne klucze/pola: {sorted(different)[:3]}")
     for num, ch, order, ln, q, exp in (("3001", "SHOP", "SKL-000123", 2, 1, "90.00"), ("3002", "SHOP", "SKL-000125", 1, 1, "45.00")):
         if (ch, order) in g.orders:
             l = next((x for x in lines_by_case.get((ch, num), [])), None)
@@ -478,7 +560,12 @@ def run(gb10, out, gb11=None, plan_config=None):
     # plan
     P = {k: p for k, p in plan.items() if not p["plan_version"].startswith("ERR-") and p["plan_month"].endswith("-01") and p["channel_code"] in CHANNELS | {""}}
     cfg = json.load(open(plan_config or os.path.join(os.path.dirname(os.path.abspath(__file__)), "plan_config.json"), encoding="utf-8"))
-    ref = {f"{r['plan_month']}|{r['channel_code']}|{r['plan_version']}": r["net_plan_pln"] for r in G.build_plan(seed, cfg)}
+    ref_rows = G.build_plan(seed, cfg)
+    ref = {f"{r['plan_month']}|{r['channel_code']}|{r['plan_version']}": r["net_plan_pln"] for r in ref_rows}
+    ref_days = {f"{r['plan_month']}|{r['channel_code']}|{r['plan_version']}": [r["_delivery"] if r["_delivery"] in days else days[0]] for r in ref_rows}
+    rep.add("Plan (FR-07/R-08)", "plan: wersja znajduje się w wyznaczonej dostawie, bez powtórzeń",
+            dict(plan_deliveries) == ref_days,
+            sorted(k for k in set(plan_deliveries) | set(ref_days) if plan_deliveries.get(k) != ref_days.get(k))[:5])
     got = {k: p["net_plan_pln"] for k, p in P.items()}
     rep.add("Plan (FR-07)", "plan = wynik konfiguracji planu i ziarna (te same klucze i kwoty); generator nie czyta sprzedaży, więc plan nie jest wyliczony wstecz z wykonania",
             got == ref, f"wierszy: {len(got)}, różnice: {sorted(set(got.items()) ^ set(ref.items()))[:3]}")

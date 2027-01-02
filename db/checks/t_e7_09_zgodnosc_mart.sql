@@ -86,7 +86,7 @@ BEGIN
 END $$;
 
 \echo '--- Dane demo'
-SELECT pg_temp.expect(count(*) = 43 AND sum(violations) = 0, 'dane demo: 43 kontrole, 0 naruszeń') FROM core.quality_check();
+SELECT pg_temp.expect(count(*) = 45 AND sum(violations) = 0, 'dane demo: 45 kontroli, 0 naruszeń') FROM core.quality_check();
 
 \echo '--- Terminowość: dzień wysyłki i dni robocze (FR-21)'
 SELECT pg_temp.expect(core.required_ship_day('2026-10-15 14:00:59+02') = date '2026-10-15',
